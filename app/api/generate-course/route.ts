@@ -1,3 +1,4 @@
+import { friendlyOpenAIError, requestOpenAI, readOpenAIText } from '@/lib/ia/openai'
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
 
@@ -8,21 +9,13 @@ export async function POST(req: NextRequest) {
   if (guard) return guard
 
   try {
-    const apiKey = process.env.ANTHROPIC_API_KEY
-    if (!apiKey) return NextResponse.json({ error: 'ANTHROPIC_API_KEY manquante' }, { status: 500 })
+    const apiKey = process.env.OPENAI_API_KEY
+    if (!apiKey) return NextResponse.json({ error: 'OPENAI_API_KEY manquante' }, { status: 500 })
 
     const { title, level, duration, audience, category } = await req.json()
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 10000,
+    const response = await requestOpenAI({
+      maxTokens: 10000, json: true,
         system: `Tu es un ingénieur pédagogique expert, formé à l'ingénierie ADDIE et à la taxonomie de Bloom, avec une spécialité en pédagogie active et ludification (gamification pédagogique légère). Tu conçois des cours pour des formateurs qui les publieront tels quels sur une plateforme e-learning — chaque module doit être directement exploitable en salle ou en classe virtuelle, sans reformulation.
 
 MÉTHODE (à appliquer silencieusement, sans jamais nommer "ADDIE" ou "Bloom" dans le JSON produit) :
@@ -85,16 +78,11 @@ Format exact requis (3 modules max, textes courts mais denses — chaque phrase 
   "conclusion": "Synthèse actionnable et prochaines étapes concrètes pour l'apprenant."
 }`
         }]
-      })
     })
 
-    if (!response.ok) {
-      const err = await response.text()
-      return NextResponse.json({ error: `Anthropic ${response.status}: ${err.slice(0, 200)}` }, { status: response.status })
-    }
+    if (!response.ok) return NextResponse.json({ error: friendlyOpenAIError(response.status) }, { status: response.status })
 
-    const data = await response.json()
-    let text = (data.content?.[0]?.text || '').trim()
+    let text = await readOpenAIText(response)
 
     // ── Strip markdown fences (```json ... ``` or ``` ... ```) ──────────────
     text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim()

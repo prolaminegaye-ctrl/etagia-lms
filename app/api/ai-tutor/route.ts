@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
-import { friendlyAnthropicError } from '@/lib/ia/claude'
+import { friendlyOpenAIError, requestOpenAI } from '@/lib/ia/openai'
 
 // ── Prompts serveur par mode ──────────────────────────────────────────────
 // Un mode connu impose un prompt côté serveur : le navigateur ne peut pas le
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
   if (guard) return guard
 
   try {
-    const apiKey = process.env.ANTHROPIC_API_KEY
+    const apiKey = process.env.OPENAI_API_KEY
     if (!apiKey) {
       return NextResponse.json({ error: "Le service d'IA n'est pas configuré (clé d'accès absente sur le serveur)." }, { status: 500 })
     }
@@ -109,27 +109,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Message vide' }, { status: 400 })
     }
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-beta': 'pdfs-2024-09-25',
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 1500,
-        stream: true,
+    const response = await requestOpenAI({
+      maxTokens: 1500, stream: true,
         system: resolveSystem(body),
         messages,
-      })
     })
 
-    if (!response.ok) {
-      console.error('Anthropic', response.status, (await response.text()).slice(0, 300))
-      return NextResponse.json({ error: friendlyAnthropicError(response.status) }, { status: response.status })
-    }
+    if (!response.ok) return NextResponse.json({ error: friendlyOpenAIError(response.status) }, { status: response.status })
 
     const encoder = new TextEncoder()
     const readable = new ReadableStream({
@@ -150,10 +136,10 @@ export async function POST(req: NextRequest) {
               if (!data || data === '[DONE]') continue
               try {
                 const parsed = JSON.parse(data)
-                if (parsed.type === 'content_block_delta' && parsed.delta?.type === 'text_delta' && parsed.delta.text) {
-                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: { text: parsed.delta.text } })}\n\n`))
+                if (parsed.type === 'response.output_text.delta' && typeof parsed.delta === 'string') {
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta: { text: parsed.delta } })}\n\n`))
                 }
-                if (parsed.type === 'message_stop') {
+                if (parsed.type === 'response.completed') {
                   controller.enqueue(encoder.encode('data: [DONE]\n\n'))
                   controller.close()
                   return

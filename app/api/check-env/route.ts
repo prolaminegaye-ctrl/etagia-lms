@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY
       ? '✅ Présente'
       : '❌ MANQUANTE — ajoutez-la dans Vercel Settings > Environment Variables',
     SUPABASE_URL:      process.env.NEXT_PUBLIC_SUPABASE_URL ? '✅ Présente' : '❌ MANQUANTE',
