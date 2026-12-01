@@ -243,9 +243,9 @@ export default function MesCours() {
                 }}>
                 ▶ Visualiser
               </button>
-              <button style={{ ...S.ghost, fontSize: '12px', padding: '7px 12px', color: '#0A8797', border: '1px solid rgba(15,182,204,.35)', background: 'rgba(15,182,204,.07)' }}
+              <button style={{ ...S.ghost, fontSize: '12px', padding: '7px 12px', color: 'var(--ink)', border: '1px solid var(--line)', background: 'var(--surface)' }}
                 onClick={() => setCoachFor(course)} title="Coach IA vocal : expliquer, présenter, conseils">
-                🎧 Coach IA
+                Coach IA
               </button>
               <button style={{ ...S.ghost, fontSize: '12px', padding: '7px 12px' }}
                 onClick={() => duplicate(course)} title="Dupliquer">
@@ -272,7 +272,7 @@ export default function MesCours() {
           style={{ position: 'fixed', inset: 0, background: 'rgba(42,33,24,.45)', zIndex: 50, display: 'grid', placeItems: 'center', padding: '1rem', overflowY: 'auto' }}>
           <div onClick={e => e.stopPropagation()} style={{ width: 'min(720px, 100%)' }}>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
-              <button onClick={() => setCoachFor(null)} style={{ ...S.ghost, background: '#fff' }}>✕ Fermer</button>
+              <button onClick={() => setCoachFor(null)} style={{ ...S.ghost, background: '#fff' }}>Fermer</button>
             </div>
             <CoachIA role="formateur" courseTitle={coachFor.title} context={coachContext(coachFor)} />
           </div>

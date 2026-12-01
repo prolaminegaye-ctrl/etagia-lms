@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
 import MindMap from '@/components/ia/MindMap'
+import { MessageSquare, FileText, ListChecks, Network, Layers, ClipboardList, CircleHelp, Upload, ClipboardPaste, FileType2, Printer, Volume2, Square, RotateCcw, Sparkles, Lock, X, BookOpen, type LucideIcon } from 'lucide-react'
 import { printHtml, escapeHtml, textToHtml } from '@/lib/ia/export'
 import { useSpeech } from '@/lib/ia/speech'
 import { ACCEPT, MAX_SOURCES, pastedSource, readSource, type StudioSource } from '@/lib/ia/readers'
@@ -16,14 +17,14 @@ type Outputs = {
   flashcards?: CardsData; sheet?: SheetData; faq?: FaqData
 }
 
-const TABS: { id: Tab; icon: string; label: string; hint: string }[] = [
-  { id: 'chat',       icon: '💬', label: 'Discussion',    hint: 'Posez vos questions à vos documents' },
-  { id: 'summary',    icon: '📝', label: 'Résumé',        hint: "L'essentiel en quelques minutes" },
-  { id: 'quiz',       icon: '🎯', label: 'Quiz',          hint: 'Testez-vous, correction immédiate' },
-  { id: 'mindmap',    icon: '🧭', label: 'Carte mentale', hint: "Visualisez l'ensemble du cours" },
-  { id: 'flashcards', icon: '🗂️', label: 'Cartes',        hint: 'Mémorisez recto/verso' },
-  { id: 'sheet',      icon: '📄', label: 'Fiche',         hint: "Fiche apprenante à imprimer" },
-  { id: 'faq',        icon: '❓', label: 'FAQ',           hint: 'Les questions qu\'on se pose' },
+const TABS: { id: Tab; icon: LucideIcon; label: string; hint: string }[] = [
+  { id: 'chat',       icon: MessageSquare, label: 'Discussion',    hint: 'Posez vos questions à vos documents' },
+  { id: 'summary',    icon: FileText, label: 'Résumé',        hint: "L'essentiel en quelques minutes" },
+  { id: 'quiz',       icon: ListChecks, label: 'Quiz',          hint: 'Testez-vous, correction immédiate' },
+  { id: 'mindmap',    icon: Network, label: 'Carte mentale', hint: "Visualisez l'ensemble du cours" },
+  { id: 'flashcards', icon: Layers, label: 'Cartes mémo',        hint: 'Mémorisez recto/verso' },
+  { id: 'sheet',      icon: ClipboardList, label: 'Fiche',         hint: 'Fiche de révision à imprimer' },
+  { id: 'faq',        icon: CircleHelp, label: 'FAQ',           hint: 'Les questions à se poser' },
 ]
 
 const SUGGESTIONS = [
@@ -33,9 +34,9 @@ const SUGGESTIONS = [
   'Quelles questions pourraient tomber à l’examen ?',
 ]
 
-const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 18, boxShadow: 'var(--sh-1)' }
-const btnPrimary: React.CSSProperties = { background: 'var(--grad-signature)', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', boxShadow: 'var(--sh-1)' }
-const btnGhost: React.CSSProperties = { background: 'var(--surface)', color: 'var(--ink-mut)', border: '1px solid var(--line)', borderRadius: 999, padding: '8px 14px', fontWeight: 600, fontSize: 12.5, cursor: 'pointer' }
+const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 16 }
+const btnPrimary: React.CSSProperties = { background: 'var(--orange)', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 20px', fontWeight: 500, fontSize: 14, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }
+const btnGhost: React.CSSProperties = { background: 'var(--surface)', color: 'var(--ink-mut)', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 12px', fontWeight: 500, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }
 
 export default function StudioPage() {
   const [sources, setSources] = useState<StudioSource[]>([])
@@ -162,22 +163,18 @@ export default function StudioPage() {
       `}</style>
 
       {/* ── En-tête ── */}
-      <div style={{ borderRadius: 24, padding: '1.75rem 2rem', marginBottom: '1.25rem', background: 'var(--grad-ia)', color: '#fff', position: 'relative', overflow: 'hidden', boxShadow: '0 8px 32px rgba(15,182,204,.25)' }}>
-        <div style={{ position: 'absolute', top: -70, right: -40, width: 240, height: 240, borderRadius: '50%', background: 'rgba(255,255,255,.1)' }} />
-        <div style={{ position: 'relative' }}>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 2, textTransform: 'uppercase', opacity: .8 }}>Intelligence artificielle · Apprentissage</div>
-          <h1 style={{ color: '#fff', fontSize: '1.75rem', margin: '6px 0' }}>Studio d’étude</h1>
-          <p style={{ maxWidth: 640, fontSize: 14, lineHeight: 1.6, opacity: .92 }}>
-            Déposez vos cours, polycopiés ou PDF. Posez des questions, obtenez un résumé, un quiz interactif, une carte mentale ou une fiche de révision — tout est tiré de <b>vos</b> documents, et exportable en PDF.
-          </p>
-        </div>
-      </div>
+      <header style={{ marginBottom: 24, maxWidth: 680 }}>
+        <h1 style={{ fontSize: 32, fontWeight: 500 }}>Studio d’étude</h1>
+        <p style={{ marginTop: 8, fontSize: 16, lineHeight: 1.6, color: 'var(--ink-mut)' }}>
+          Déposez vos cours ou vos PDF, puis posez vos questions, obtenez un résumé, un quiz, une carte mentale ou une fiche. Tout est tiré de vos documents et s’exporte en PDF.
+        </p>
+      </header>
 
       <div className="studio-grid">
         {/* ── Colonne Sources ── */}
         <aside style={{ ...card, padding: '1.1rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.4, textTransform: 'uppercase', color: 'var(--turq-700)' }}>Sources ({sources.length}/{MAX_SOURCES})</div>
+            <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>Sources ({sources.length}/{MAX_SOURCES})</div>
           </div>
 
           <input ref={fileRef} type="file" accept={ACCEPT} multiple hidden onChange={e => addFiles(e.target.files)} />
@@ -187,14 +184,14 @@ export default function StudioPage() {
             onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files) }}
             role="button" tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter') fileRef.current?.click() }}
-            style={{ border: '2px dashed var(--turq-300)', background: 'var(--turq-50)', borderRadius: 14, padding: '1.1rem .8rem', textAlign: 'center', cursor: 'pointer' }}
+            style={{ border: '1px dashed var(--ink-soft)', background: 'var(--surface)', borderRadius: 12, padding: '20px 12px', textAlign: 'center', cursor: 'pointer' }}
           >
-            <div style={{ fontSize: 26 }}>📥</div>
-            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--turq-900)', marginTop: 4 }}>Déposer un document</div>
+            <Upload size={24} strokeWidth={1.5} color="var(--ink-mut)" style={{ margin: '0 auto' }} />
+            <div style={{ fontWeight: 500, fontSize: 14, color: 'var(--ink)', marginTop: 8 }}>Déposer un document</div>
             <div style={{ fontSize: 11.5, color: 'var(--ink-mut)', marginTop: 2 }}>PDF, Word, .txt, .md, .csv</div>
           </div>
 
-          <button style={{ ...btnGhost, width: '100%', marginTop: 8 }} onClick={() => setPasteOpen(v => !v)}>✍️ Coller du texte</button>
+          <button style={{ ...btnGhost, width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => setPasteOpen(v => !v)}><ClipboardPaste size={16} strokeWidth={1.5} /> Coller du texte</button>
           {pasteOpen && (
             <div style={{ marginTop: 8, display: 'grid', gap: 6 }}>
               <input value={pasteTitle} onChange={e => setPasteTitle(e.target.value)} placeholder="Titre (facultatif)" style={{ padding: '8px 10px', fontSize: 13 }} />
@@ -205,30 +202,30 @@ export default function StudioPage() {
 
           <div style={{ marginTop: 12, display: 'grid', gap: 6 }}>
             {sources.map(s => (
-              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--gold-50)' }}>
-                <span style={{ fontSize: 16 }}>{s.kind === 'pdf' ? '📕' : '📄'}</span>
+              <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid var(--line)', borderRadius: 12, background: 'var(--surface)' }}>
+                <FileType2 size={18} strokeWidth={1.5} color="var(--ink-soft)" />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.name}</div>
                   <div style={{ fontSize: 10.5, color: 'var(--ink-soft)' }}>{s.kind === 'pdf' ? `${(s.size / 1024).toFixed(0)} Ko` : `${s.size.toLocaleString('fr-FR')} caractères`}</div>
                 </div>
-                <button onClick={() => removeSource(s.id)} aria-label={`Retirer ${s.name}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink-soft)', fontSize: 15 }}>✕</button>
+                <button onClick={() => removeSource(s.id)} aria-label={`Retirer ${s.name}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--ink-soft)', display: 'grid' }}><X size={16} strokeWidth={1.5} /></button>
               </div>
             ))}
           </div>
 
           {ready && (
             <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--line)', display: 'grid', gap: 8 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)', textTransform: 'uppercase', letterSpacing: .6 }}>Se concentrer sur (facultatif)</label>
+              <label style={{ fontSize: 13, color: 'var(--ink-mut)' }}>Se concentrer sur (facultatif)</label>
               <input value={focus} onChange={e => setFocus(e.target.value)} placeholder="ex : chapitre 2, les fractions…" style={{ padding: '8px 10px', fontSize: 13 }} />
               <div style={{ display: 'flex', gap: 8 }}>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)' }}>Éléments</label>
+                  <label style={{ fontSize: 13, color: 'var(--ink-mut)' }}>Éléments</label>
                   <select value={count} onChange={e => setCount(Number(e.target.value))} style={{ width: '100%', padding: '7px 8px', fontSize: 13 }}>
                     {[5, 8, 10, 15, 20].map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-soft)' }}>Difficulté</label>
+                  <label style={{ fontSize: 13, color: 'var(--ink-mut)' }}>Difficulté</label>
                   <select value={level} onChange={e => setLevel(e.target.value as typeof level)} style={{ width: '100%', padding: '7px 8px', fontSize: 13 }}>
                     <option value="facile">Facile</option><option value="moyen">Moyen</option><option value="difficile">Difficile</option>
                   </select>
@@ -237,8 +234,8 @@ export default function StudioPage() {
             </div>
           )}
 
-          <p style={{ marginTop: 14, fontSize: 11, lineHeight: 1.5, color: 'var(--ink-soft)' }}>
-            🔒 Vos documents ne sont pas enregistrés sur nos serveurs : ils sont envoyés au service d’IA le temps de la réponse. Évitez d’y déposer des données personnelles sensibles.
+          <p style={{ marginTop: 14, fontSize: 12, lineHeight: 1.5, color: 'var(--ink-soft)' }}>
+            <Lock size={12} strokeWidth={1.5} style={{ verticalAlign: '-1px' }} /> Vos documents ne sont pas enregistrés sur nos serveurs : ils sont envoyés au service d’IA le temps de la réponse. Évitez d’y déposer des données personnelles sensibles.
           </p>
         </aside>
 
@@ -246,44 +243,44 @@ export default function StudioPage() {
         <section style={{ minWidth: 0 }}>
           <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
             {TABS.map(t => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} className="stu-tab" onClick={() => setTab(t.id)} style={{
-                padding: '8px 14px', borderRadius: 999, border: tab === t.id ? 'none' : '1px solid var(--line)', cursor: 'pointer',
-                fontWeight: 700, fontSize: 12.5,
-                background: tab === t.id ? 'var(--grad-signature)' : 'var(--surface)', color: tab === t.id ? '#fff' : 'var(--ink-mut)',
-                boxShadow: tab === t.id ? '0 4px 14px rgba(240,137,74,.3)' : 'var(--sh-1)',
-              }}>{t.icon} {t.label}</button>
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} style={{
+                padding: '8px 12px', borderRadius: 8, border: '1px solid ' + (tab === t.id ? 'var(--ink)' : 'var(--line)'), cursor: 'pointer',
+                fontWeight: 500, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8,
+                background: tab === t.id ? 'var(--ink)' : 'var(--surface)', color: tab === t.id ? '#fff' : 'var(--ink-mut)',
+                transition: 'background-color .15s, color .15s',
+              }}><t.icon size={16} strokeWidth={1.5} aria-hidden /> {t.label}</button>
             ))}
           </div>
 
           <div style={{ ...card, padding: '1.4rem', minHeight: 420 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
               <div>
-                <h2 style={{ fontSize: 18 }}>{current.icon} {current.label}</h2>
-                <div style={{ fontSize: 12.5, color: 'var(--ink-mut)' }}>{current.hint}</div>
+                <h2 style={{ fontSize: 20, fontWeight: 500 }}>{current.label}</h2>
+                <div style={{ fontSize: 14, color: 'var(--ink-mut)' }}>{current.hint}</div>
               </div>
               {hasOutput && (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {(tab === 'summary' && outputs.summary) && (
                     speech.supported && (speech.speaking
-                      ? <button style={btnGhost} onClick={speech.stop}>⏹ Arrêter</button>
-                      : <button style={btnGhost} onClick={() => speech.speak(`${outputs.summary?.tldr ?? ''} ${arr<{ heading?: string; bullets?: string[] }>(outputs.summary?.sections).map(s => `${s.heading}. ${arr<string>(s.bullets).join('. ')}`).join(' ')}`)}>🔊 Écouter</button>)
+                      ? <button style={btnGhost} onClick={speech.stop}><Square size={14} strokeWidth={1.5} /> Arrêter</button>
+                      : <button style={btnGhost} onClick={() => speech.speak(`${outputs.summary?.tldr ?? ''} ${arr<{ heading?: string; bullets?: string[] }>(outputs.summary?.sections).map(s => `${s.heading}. ${arr<string>(s.bullets).join('. ')}`).join(' ')}`)}>Écouter</button>)
                   )}
-                  {tab === 'quiz' && <button style={btnGhost} onClick={() => exportCurrent(false)}>🖨 Imprimer sans corrigé</button>}
-                  <button style={btnGhost} onClick={() => exportCurrent(true)}>🖨 Imprimer / PDF{tab === 'quiz' ? ' avec corrigé' : ''}</button>
+                  {tab === 'quiz' && <button style={btnGhost} onClick={() => exportCurrent(false)}><Printer size={14} strokeWidth={1.5} /> Imprimer sans corrigé</button>}
+                  <button style={btnGhost} onClick={() => exportCurrent(true)}><Printer size={14} strokeWidth={1.5} /> Imprimer / PDF{tab === 'quiz' ? ' avec corrigé' : ''}</button>
                 </div>
               )}
             </div>
 
             {!ready && (
               <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-mut)' }}>
-                <div style={{ fontSize: 44 }}>📚</div>
+                <BookOpen size={32} strokeWidth={1.5} color="var(--ink-soft)" style={{ margin: '0 auto' }} />
                 <h3 style={{ margin: '10px 0 6px', color: 'var(--ink)' }}>Commencez par ajouter un document</h3>
                 <p style={{ fontSize: 13.5, maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>Un cours en PDF, un polycopié Word ou du texte collé : le Studio s’en sert pour répondre, résumer et vous faire réviser.</p>
               </div>
             )}
 
             {error && (
-              <div style={{ marginBottom: 12, padding: '10px 14px', background: 'var(--orange-50)', border: '1px solid var(--orange-100)', color: 'var(--orange-700)', borderRadius: 12, fontSize: 13 }}>⚠️ {error}</div>
+              <div style={{ marginBottom: 12, padding: '10px 14px', background: 'var(--orange-50)', border: '1px solid var(--orange-100)', color: 'var(--orange-700)', borderRadius: 12, fontSize: 13 }}>{error}</div>
             )}
 
             {/* Discussion */}
@@ -308,17 +305,17 @@ export default function StudioPage() {
                         {m.text}
                         {m.role === 'assistant' && speech.supported && (
                           <div style={{ marginTop: 6 }}>
-                            <button style={{ ...btnGhost, padding: '3px 10px', fontSize: 11.5 }} onClick={() => (speech.speaking ? speech.stop() : speech.speak(m.text))}>{speech.speaking ? '⏹' : '🔊 Écouter'}</button>
+                            <button style={{ ...btnGhost, padding: '3px 10px', fontSize: 11.5 }} onClick={() => (speech.speaking ? speech.stop() : speech.speak(m.text))}>{speech.speaking ? 'Arrêter' : 'Écouter'}</button>
                           </div>
                         )}
                       </div>
                     </div>
                   ))}
-                  {busy === 'chat' && <div style={{ color: 'var(--ink-soft)', fontSize: 13 }}>✦ Lecture de vos documents…</div>}
+                  {busy === 'chat' && <div style={{ color: 'var(--ink-soft)', fontSize: 13 }}>Lecture de vos documents…</div>}
                 </div>
                 <form onSubmit={e => { e.preventDefault(); send(input) }} style={{ display: 'flex', gap: 8 }}>
                   <input value={input} onChange={e => setInput(e.target.value)} placeholder="Posez une question sur vos documents…" style={{ flex: 1, padding: '12px 16px', borderRadius: 999, fontSize: 14 }} />
-                  <button type="submit" style={btnPrimary} disabled={!input.trim() || busy !== null}>Envoyer →</button>
+                  <button type="submit" style={btnPrimary} disabled={!input.trim() || busy !== null}>Envoyer</button>
                 </form>
               </div>
             )}
@@ -329,7 +326,7 @@ export default function StudioPage() {
                 <button style={{ ...btnPrimary, opacity: busy ? .7 : 1, display: 'inline-flex', alignItems: 'center', gap: 8 }} onClick={() => generate(tab)} disabled={busy !== null}>
                   {busy === tab
                     ? <><span style={{ width: 13, height: 13, border: '2px solid rgba(255,255,255,.4)', borderTopColor: '#fff', borderRadius: '50%', animation: 'etgSpin2 .7s linear infinite', display: 'inline-block' }} /> Génération…</>
-                    : outputs[tab] ? '↻ Régénérer' : `✨ Générer ${current.label.toLowerCase()}`}
+                    : outputs[tab] ? 'Régénérer' : `Générer : ${current.label.toLowerCase()}`}
                 </button>
                 <div style={{ marginTop: 18 }}>
                   {tab === 'summary' && outputs.summary && <SummaryView d={outputs.summary} />}
@@ -379,7 +376,7 @@ function QuizView({ d }: { d: QuizData }) {
         <div style={{ fontWeight: 700 }}>{d.title}</div>
         <div style={{ fontSize: 13, color: 'var(--ink-mut)' }}>
           {answered}/{qs.length} répondu{answered > 1 ? 'es' : 'e'} · Score <b style={{ color: 'var(--turq-700)' }}>{score}/{answered || 0}</b>
-          {answered > 0 && <button style={{ ...btnGhost, marginLeft: 10, padding: '4px 10px' }} onClick={() => setPicked({})}>↺ Recommencer</button>}
+          {answered > 0 && <button style={{ ...btnGhost, marginLeft: 10, padding: '4px 10px' }} onClick={() => setPicked({})}>Recommencer</button>}
         </div>
       </div>
       <div style={{ display: 'grid', gap: 12 }}>
@@ -405,7 +402,7 @@ function QuizView({ d }: { d: QuizData }) {
               </div>
               {done && (
                 <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.6, color: 'var(--ink-mut)' }}>
-                  <b style={{ color: picked[i] === q.answer ? 'var(--turq-700)' : 'var(--orange-700)' }}>{picked[i] === q.answer ? '✓ Bonne réponse. ' : '✗ Pas tout à fait. '}</b>{q.explanation}
+                  <b style={{ color: picked[i] === q.answer ? 'var(--turq-700)' : 'var(--orange-700)' }}>{picked[i] === q.answer ? 'Bonne réponse. ' : 'Pas tout à fait. '}</b>{q.explanation}
                 </div>
               )}
             </div>
@@ -414,7 +411,7 @@ function QuizView({ d }: { d: QuizData }) {
       </div>
       {answered === qs.length && qs.length > 0 && (
         <div style={{ marginTop: 14, padding: '14px 16px', borderRadius: 14, background: 'var(--gold-50)', border: '1px solid var(--gold-100)', fontWeight: 700 }}>
-          🎉 Résultat final : {score}/{qs.length} — {score / qs.length >= 0.8 ? 'excellent travail !' : score / qs.length >= 0.5 ? 'bien, relisez les points manqués.' : 'continuez, relisez le résumé puis réessayez.'}
+          Résultat final : {score}/{qs.length}. {score / qs.length >= 0.8 ? 'Très bien.' : score / qs.length >= 0.5 ? 'Relisez les points manqués.' : 'Relisez le résumé puis réessayez.'}
         </div>
       )}
     </div>
@@ -431,16 +428,16 @@ function FlashView({ d }: { d: CardsData }) {
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
       <div onClick={() => setFlip(f => !f)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') setFlip(f => !f) }}
-        style={{ minHeight: 220, borderRadius: 22, padding: '2rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-          background: flip ? 'var(--grad-ia)' : 'var(--grad-energie)', color: '#fff', boxShadow: 'var(--sh-2)' }}>
-        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 2, textTransform: 'uppercase', opacity: .85, marginBottom: 10 }}>{flip ? 'Réponse' : 'Question'}</div>
+        style={{ minHeight: 220, borderRadius: 16, padding: '2rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+          background: flip ? 'var(--ink)' : 'var(--orange)', color: '#fff' }}>
+        <div style={{ fontSize: 13, opacity: .8, marginBottom: 12 }}>{flip ? 'Réponse' : 'Question'}</div>
         <div style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.4, fontFamily: 'var(--serif)' }}>{flip ? c.back : c.front}</div>
-        <div style={{ fontSize: 11.5, opacity: .8, marginTop: 14 }}>Touchez la carte pour la retourner</div>
+        <div style={{ fontSize: 13, opacity: .8, marginTop: 16 }}>Touchez la carte pour la retourner</div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 14 }}>
-        <button style={btnGhost} onClick={() => go(-1)}>← Précédente</button>
+        <button style={btnGhost} onClick={() => go(-1)}>Précédente</button>
         <span style={{ fontSize: 13, color: 'var(--ink-mut)' }}>{i + 1} / {cards.length}</span>
-        <button style={btnGhost} onClick={() => go(1)}>Suivante →</button>
+        <button style={btnGhost} onClick={() => go(1)}>Suivante</button>
       </div>
     </div>
   )

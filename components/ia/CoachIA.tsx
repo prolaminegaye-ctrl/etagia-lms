@@ -5,22 +5,23 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useSpeech } from '@/lib/ia/speech'
+import { Mic, Presentation, Lightbulb, Printer, Volume2, Square, RotateCcw, type LucideIcon } from 'lucide-react'
 import { printHtml, textToHtml, escapeHtml } from '@/lib/ia/export'
 
 type Role = 'formateur' | 'apprenant'
 type Mode = 'explain' | 'present' | 'advice'
 type Turn = { role: 'user' | 'assistant'; text: string; label?: string }
 
-const MODES: Record<Role, { id: Mode; icon: string; label: string; ask: string }[]> = {
+const MODES: Record<Role, { id: Mode; icon: LucideIcon; label: string; ask: string }[]> = {
   formateur: [
-    { id: 'explain', icon: '🎙️', label: 'Expliquer le cours à voix haute', ask: 'Explique-moi ce cours comme je pourrais le présenter à mes élèves.' },
-    { id: 'present', icon: '🖥️', label: 'Préparer ma présentation',       ask: 'Aide-moi à préparer la présentation de ce cours : accroche, temps forts minutés, activités, synthèse.' },
-    { id: 'advice',  icon: '💡', label: 'Conseils pédagogiques',          ask: 'Donne-moi des conseils pédagogiques pour enseigner ce cours : erreurs fréquentes, différenciation, gestion de classe, évaluation.' },
+    { id: 'explain', icon: Mic, label: 'Expliquer le cours à voix haute', ask: 'Explique-moi ce cours comme je pourrais le présenter à mes élèves.' },
+    { id: 'present', icon: Presentation, label: 'Préparer ma présentation',       ask: 'Aide-moi à préparer la présentation de ce cours : accroche, temps forts minutés, activités, synthèse.' },
+    { id: 'advice',  icon: Lightbulb, label: 'Conseils pédagogiques',          ask: 'Donne-moi des conseils pédagogiques pour enseigner ce cours : erreurs fréquentes, différenciation, gestion de classe, évaluation.' },
   ],
   apprenant: [
-    { id: 'explain', icon: '🎙️', label: 'Explique-moi ce cours',          ask: 'Explique-moi ce cours simplement, avec un exemple de la vie quotidienne.' },
-    { id: 'present', icon: '🖥️', label: 'Préparer un exposé',             ask: 'Aide-moi à préparer un exposé oral sur ce cours : plan, accroche, conseils de prise de parole.' },
-    { id: 'advice',  icon: '💡', label: 'Méthode pour réussir',           ask: 'Donne-moi des conseils de méthode pour réussir ce cours : planning de révision et mémorisation.' },
+    { id: 'explain', icon: Mic, label: 'Explique-moi ce cours',          ask: 'Explique-moi ce cours simplement, avec un exemple de la vie quotidienne.' },
+    { id: 'present', icon: Presentation, label: 'Préparer un exposé',             ask: 'Aide-moi à préparer un exposé oral sur ce cours : plan, accroche, conseils de prise de parole.' },
+    { id: 'advice',  icon: Lightbulb, label: 'Méthode pour réussir',           ask: 'Donne-moi des conseils de méthode pour réussir ce cours : planning de révision et mémorisation.' },
   ],
 }
 
@@ -101,28 +102,27 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
   }
 
   return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, overflow: 'hidden', boxShadow: 'var(--sh-2)' }}>
-      <div style={{ background: 'var(--grad-ia)', color: '#fff', padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(255,255,255,.22)', display: 'grid', placeItems: 'center', fontSize: 19 }}>🎧</div>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 16, overflow: 'hidden' }}>
+      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 180 }}>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.8, textTransform: 'uppercase', opacity: .85 }}>Coach IA · avec voix</div>
-          <div style={{ fontFamily: 'var(--serif)', fontSize: 17, fontWeight: 600, lineHeight: 1.2 }}>{courseTitle}</div>
+          <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>Coach IA avec voix</div>
+          <div style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 500, lineHeight: 1.2, color: 'var(--ink)' }}>{courseTitle}</div>
         </div>
-        {speech.speaking && <span style={{ fontSize: 12, fontWeight: 700, background: 'rgba(255,255,255,.22)', padding: '4px 10px', borderRadius: 99 }}>🔊 En lecture…</span>}
+        {speech.speaking && <span style={{ fontSize: 13, color: 'var(--orange-700)', display: 'inline-flex', alignItems: 'center', gap: 8 }}><Volume2 size={16} strokeWidth={1.5} /> Lecture en cours</span>}
       </div>
 
-      <div style={{ padding: '1rem 1.25rem' }}>
+      <div style={{ padding: 20 }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
           {MODES[role].map(m => (
-            <button key={m.id} disabled={loading} onClick={() => ask(m.id, m.ask, `${m.icon} ${m.label}`)} style={{
-              padding: '9px 14px', borderRadius: 999, border: '1px solid var(--turq-100)', background: 'var(--turq-50)', color: 'var(--turq-900)',
-              fontWeight: 700, fontSize: 12.5, cursor: loading ? 'wait' : 'pointer',
-            }}>{m.icon} {m.label}</button>
+            <button key={m.id} disabled={loading} onClick={() => ask(m.id, m.ask, m.label)} style={{
+              padding: '8px 12px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--ink)',
+              fontWeight: 500, fontSize: 14, cursor: loading ? 'wait' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
+            }}><m.icon size={16} strokeWidth={1.5} aria-hidden /> {m.label}</button>
           ))}
         </div>
 
         {speech.supported && (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, fontSize: 12, color: 'var(--ink-mut)' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12, fontSize: 13, color: 'var(--ink-mut)' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
               <input type="checkbox" checked={autoSpeak} onChange={e => setAutoSpeak(e.target.checked)} /> Lecture automatique
             </label>
@@ -139,7 +139,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
         )}
         {!speech.supported && (
           <div style={{ fontSize: 12, color: 'var(--orange-700)', background: 'var(--orange-50)', borderRadius: 10, padding: '8px 12px', marginBottom: 12 }}>
-            La lecture vocale n’est pas disponible sur ce navigateur : le coach répond par écrit.
+            La lecture vocale n’est pas disponible sur ce navigateur. Le coach répond par écrit.
           </div>
         )}
 
@@ -148,10 +148,9 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
             {turns.map((t, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: t.role === 'user' ? 'flex-end' : 'flex-start' }}>
                 <div style={{
-                  maxWidth: '88%', padding: '10px 14px', fontSize: 13.5, lineHeight: 1.65, whiteSpace: 'pre-wrap',
-                  borderRadius: t.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                  background: t.role === 'user' ? 'var(--turq)' : 'var(--gold-50)', color: t.role === 'user' ? '#fff' : 'var(--ink)',
-                  border: t.role === 'user' ? 'none' : '1px solid var(--line)',
+                  maxWidth: '88%', padding: '12px 16px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap',
+                  borderRadius: 12,
+                  background: t.role === 'user' ? 'var(--ink)' : 'var(--surface-2)', color: t.role === 'user' ? '#fff' : 'var(--ink)',
                 }}>{t.role === 'user' ? (t.label ?? t.text) : (t.text || (loading ? '…' : ''))}</div>
               </div>
             ))}
@@ -159,22 +158,22 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
           </div>
         )}
 
-        {error && <div style={{ marginBottom: 10, padding: '8px 12px', background: 'var(--orange-50)', border: '1px solid var(--orange-100)', color: 'var(--orange-700)', borderRadius: 10, fontSize: 12.5 }}>⚠️ {error}</div>}
+        {error && <div style={{ marginBottom: 10, padding: '8px 12px', background: 'var(--orange-50)', border: '1px solid var(--orange-100)', color: 'var(--orange-700)', borderRadius: 10, fontSize: 12.5 }}>{error}</div>}
 
         {lastAnswer && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
             {speech.supported && (speech.speaking
-              ? <button style={ghost} onClick={speech.stop}>⏹ Arrêter la voix</button>
-              : <button style={ghost} onClick={() => speech.speak(lastAnswer)}>🔊 Réécouter</button>)}
-            <button style={ghost} onClick={exportAll}>🖨 Imprimer / PDF</button>
-            <button style={ghost} onClick={() => { speech.stop(); setTurns([]) }}>↺ Effacer</button>
+              ? <button style={ghost} onClick={speech.stop}><Square size={14} strokeWidth={1.5} /> Arrêter la voix</button>
+              : <button style={ghost} onClick={() => speech.speak(lastAnswer)}><Volume2 size={14} strokeWidth={1.5} /> Réécouter</button>)}
+            <button style={ghost} onClick={exportAll}><Printer size={14} strokeWidth={1.5} /> Imprimer / PDF</button>
+            <button style={ghost} onClick={() => { speech.stop(); setTurns([]) }}><RotateCcw size={14} strokeWidth={1.5} /> Effacer</button>
           </div>
         )}
 
         <form onSubmit={e => { e.preventDefault(); ask(null, input) }} style={{ display: 'flex', gap: 8 }}>
-          <input value={input} onChange={e => setInput(e.target.value)} placeholder="Posez une question au coach…" aria-label="Question au coach" style={{ flex: 1, padding: '10px 14px', borderRadius: 999, fontSize: 13.5 }} />
+          <input value={input} onChange={e => setInput(e.target.value)} placeholder="Posez une question au coach…" aria-label="Question au coach" style={{ flex: 1, padding: '10px 16px', borderRadius: 10, fontSize: 15 }} />
           <button type="submit" disabled={!input.trim() || loading} style={{
-            background: 'var(--grad-signature)', color: '#fff', border: 'none', borderRadius: 999, padding: '0 18px', fontWeight: 700, fontSize: 13, cursor: 'pointer', opacity: !input.trim() || loading ? .6 : 1,
+            background: 'var(--orange)', color: '#fff', border: 'none', borderRadius: 10, padding: '0 20px', fontWeight: 500, fontSize: 14, cursor: 'pointer', opacity: !input.trim() || loading ? .6 : 1,
           }}>Envoyer</button>
         </form>
       </div>
@@ -182,4 +181,4 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
   )
 }
 
-const ghost: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 999, padding: '6px 12px', fontWeight: 600, fontSize: 12, color: 'var(--ink-mut)', cursor: 'pointer' }
+const ghost: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 12px', fontWeight: 500, fontSize: 13, color: 'var(--ink-mut)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }

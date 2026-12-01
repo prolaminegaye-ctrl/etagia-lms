@@ -1,6 +1,5 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import Sidebar from '@/components/Sidebar'
 import PageHero from '@/components/PageHero'
 
 const stats = [
@@ -29,9 +28,8 @@ const recentCourses = [
 export default function FormateurPage() {
   const router = useRouter()
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--canvas)' }}>
-      <Sidebar role="formateur" />
-      <main style={{ marginLeft: '248px', flex: 1, padding: '2rem', maxWidth: '1100px' }}>
+    <div style={{ maxWidth: 1100 }}>
+      <main>
 
         <PageHero
           eyebrow="Espace Formateur"
