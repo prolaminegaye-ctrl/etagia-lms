@@ -92,7 +92,7 @@ export default function LivePage() {
         })
         if (res.status === 503) {
           setBbbStatus('demo')
-        } else if (res.ok) {
+        } else if (res.ok && (await res.json()).ok === true) {
           setBbbStatus('ok')
         } else {
           setBbbStatus('error')
