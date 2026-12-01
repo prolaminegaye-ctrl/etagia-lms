@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supprimerFichier } from '@/lib/import/bibliothequeFichiers'
 import { normaliserCours, lireListeCours, type CarteCours } from '@/lib/cours/normaliser'
+import CoachIA from '@/components/ia/CoachIA'
 
 /**
  * Une entrée telle qu'elle est réellement enregistrée.
@@ -47,6 +48,7 @@ export default function MesCours() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [delId, setDelId] = useState<string | null>(null)
+  const [coachFor, setCoachFor] = useState<CarteCours | null>(null)
   /**
    * Cours complets, hors état React.
    *
@@ -97,6 +99,21 @@ export default function MesCours() {
       published: false,
     }
     save([copy, ...complets.current])
+  }
+
+  /** Contexte transmis au coach : métadonnées + intitulés de modules (jamais le contenu complet). */
+  const coachContext = (carte: CarteCours): string => {
+    const source = complets.current.find(c => c.id === carte.id)
+    const mods = Array.isArray(source?.modules) ? (source!.modules as unknown[]) : []
+    const titres = mods
+      .map(m => (m && typeof m === 'object' && typeof (m as { title?: unknown }).title === 'string') ? (m as { title: string }).title : '')
+      .filter(Boolean)
+      .slice(0, 30)
+    return [
+      `Niveau : ${carte.level}. Catégorie : ${carte.category}. Durée : ${carte.duration}.`,
+      carte.description && `Description : ${carte.description}`,
+      titres.length ? `Modules : ${titres.join(' ; ')}` : '',
+    ].filter(Boolean).join('\n')
   }
 
   const filtered = courses.filter(c => {
@@ -226,6 +243,10 @@ export default function MesCours() {
                 }}>
                 ▶ Visualiser
               </button>
+              <button style={{ ...S.ghost, fontSize: '12px', padding: '7px 12px', color: '#0A8797', border: '1px solid rgba(15,182,204,.35)', background: 'rgba(15,182,204,.07)' }}
+                onClick={() => setCoachFor(course)} title="Coach IA vocal : expliquer, présenter, conseils">
+                🎧 Coach IA
+              </button>
               <button style={{ ...S.ghost, fontSize: '12px', padding: '7px 12px' }}
                 onClick={() => duplicate(course)} title="Dupliquer">
                 ⧉
@@ -244,6 +265,19 @@ export default function MesCours() {
           </div>
         ))}
       </div>
+
+      {coachFor && (
+        <div role="dialog" aria-modal="true" aria-label="Coach IA"
+          onClick={() => setCoachFor(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(42,33,24,.45)', zIndex: 50, display: 'grid', placeItems: 'center', padding: '1rem', overflowY: 'auto' }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: 'min(720px, 100%)' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
+              <button onClick={() => setCoachFor(null)} style={{ ...S.ghost, background: '#fff' }}>✕ Fermer</button>
+            </div>
+            <CoachIA role="formateur" courseTitle={coachFor.title} context={coachContext(coachFor)} />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

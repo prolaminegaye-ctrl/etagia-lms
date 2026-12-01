@@ -9,7 +9,12 @@ import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } f
 // discussion produit). Tout reste natif, sous contrôle d'ETAGIA.
 // ────────────────────────────────────────────────────────────────────────
 
-type ToolId = 'lesson-plan' | 'quiz' | 'worksheet' | 'rubric' | 'differentiation'
+type ToolId =
+  | 'lesson-plan' | 'quiz' | 'worksheet' | 'rubric' | 'differentiation'
+  | 'reading-text' | 'feedback' | 'report-comment' | 'parent-message' | 'exam' | 'project'
+
+// Outils qui exigent un texte collé par l'enseignant.
+const NEEDS_SOURCE: ToolId[] = ['differentiation', 'feedback']
 
 const AFRICA_CONTEXT = `Tu es un concepteur pédagogique senior spécialisé dans l'enseignement en Afrique francophone (primaire, collège, lycée, formation professionnelle).
 
@@ -128,6 +133,114 @@ Version enrichie avec une notion ou un exemple supplémentaire pour aller plus l
 # Conseil d'usage en classe
 1-2 phrases sur comment distribuer ces 3 versions dans une classe hétérogène sans stigmatiser les élèves.`
 
+    case 'reading-text':
+      return `Écris un texte de lecture original, adapté au niveau, sur le sujet demandé, puis décline-le en 3 niveaux de lecture (approche "textes différenciés").
+${ctx}
+Longueur du texte standard : environ ${p.count || '200'} mots.
+
+Structure exacte :
+# Texte : [titre]
+## Version accessible
+Phrases courtes, vocabulaire simple.
+## Version standard
+Niveau demandé.
+## Version avancée
+Plus riche, syntaxe et vocabulaire plus soutenus.
+## Vocabulaire clé
+5 à 8 mots avec définition simple et un exemple local.
+## Questions de compréhension
+5 questions du littéral à l'inférence, puis 1 question de réflexion personnelle.
+## Corrigé
+Réponses attendues, courtes.
+Le texte doit être ancré dans un contexte africain francophone crédible et ne contenir aucun fait scientifique ou historique douteux.`
+
+    case 'feedback':
+      return `Rédige un feedback bienveillant, précis et actionnable sur le travail d'élève ci-dessous.
+${ctx}
+Barème / consignes de l'enseignant : ${p.extra2 || 'non précisé'}
+
+Travail de l'élève :
+"""
+${p.sourceText || ''}
+"""
+
+Structure exacte :
+# Feedback sur le travail
+## Ce qui est réussi
+2-3 points précis, cités à partir du travail.
+## Ce qu'il faut améliorer
+2-3 points précis, formulés comme des pistes et non comme des reproches.
+## Prochaine étape
+1 action concrète que l'élève peut faire dès demain.
+## Message à l'élève
+3-4 phrases encourageantes, tutoiement, sans flatterie vide.
+## Note indicative
+Une fourchette ou appréciation indicative, présentée comme un avis à valider par l'enseignant.`
+
+    case 'report-comment':
+      return `Rédige des appréciations de bulletin personnalisées, professionnelles et bienveillantes.
+${ctx}
+Nombre d'appréciations à produire : ${p.count || '3'}
+Profil, résultats ou observations sur l'élève : ${p.extra || 'non précisé'}
+
+Structure exacte :
+# Appréciations de bulletin
+Pour chaque appréciation, numérotée :
+## Appréciation N
+2 à 3 phrases : constat factuel, point d'appui, piste de progrès. Formulation positive, jamais humiliante, vouvoiement des familles si l'appréciation s'adresse à elles.
+Varie les formulations pour que les appréciations ne se ressemblent pas.`
+
+    case 'parent-message':
+      return `Rédige un message clair et respectueux destiné aux parents ou tuteurs d'élèves.
+${ctx}
+Objet du message : ${p.subject || 'non précisé'}
+
+Structure exacte :
+# Message aux parents
+## Version courte (SMS / WhatsApp)
+Maximum 3 phrases, sans abréviation obscure.
+## Version complète (lettre ou cahier de liaison)
+Salutation, motif, information utile, ce qui est attendu des parents, formule de politesse.
+Ton : respectueux, simple, sans jargon pédagogique. Tiens compte du fait que certains parents lisent peu : vocabulaire accessible, une idée par phrase.`
+
+    case 'exam':
+      return `Conçois un sujet d'évaluation complet avec barème et corrigé, dans le style des examens du système franco-africain.
+${ctx}
+Durée : ${p.duration || '2 heures'}
+Barème total : ${p.extra2 || 'sur 20'}
+
+Structure exacte :
+# Sujet d'évaluation : [titre]
+## Consignes
+Durée, matériel autorisé, barème total.
+## Exercice 1 / Partie 1
+Énoncé ancré dans une situation locale (FCFA, marché, agriculture, transport...). Précise les points entre parenthèses.
+## Exercice 2 / Partie 2
+## Exercice 3 / Partie 3
+## Corrigé et barème
+Réponse attendue et répartition des points pour chaque question.
+Le total des points doit exactement correspondre au barème indiqué.`
+
+    case 'project':
+      return `Conçois un projet pédagogique (apprentissage par projet) réalisable avec des moyens limités et ancré dans la vie locale.
+${ctx}
+Durée du projet : ${p.duration || '2 semaines'}
+
+Structure exacte :
+# Projet : [titre mobilisateur]
+## Question directrice
+Une question concrète qui donne du sens au projet.
+## Compétences visées
+3 à 4 compétences observables.
+## Déroulé par étapes
+Étapes datées, avec le rôle de l'enseignant et celui des élèves.
+## Organisation des groupes
+Pour une classe de ${p.classSize || 'plus de 40 élèves'} : taille des groupes, rôles.
+## Production finale
+Ce que les élèves présentent (oral, affiche, démonstration), réalisable sans numérique.
+## Évaluation
+3 critères observables avec indicateurs.`
+
     default:
       return ctx
   }
@@ -145,13 +258,13 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json()
     const tool = body?.tool as ToolId
-    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation']
+    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation', 'reading-text', 'feedback', 'report-comment', 'parent-message', 'exam', 'project']
     if (!VALID.includes(tool)) {
       return NextResponse.json({ error: 'Outil inconnu' }, { status: 400 })
     }
 
-    if (tool === 'differentiation' && !String(body?.sourceText || '').trim()) {
-      return NextResponse.json({ error: 'Le texte source est requis pour la différenciation.' }, { status: 400 })
+    if (NEEDS_SOURCE.includes(tool) && !String(body?.sourceText || '').trim()) {
+      return NextResponse.json({ error: 'Le texte à traiter est requis pour cet outil.' }, { status: 400 })
     }
 
     const userPrompt = toolPrompt(tool, {
@@ -175,7 +288,7 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
-        max_tokens: 3500,
+        max_tokens: 4500,
         system: AFRICA_CONTEXT,
         messages: [{ role: 'user', content: userPrompt }],
       }),

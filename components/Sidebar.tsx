@@ -7,37 +7,39 @@ import { usePathname } from 'next/navigation'
    Or · Orange · Turquoise · Fond crème
    ───────────────────────────────────────────── */
 
-const navApprenant = [
+type NavItem = { href: string; icon: string; label: string; badge?: string; badgeColor?: string; featured?: boolean }
+
+const navApprenant: NavItem[] = [
   { href: '/dashboard',                icon: '⊞',  label: 'Dashboard' },
   { href: '/cours',                    icon: '◈',  label: 'Mes cours' },
-  { href: '/tutor',                    icon: '✦',  label: 'AI Tutor',           badge: 'IA',   badgeColor: '#0FB6CC' },
+  { href: '/apprenant/studio',         icon: '📓', label: "Studio d'étude",     badge: 'IA',   badgeColor: '#0FB6CC' },
+  { href: '/tutor',                    icon: '✦',  label: 'Tuteur Socratique',  badge: 'IA',   badgeColor: '#0FB6CC' },
   { href: '/apprenant/khan-academy',   icon: '🎓', label: 'Khan Academy',       badge: '🆓' },
-  { href: '/apprenant/passbac',        icon: '🏆', label: 'Mon Pass Bac' },
   { href: '/apprenant/adaptive',       icon: '🧠', label: 'Parcours adaptatif' },
   { href: '/apprenant/diagnostic',     icon: '📋', label: 'Éval. diagnostic' },
   { href: '/live',                     icon: '📡', label: 'Visio / Live',        badge: 'LIVE', badgeColor: '#C94908' },
-  { href: '/market',                   icon: '🛒', label: 'Marketplace' },
   { href: '/apprenant/satisfaction',   icon: '⭐', label: 'Satisfaction' },
   { href: '/profil',                   icon: '◉',  label: 'Profil' },
 ]
 
-const navFormateur = [
+// « Atelier Baobab » : la boîte à outils IA de l'enseignant, mise en avant.
+// Créer un cours, Visualiseur et Khan Academy ne figurent plus ici (les pages
+// existent toujours : on les atteint depuis Mes cours).
+const navFormateur: NavItem[] = [
   { href: '/formateur',                icon: '⊞',  label: 'Dashboard' },
-  { href: '/formateur/creer',          icon: '✦',  label: 'Créer un cours',     badge: 'IA',   badgeColor: '#0FB6CC' },
-  { href: '/formateur/import',         icon: '↑',  label: 'Importer SCORM/H5P' },
-  { href: '/formateur/outils-ia',      icon: '🧰', label: 'Outils IA enseignant', badge: 'IA',   badgeColor: '#0FB6CC' },
+  { href: '/formateur/outils-ia',      icon: '🌳', label: 'Atelier Baobab',     badge: 'IA',   badgeColor: '#0FB6CC', featured: true },
   { href: '/formateur/mes-cours',      icon: '◈',  label: 'Mes cours' },
-  { href: '/formateur/viewer',         icon: '👁',  label: 'Visualiseur' },
+  { href: '/live',                     icon: '📡', label: 'Classe virtuelle',   badge: 'LIVE', badgeColor: '#C94908' },
   { href: '/formateur/calendrier',     icon: '📅', label: 'Calendrier' },
   { href: '/formateur/sessions',       icon: '🧑‍🎓', label: 'Sessions' },
   { href: '/formateur/apprenants',     icon: '◎',  label: 'Apprenants' },
+  { href: '/formateur/import',         icon: '↑',  label: 'Importer SCORM/H5P' },
   { href: '/formateur/edugears',       icon: '🤖', label: 'EduGears AI',        badge: 'IA',   badgeColor: '#0FB6CC' },
-  { href: '/formateur/khan-academy',   icon: '🎓', label: 'Khan Academy',       badge: '🆓' },
   { href: '/formateur/notes',          icon: '📝', label: 'Notes de cours' },
   { href: '/formateur/stats',          icon: '〜', label: 'Statistiques' },
 ]
 
-const navAdmin = [
+const navAdmin: NavItem[] = [
   { href: '/admin',              icon: '⊞',  label: 'Dashboard' },
   { href: '/admin/users',        icon: '◎',  label: 'Utilisateurs' },
   { href: '/admin/cours',        icon: '◈',  label: 'Cours' },
@@ -53,6 +55,8 @@ const navAdmin = [
   { href: '/admin/plugins',      icon: '🔌', label: 'Plugins & LTI' },
   { href: '/admin/white-label',  icon: '🎨', label: 'White Label' },
 ]
+
+const ROOTS = ['/dashboard', '/formateur', '/admin']
 
 /* ── Couleurs rôles — système chaud ETAGIA ── */
 const ROLE_META: Record<string, { color: string; bg: string; label: string; href: string }> = {
@@ -156,8 +160,11 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
           Navigation
         </div>
 
-        {nav.map((item: any) => {
-          const active = path === item.href || (item.href.length > 8 && path.startsWith(item.href))
+        {nav.map((item: NavItem) => {
+          // Les tableaux de bord racine ne s'activent que sur leur propre page :
+          // sinon « Dashboard » restait allumé sur toutes les pages du rôle.
+          const isRoot = ROOTS.includes(item.href)
+          const active = path === item.href || (!isRoot && path.startsWith(item.href + '/'))
           return (
             <Link key={item.href} href={item.href} style={{
               display: 'flex',
@@ -166,17 +173,17 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
               padding: '7px 10px',
               borderRadius: '9px',
               marginBottom: '1px',
-              background: active ? '#FFF7E2' : 'transparent',
+              background: active ? '#FFF7E2' : item.featured ? 'linear-gradient(120deg,rgba(246,184,41,.20),rgba(240,137,74,.12))' : 'transparent',
               color:      active ? '#C28705' : '#6E6155',
               fontSize:   '12.5px',
               fontFamily: "'Hanken Grotesk', sans-serif",
-              fontWeight: active ? '600' : '400',
+              fontWeight: active || item.featured ? '700' : '400',
               transition: 'all .15s',
               textDecoration: 'none',
-              borderLeft: active ? '3px solid #F4B01E' : '3px solid transparent',
+              borderLeft: active || item.featured ? '3px solid #F4B01E' : '3px solid transparent',
             }}
-            onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = '#FAF6EE' }}
-            onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+            onMouseEnter={e => { if (!active && !item.featured) (e.currentTarget as HTMLElement).style.background = '#FAF6EE' }}
+            onMouseLeave={e => { if (!active && !item.featured) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
             >
               <span style={{ fontSize: '14px', flexShrink: 0, lineHeight: 1 }}>{item.icon}</span>
               <span style={{ flex: 1, lineHeight: 1.3 }}>{item.label}</span>

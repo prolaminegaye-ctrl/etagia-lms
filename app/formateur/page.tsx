@@ -11,7 +11,8 @@ const stats = [
 ]
 
 const actions = [
-  { label: 'Créer un cours',       href: '/formateur/creer',     bg: 'var(--turq)', color: '#fff',    icon: '✦' },
+  { label: 'Atelier Baobab (IA)', href: '/formateur/outils-ia', bg: 'var(--turq)', color: '#fff',    icon: '🌳' },
+  { label: 'Classe virtuelle',     href: '/live',                bg: 'var(--orange-50)', color: 'var(--orange-700)', icon: '📡' },
   { label: 'Importer SCORM/H5P',   href: '/formateur/import',    bg: 'var(--turq-50)', color: 'var(--turq)', icon: '↑' },
   { label: 'Voir mes apprenants',  href: '/formateur/apprenants',bg: 'var(--turq-50)', color: 'var(--turq-700)', icon: '👥' },
   { label: 'EduGears AI',          href: '/formateur/edugears',  bg: 'var(--violet-50)', color: 'var(--violet)', icon: '🤖' },

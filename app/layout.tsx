@@ -22,12 +22,12 @@ const hankenGrotesk = Hanken_Grotesk({
 const SITE_URL = 'https://etagia-academie.com'
 const SITE_NAME = 'EtagIA Académie'
 const SITE_DESCRIPTION =
-  "EtagIA est la plateforme LMS augmentée par intelligence artificielle conçue pour l'Afrique francophone : cours certifiants, classes en direct et AI Tutor en français disponible 24h/24."
+  "EtagIA est la plateforme LMS augmentée par intelligence artificielle conçue pour l'Afrique francophone : Studio d'étude IA, Tuteur Socratique, Atelier Baobab pour les enseignants et classes en direct, en français."
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'EtagIA — LMS Intelligent pour l\'Afrique francophone | AI Tutor 24/7',
+    default: 'EtagIA — LMS Intelligent pour l\'Afrique francophone | Tuteur IA socratique',
     template: '%s | EtagIA Académie',
   },
   description: SITE_DESCRIPTION,
@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     'LMS Afrique francophone',
     'plateforme e-learning Afrique',
     'IA pour enseignants',
-    'AI Tutor français',
+    'tuteur socratique IA',
+    'outils IA pour enseignants',
     'digitalisation école Afrique',
     'formation professionnelle digitale',
     'EdTech Afrique francophone',
     'logiciel de gestion pédagogique',
     'formation en ligne certifiante Afrique',
-    "Pass'BAC en ligne",
   ],
   authors: [{ name: 'EtagIA Académie' }],
   creator: 'EtagIA Académie',

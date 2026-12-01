@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
         autoStartRecording: 'false',
         welcome:            `Bienvenue dans <b>${params.name}</b> — ETAGIA LMS`,
         maxParticipants:    '100',
-        logoutURL:          'https://etagia-lms.vercel.app/live',
+        logoutURL:          `${process.env.NEXT_PUBLIC_SITE_URL || 'https://etagia-academie.com'}/live`,
       })
       const parsed = parseXML(xml)
       return NextResponse.json({ ok: parsed.returncode === 'SUCCESS', ...parsed })
