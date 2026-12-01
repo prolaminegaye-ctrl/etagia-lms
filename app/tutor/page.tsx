@@ -7,11 +7,11 @@ import {
   ArrowUp, Volume2, VolumeX, Square, Lightbulb, RefreshCw, CheckCircle2, Flame, Zap, Sigma, BookText, FlaskConical, Globe2,
   Landmark, Laptop, Compass, Trophy, PenLine, Presentation, Target, Sparkles, type LucideIcon,
 } from 'lucide-react'
-import { useKoccSpeech } from '@/lib/ia/kocc-speech'
+import { useKoccSpeech, type KoccLanguage } from '@/lib/ia/kocc-speech'
 import { award, useGame, progress, fresh } from '@/lib/game/store'
 import { confetti, reduced } from '@/components/game/fx'
 
-type Msg = { role: 'user' | 'assistant'; text: string }
+type Msg = { role: 'user' | 'assistant'; text: string; language?: KoccLanguage }
 
 const NIVEAUX = ['Primaire', 'Collège', 'Lycée', 'Université', 'Formation pro']
 const MATIERES: { label: string; icon: LucideIcon; from: string; to: string }[] = [
@@ -90,6 +90,8 @@ export default function TutorPage() {
   const [matiere, setMatiere] = useState(MATIERES[0].label)
   const [error, setError] = useState<string | null>(null)
   const [exchanges, setExchanges] = useState(0)
+  const [language, setLanguage] = useState<KoccLanguage>('fr')
+  const intro = language === 'wo' ? "Salaam aleekum. Maa ngi tudd Kocc Barma. Dinaa la laaj ay laaj ngir nga gis tontu yi sa bopp." : INTRO
   const [autoVoice, setAutoVoice] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -124,7 +126,7 @@ export default function TutorPage() {
     const q = text.trim()
     if (!q || loading) return
     const next: Msg[] = [...msgs, { role: 'user', text: q }]
-    setMsgs([...next, { role: 'assistant', text: '' }])
+    setMsgs([...next, { role: 'assistant', text: '', language }])
     setInput(''); setLoading(true); setError(null); speech.stop()
 
     try {
@@ -133,6 +135,7 @@ export default function TutorPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: 'socratic',
+          language,
           context: `Niveau de l'apprenant : ${niveau}. Matière : ${matiere}.`,
           messages: next.map(m => ({ role: m.role, content: m.text })),
         }),
@@ -155,7 +158,7 @@ export default function TutorPage() {
           if (!d || d === '[DONE]') continue
           try {
             const t = JSON.parse(d)?.delta?.text
-            if (t) { acc += t; setMsgs(m => [...m.slice(0, -1), { role: 'assistant', text: acc }]) }
+            if (t) { acc += t; setMsgs(m => [...m.slice(0, -1), { role: 'assistant', text: acc, language }]) }
           } catch { /* ligne partielle */ }
         }
       }
@@ -166,7 +169,7 @@ export default function TutorPage() {
         if (v === 5) confetti({ count: 80 })
         return v
       })
-      if (autoVoice && speech.supported) speech.speak(acc)
+      if (autoVoice && speech.supported) speech.speak(acc, language)
     } catch (e) {
       setMsgs(m => m.filter((x, i) => !(i === m.length - 1 && x.role === 'assistant' && !x.text)))
       setError(e instanceof Error ? e.message : String(e))
@@ -207,6 +210,16 @@ export default function TutorPage() {
 
       {/* Réglages + jauge de réflexion */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '16px 0 12px' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+          Langue du tuteur
+          <select value={language} disabled={loading} onChange={event => {
+            speech.stop()
+            setLanguage(event.target.value === 'wo' ? 'wo' : 'fr')
+          }}>
+            <option value="fr">Français</option>
+            <option value="wo">Wolof</option>
+          </select>
+        </label>
         <div role="group" aria-label="Niveau" style={{ display: 'flex', gap: 4, background: 'var(--surface)', border: '1px solid var(--line)', padding: 3, borderRadius: 12, flexWrap: 'wrap' }}>
           {NIVEAUX.map(n => (
             <button key={n} onClick={() => setNiveau(n)} aria-pressed={niveau === n} style={{ border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, padding: '6px 12px', borderRadius: 9, background: niveau === n ? 'linear-gradient(120deg,#17806F,#2F6DB5)' : 'transparent', color: niveau === n ? '#fff' : 'var(--ink-mut)' }}>{n}</button>
@@ -224,11 +237,13 @@ export default function TutorPage() {
         )}
       </div>
 
+      {speech.error && <p role="status">{speech.error}</p>}
+
       {/* Zone principale */}
       <div style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22, display: 'flex', flexDirection: 'column', gap: 14, minHeight: 360 }}>
         {!started && (
           <div ref={startRef}>
-            <Bubble role="assistant" text={INTRO} onSpeak={speech.supported ? () => (speech.speaking ? speech.stop() : speech.speak(INTRO)) : undefined} speaking={speech.speaking} />
+            <div lang={language}><Bubble role="assistant" text={intro} onSpeak={speech.supported ? () => (speech.speaking ? speech.stop() : speech.speak(intro, language)) : undefined} speaking={speech.speaking} /></div>
             <h2 style={{ fontSize: 18, fontWeight: 600, margin: '22px 0 12px', fontFamily: 'var(--sans)', letterSpacing: 0 }}>1 · Choisis ta matière</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(140px,1fr))', gap: 12 }}>
               {MATIERES.map(m => {
@@ -262,9 +277,9 @@ export default function TutorPage() {
         {started && (
           <div ref={listRef} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {msgs.map((m, i) => (
-              <div key={i} data-msg>
+              <div key={i} data-msg lang={m.language}>
                 <Bubble role={m.role} text={m.role === 'assistant' ? plainGeneratedText(m.text) : m.text} pending={loading && i === msgs.length - 1 && m.role === 'assistant'}
-                  onSpeak={m.role === 'assistant' && speech.supported && m.text ? () => (speech.speaking ? speech.stop() : speech.speak(plainGeneratedText(m.text))) : undefined} speaking={speech.speaking} />
+                  onSpeak={m.role === 'assistant' && speech.supported && m.text ? () => (speech.speaking ? speech.stop() : speech.speak(plainGeneratedText(m.text), m.language)) : undefined} speaking={speech.speaking} />
               </div>
             ))}
             <div ref={endRef} />
