@@ -65,14 +65,14 @@ export default function DashboardPage() {
   return (
     <div ref={root} style={{ maxWidth: 1120 }}>
       {/* Héros : niveau, XP, série */}
-      <section className="g-hero" style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: '32px 36px', background: 'linear-gradient(135deg,#0F2237 0%,#16304D 60%,#14594F 100%)', color: '#fff', boxShadow: '0 24px 50px rgba(15,34,55,.22)' }}>
-        <div aria-hidden style={{ position: 'absolute', inset: 0, opacity: .5, backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4A24C' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E\")", maskImage: 'linear-gradient(100deg,transparent,#000)', WebkitMaskImage: 'linear-gradient(100deg,transparent,#000)' }} />
+      <section className="g-hero" style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: '32px 36px', background: 'linear-gradient(135deg,#E6BB66 0%,#D4A24C 55%,#B88730 100%)', color: '#0F2237', boxShadow: '0 24px 50px rgba(122,84,16,.28)' }}>
+        <div aria-hidden style={{ position: 'absolute', inset: 0, opacity: .5, backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230F2237' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E\")", maskImage: 'linear-gradient(100deg,transparent,#000)', WebkitMaskImage: 'linear-gradient(100deg,transparent,#000)' }} />
         <div style={{ position: 'relative', display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap' }}>
           {/* Anneau de niveau */}
           <div style={{ position: 'relative', width: 140, height: 140, flexShrink: 0 }}>
             <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={`Niveau ${p.level}, ${Math.round(p.pct * 100)} % vers le niveau suivant`}>
-              <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="10" />
-              <circle className="g-ring-arc" cx="70" cy="70" r={R} fill="none" stroke="#D4A24C" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p.pct)} transform="rotate(-90 70 70)" />
+              <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(15,34,55,.18)" strokeWidth="10" />
+              <circle className="g-ring-arc" cx="70" cy="70" r={R} fill="none" stroke="#0F2237" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p.pct)} transform="rotate(-90 70 70)" />
             </svg>
             <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
               <div><div style={{ fontSize: 12, opacity: .75 }}>Niveau</div><div style={{ fontFamily: 'var(--serif)', fontSize: 44, lineHeight: 1, fontWeight: 500 }}>{p.level}</div></div>
@@ -80,23 +80,23 @@ export default function DashboardPage() {
           </div>
 
           <div style={{ flex: 1, minWidth: 260 }}>
-            <div style={{ fontSize: 14, color: '#D4A24C', fontWeight: 500 }}>{name ? `Bonjour ${name}` : 'Bonjour'} · {p.title}</div>
-            <h1 style={{ color: '#fff', fontSize: 'clamp(28px,3.2vw,40px)', fontWeight: 500, margin: '6px 0 12px' }}>
+            <div style={{ fontSize: 14, color: '#4A3207', fontWeight: 600 }}>{name ? `Bonjour ${name}` : 'Bonjour'} · {p.title}</div>
+            <h1 style={{ color: '#0F2237', fontSize: 'clamp(28px,3.2vw,40px)', fontWeight: 500, margin: '6px 0 12px' }}>
               <span ref={xpRef}>0</span> XP
             </h1>
-            <div style={{ height: 10, borderRadius: 5, background: 'rgba(255,255,255,.14)', overflow: 'hidden', maxWidth: 440 }}>
-              <div style={{ height: '100%', width: `${p.pct * 100}%`, background: 'linear-gradient(90deg,#D4A24C,#E8C47A)', borderRadius: 5, transition: 'width .8s cubic-bezier(.2,.8,.2,1)' }} />
+            <div style={{ height: 10, borderRadius: 5, background: 'rgba(15,34,55,.18)', overflow: 'hidden', maxWidth: 440 }}>
+              <div style={{ height: '100%', width: `${p.pct * 100}%`, background: '#0F2237', borderRadius: 5, transition: 'width .8s cubic-bezier(.2,.8,.2,1)' }} />
             </div>
             <div style={{ marginTop: 8, fontSize: 14, opacity: .8 }}>Encore {Math.max(0, p.to - g.xp)} XP pour le niveau {p.level + 1}</div>
           </div>
 
           {/* Série */}
-          <div style={{ background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.16)', borderRadius: 16, padding: '16px 20px', minWidth: 230 }}>
+          <div style={{ background: 'rgba(255,255,255,.4)', border: '1px solid rgba(15,34,55,.18)', borderRadius: 16, padding: '16px 20px', minWidth: 230 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-              <Flame size={20} color="#E5806A" strokeWidth={2} /> <b style={{ fontSize: 22, fontFamily: 'var(--serif)', fontWeight: 500 }}>{g.streak}</b> jour{g.streak > 1 ? 's' : ''} de suite
+              <Flame size={20} color="#8F3A28" strokeWidth={2} /> <b style={{ fontSize: 22, fontFamily: 'var(--serif)', fontWeight: 500 }}>{g.streak}</b> jour{g.streak > 1 ? 's' : ''} de suite
             </div>
             <div style={{ display: 'flex', gap: 6, margin: '12px 0 8px' }}>
-              {week.map((on, i) => <span key={i} className="g-flame-dot" style={{ width: 22, height: 22, borderRadius: 11, background: on ? '#D4A24C' : 'rgba(255,255,255,.14)', display: 'grid', placeItems: 'center' }}>{on && <Flame size={12} color="#0F2237" strokeWidth={2.5} />}</span>)}
+              {week.map((on, i) => <span key={i} className="g-flame-dot" style={{ width: 22, height: 22, borderRadius: 11, background: on ? '#0F2237' : 'rgba(15,34,55,.15)', display: 'grid', placeItems: 'center' }}>{on && <Flame size={12} color="#D4A24C" strokeWidth={2.5} />}</span>)}
             </div>
             <div style={{ fontSize: 13, opacity: .75 }}>Record : {Math.max(g.best, g.streak)} j · Aujourd’hui : +{g.today} XP</div>
           </div>
@@ -159,7 +159,7 @@ export default function DashboardPage() {
             const on = g.badges.includes(b.id)
             return (
               <div key={b.id} className="g-badge" style={{ textAlign: 'center', padding: '18px 12px', borderRadius: 14, background: on ? 'linear-gradient(160deg,#F6EBD3,#EBD6A6)' : 'var(--surface-2)', border: `1px solid ${on ? '#D4A24C' : 'var(--line)'}`, opacity: on ? 1 : .7 }}>
-                <div style={{ width: 48, height: 48, borderRadius: 24, margin: '0 auto 10px', display: 'grid', placeItems: 'center', background: on ? '#0F2237' : 'rgba(15,34,55,.12)', color: on ? '#D4A24C' : 'var(--ink-soft)' }}>
+                <div style={{ width: 48, height: 48, borderRadius: 24, margin: '0 auto 10px', display: 'grid', placeItems: 'center', background: on ? '#B07F2A' : 'rgba(15,34,55,.12)', color: on ? '#fff' : 'var(--ink-soft)' }}>
                   {on ? <Award size={24} strokeWidth={1.75} /> : <Lock size={20} strokeWidth={1.75} />}
                 </div>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>{b.label}</div>

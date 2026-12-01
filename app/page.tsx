@@ -4,10 +4,10 @@ import { useEffect } from 'react'
 import { ArrowRight, Check, NotebookPen, TreePine, Landmark, Globe, ShieldCheck, Smartphone, Printer, MessagesSquare, Video } from 'lucide-react'
 
 const TOOL_GROUPS = [
-  { name: 'Préparer', color: '#D4A24C', items: ['Plan de séance', 'Projet pédagogique', 'Texte à 3 niveaux'] },
-  { name: 'Évaluer', color: '#3FB5A4', items: ['Quiz et QCM', "Sujet d'évaluation", "Grille d'évaluation", 'Feedback sur copie', 'Appréciations de bulletin'] },
-  { name: 'Différencier', color: '#E5806A', items: ['Fiche différenciée', 'Adaptation de texte'] },
-  { name: 'Communiquer', color: '#8FA9DB', items: ['Message aux parents'] },
+  { name: 'Préparer', color: '#0F2237', items: ['Plan de séance', 'Projet pédagogique', 'Texte à 3 niveaux'] },
+  { name: 'Évaluer', color: '#14594F', items: ['Quiz et QCM', "Sujet d'évaluation", "Grille d'évaluation", 'Feedback sur copie', 'Appréciations de bulletin'] },
+  { name: 'Différencier', color: '#8F3A28', items: ['Fiche différenciée', 'Adaptation de texte'] },
+  { name: 'Communiquer', color: '#2B4A7A', items: ['Message aux parents'] },
 ]
 
 export default function HomePage() {
@@ -33,39 +33,40 @@ export default function HomePage() {
         .btn:hover{transform:translateY(-1px);}
         .btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
         .hp .btn-gold{background:var(--gold);color:var(--navy);} .btn-gold:hover{background:#E0B25E;}
-        .hp .btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);} .hp .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.06);}
+        .hp .btn-outline{background:transparent;color:var(--navy);border-color:rgba(15,34,55,.5);} .hp .btn-outline:hover{border-color:var(--navy);background:rgba(255,255,255,.35);}
         .hp .btn-navy{background:var(--navy);color:#fff;} .hp .btn-navy:hover{background:var(--navy-3);}
         .hp .btn-line{background:transparent;color:var(--navy);border-color:rgba(15,34,55,.25);} .hp .btn-line:hover{border-color:var(--navy);}
         .mark{position:relative;white-space:nowrap;}
-        .mark::after{content:"";position:absolute;left:-1%;right:-1%;bottom:-.12em;height:.26em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 38 2, 78 12, 118 5 S 178 3, 198 7' fill='none' stroke='%23D4A24C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;}
+        .mark::after{content:"";position:absolute;left:-1%;right:-1%;bottom:-.12em;height:.26em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 38 2, 78 12, 118 5 S 178 3, 198 7' fill='none' stroke='%23FFFFFF' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;}
         /* Bandeau + navigation */
-        .topbar{background:#0A1727;color:rgba(255,255,255,.75);font-size:13px;}
+        .topbar{background:#7A5410;color:rgba(255,255,255,.9);font-size:13px;}
         .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:36px;gap:16px;}
-        .topbar a{color:var(--gold);font-weight:600;}
-        .nav{position:sticky;top:0;z-index:50;background:rgba(15,34,55,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08);}
+        .topbar a{color:#FBE7B5;font-weight:600;}
+        .nav{position:sticky;top:0;z-index:50;background:rgba(212,162,76,.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(15,34,55,.14);}
         .nav-in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px;}
-        .hp .brand{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em;color:#fff;line-height:1;}
-        .hp .brand i{font-style:normal;color:var(--gold);}
-        .nav-links{display:flex;gap:32px;} .nav-links a{font-size:15px;color:rgba(255,255,255,.78);} .nav-links a:hover{color:#fff;}
-        .nav-cta{display:flex;align-items:center;gap:24px;} .nav-cta .login{font-size:15px;color:#fff;font-weight:500;}
+        .hp .brand{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--navy);line-height:1;}
+        .hp .brand i{font-style:normal;color:#fff;}
+        .hp .foot .brand{color:#fff;} .hp .foot .brand i{color:#FBE7B5;}
+        .nav-links{display:flex;gap:32px;} .nav-links a{font-size:15px;color:rgba(15,34,55,.84);font-weight:500;} .nav-links a:hover{color:var(--navy);}
+        .nav-cta{display:flex;align-items:center;gap:24px;} .nav-cta .login{font-size:15px;color:var(--navy);font-weight:600;}
         .nav .btn{padding:10px 18px;font-size:14px;}
         /* Héros */
-        .hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding:88px 0 140px;}
-        .hero::before{content:"";position:absolute;inset:0;opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4A24C' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3Cpath d='M0 0 L12 12 M72 0 L60 12 M0 72 L12 60 M72 72 L60 60'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2' fill='%23D4A24C' fill-opacity='.28'/%3E%3C/svg%3E");mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);-webkit-mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);}
-        .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(30,127,116,.45),transparent 68%);}
+        .hero{position:relative;background:linear-gradient(150deg,#E6BB66 0%,#D4A24C 48%,#B88730 100%);color:var(--navy);overflow:hidden;padding:88px 0 140px;}
+        .hero::before{content:"";position:absolute;inset:0;opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230F2237' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3Cpath d='M0 0 L12 12 M72 0 L60 12 M0 72 L12 60 M72 72 L60 60'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2' fill='%230F2237' fill-opacity='.22'/%3E%3C/svg%3E");mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);-webkit-mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);}
+        .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45),transparent 68%);}
         .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:56px;align-items:center;}
-        .tagline{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--gold);margin-bottom:24px;}
-        .tagline::before{content:"";width:32px;height:1px;background:var(--gold);}
-        .hero h1{font-size:clamp(34px,3.7vw,52px);line-height:1.06;color:#fff;}
-        .lead{margin-top:24px;font-size:18px;line-height:1.7;color:rgba(255,255,255,.8);max-width:48ch;}
+        .tagline{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#4A3207;margin-bottom:24px;}
+        .tagline::before{content:"";width:32px;height:2px;background:#4A3207;}
+        .hero h1{font-size:clamp(34px,3.7vw,52px);line-height:1.06;color:var(--navy);}
+        .lead{margin-top:24px;font-size:18px;line-height:1.7;color:rgba(15,34,55,.86);max-width:48ch;}
         .cta-row{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;}
-        .note{margin-top:16px;font-size:14px;color:rgba(255,255,255,.62);}
+        .note{margin-top:16px;font-size:14px;color:rgba(15,34,55,.72);}
         /* Fenêtre produit */
         .win{background:#fff;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;color:var(--ink);}
         .win-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--sand);font-size:13px;color:var(--mut);}
         .win-bar b{font-weight:600;color:var(--navy);} .win-src{margin-left:auto;}
         .win-tabs{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid #EDE6D6;font-size:13px;}
-        .win-tabs span{padding:4px 12px;border-radius:8px;color:var(--mut);} .win-tabs .on{background:var(--navy);color:#fff;font-weight:500;}
+        .win-tabs span{padding:4px 12px;border-radius:8px;color:var(--mut);} .win-tabs .on{background:#D4A24C;color:var(--navy);font-weight:600;}
         .win svg{display:block;width:100%;height:auto;}
         /* Bandeau de repères, chevauche le héros */
         .strip{position:relative;z-index:2;margin-top:-56px;}
@@ -100,43 +101,44 @@ export default function HomePage() {
         .band-sand{background:var(--sand);}
         .panel{border-radius:20px;padding:32px;position:relative;overflow:hidden;box-shadow:0 24px 50px rgba(15,34,55,.18);}
         .panel.teal{background:linear-gradient(160deg,#1E7F74,#14594F);}
-        .panel.teal::after,.panel.indigo::after{content:"";position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border:1px solid rgba(255,255,255,.16);transform:rotate(45deg);}
-        .panel.indigo{background:linear-gradient(160deg,#2B4A7A,#16304D);}
+        .panel.teal::after,.panel.indigo::after{content:"";position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border:1px solid rgba(255,255,255,.3);transform:rotate(45deg);}
+        .panel.indigo{background:linear-gradient(160deg,#E0B25E,#C29335);}
         .chat{display:grid;gap:12px;position:relative;z-index:1;}
         .bub{max-width:88%;padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.55;}
         .bub.ai{background:#fff;color:var(--ink);} .bub.me{background:rgba(255,255,255,.16);color:#fff;margin-left:auto;border:1px solid rgba(255,255,255,.22);}
         .bub small{display:block;font-size:12px;color:var(--teal-d);font-weight:600;margin-bottom:4px;}
-        .doc{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:14px;color:#fff;margin-bottom:8px;} .doc span{margin-left:auto;color:var(--gold);font-size:13px;}
+        .doc{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.45);border:1px solid rgba(15,34,55,.18);font-size:14px;color:var(--navy);font-weight:500;margin-bottom:8px;} .doc span{margin-left:auto;color:#5C3F08;font-size:13px;font-weight:600;}
         .quiz{background:#fff;color:var(--ink);border-radius:14px;padding:20px;margin-top:16px;position:relative;z-index:1;}
         .quiz p{font-size:15px;font-weight:600;margin:0 0 12px;line-height:1.5;color:var(--navy);}
         .opt{font-size:14px;padding:10px 14px;border-radius:8px;border:1px solid #E4DCCB;margin-bottom:8px;color:var(--mut);}
         .opt.ok{background:#E6F3F0;border-color:var(--teal);color:var(--teal-d);font-weight:600;}
         /* Atelier */
-        .dark{background:var(--navy);color:#fff;position:relative;overflow:hidden;}
-        .dark .head h2{color:#fff;} .dark .head p{color:rgba(255,255,255,.75);} .dark .eyebrow{color:var(--gold);}
+        .dark{background:linear-gradient(150deg,#D4A24C 0%,#C29335 55%,#B07F2A 100%);color:var(--navy);position:relative;overflow:hidden;}
+        .dark .eyebrow{color:#4A3207;} .dark .eyebrow::before{background:var(--navy);}
+        .dark .head h2{color:var(--navy);} .dark .head p{color:rgba(15,34,55,.86);}
         .groups{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px;}
-        .group{border-top:3px solid var(--c);background:rgba(255,255,255,.05);border-radius:0 0 12px 12px;padding:20px;}
+        .group{border-top:3px solid var(--c);background:rgba(255,255,255,.42);border-radius:0 0 12px 12px;padding:20px;}
         .group h4{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--c);margin-bottom:12px;}
-        .group div{display:flex;flex-wrap:wrap;gap:8px;} .group span{font-size:14px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.92);}
+        .group div{display:flex;flex-wrap:wrap;gap:8px;} .group span{font-size:14px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.75);color:var(--navy);}
         .tenets{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative;z-index:1;}
-        .tenet{border-top:1px solid rgba(255,255,255,.2);padding-top:24px;}
-        .tenet b{font-family:var(--serif);font-size:44px;color:var(--gold);font-weight:400;display:block;line-height:1;margin-bottom:12px;}
-        .tenet h3{color:#fff;font-size:22px;margin-bottom:8px;} .tenet p{color:rgba(255,255,255,.72);font-size:15px;line-height:1.65;}
+        .tenet{border-top:1px solid rgba(15,34,55,.3);padding-top:24px;}
+        .tenet b{font-family:var(--serif);font-size:44px;color:var(--navy);font-weight:400;display:block;line-height:1;margin-bottom:12px;}
+        .tenet h3{color:var(--navy);font-size:22px;margin-bottom:8px;} .tenet p{color:rgba(15,34,55,.86);font-size:15px;line-height:1.65;}
         /* CTA final */
         .final{padding:104px 0;}
-        .final-in{position:relative;overflow:hidden;background:linear-gradient(120deg,#0F2237,#16304D 60%,#14594F);border-radius:24px;padding:72px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;color:#fff;box-shadow:0 30px 60px rgba(15,34,55,.25);}
-        .final-in::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23D4A24C' stroke-opacity='.14' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E");mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000);}
+        .final-in{position:relative;overflow:hidden;background:linear-gradient(135deg,#E6BB66,#D4A24C 50%,#B88730);border-radius:24px;padding:72px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;color:var(--navy);box-shadow:0 30px 60px rgba(122,84,16,.28);}
+        .final-in::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230F2237' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E");mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000);}
         .final-in>*{position:relative;}
-        .final h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;color:#fff;max-width:20ch;}
-        .final p{margin-top:12px;font-size:17px;color:rgba(255,255,255,.78);max-width:46ch;line-height:1.6;}
+        .final h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;color:var(--navy);max-width:20ch;}
+        .final p{margin-top:12px;font-size:17px;color:rgba(15,34,55,.86);max-width:46ch;line-height:1.6;}
         .final .cta-row{margin:0;}
         /* Pied de page */
-        .foot{background:#0A1727;color:rgba(255,255,255,.7);padding:72px 0 32px;}
+        .foot{background:#7A5410;color:rgba(255,255,255,.88);padding:72px 0 32px;}
         .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;}
         .foot p{font-size:14px;max-width:34ch;line-height:1.6;margin-top:12px;}
-        .foot h5{font-size:13px;font-weight:600;color:var(--gold);margin-bottom:16px;}
-        .foot ul{list-style:none;display:grid;gap:12px;} .foot ul a{font-size:14px;color:rgba(255,255,255,.72);} .foot ul a:hover{color:#fff;}
-        .foot-bot{margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:rgba(255,255,255,.5);}
+        .foot h5{font-size:13px;font-weight:600;color:#FBE7B5;margin-bottom:16px;}
+        .foot ul{list-style:none;display:grid;gap:12px;} .foot ul a{font-size:14px;color:rgba(255,255,255,.9);} .foot ul a:hover{color:#fff;text-decoration:underline;}
+        .foot-bot{margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:rgba(255,255,255,.75);}
         .rev{opacity:0;transform:translateY(16px);}
         @media (prefers-reduced-motion:no-preference){.rev{transition:opacity .55s ease-out,transform .55s ease-out;}}
         @media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;}.btn,.pillar{transition:none;}}
@@ -171,7 +173,7 @@ export default function HomePage() {
             </div>
             <div className="nav-cta">
               <Link href="/auth" className="login">Se connecter</Link>
-              <Link href="/auth" className="btn btn-gold">Créer un compte</Link>
+              <Link href="/auth" className="btn btn-navy">Créer un compte</Link>
             </div>
           </div>
         </nav>
@@ -183,7 +185,7 @@ export default function HomePage() {
               <h1>Moins de préparation pour les enseignants, plus de <span className="mark">compréhension</span> pour les apprenants.</h1>
               <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. Tout est en français, avec des exemples d’ici.</p>
               <div className="cta-row">
-                <Link href="/auth" className="btn btn-gold">Créer un compte <ArrowRight size={18} strokeWidth={1.75} /></Link>
+                <Link href="/auth" className="btn btn-navy">Créer un compte <ArrowRight size={18} strokeWidth={1.75} /></Link>
                 <a href="#enseignants" className="btn btn-outline">Découvrir l’atelier des enseignants</a>
               </div>
               <p className="note">Gratuit pour commencer, sans carte bancaire.</p>
@@ -200,8 +202,8 @@ export default function HomePage() {
                   <path d="M400 180 C 430 180, 430 160, 460 160" stroke="#D4A24C" strokeOpacity=".6" /><path d="M400 180 C 430 180, 430 200, 460 200" stroke="#D4A24C" strokeOpacity=".6" />
                   <path d="M400 270 C 430 270, 430 250, 460 250" stroke="#2B4A7A" strokeOpacity=".5" /><path d="M400 270 C 430 270, 430 290, 460 290" stroke="#2B4A7A" strokeOpacity=".5" />
                 </g>
-                <rect x="30" y="154" width="140" height="52" rx="12" fill="#0F2237" />
-                <text x="100" y="185" textAnchor="middle" fontSize="15" fontWeight="600" fill="#fff" fontFamily="Hanken Grotesk, sans-serif">Photosynthèse</text>
+                <rect x="30" y="154" width="140" height="52" rx="12" fill="#D4A24C" />
+                <text x="100" y="185" textAnchor="middle" fontSize="15" fontWeight="600" fill="#0F2237" fontFamily="Hanken Grotesk, sans-serif">Photosynthèse</text>
                 <g fontFamily="Hanken Grotesk, sans-serif" fontSize="14" fontWeight="600">
                   <rect x="260" y="66" width="140" height="48" rx="10" fill="#1E7F74" /><text x="330" y="95" textAnchor="middle" fill="#fff">Ingrédients</text>
                   <rect x="260" y="156" width="140" height="48" rx="10" fill="#D4A24C" /><text x="330" y="185" textAnchor="middle" fill="#0F2237">Lieu</text>
@@ -302,7 +304,7 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-            <Link href="/auth" className="btn btn-gold">Découvrir l’atelier <ArrowRight size={18} strokeWidth={1.75} /></Link>
+            <Link href="/auth" className="btn btn-navy">Découvrir l’atelier <ArrowRight size={18} strokeWidth={1.75} /></Link>
           </div>
         </section>
 
@@ -311,11 +313,11 @@ export default function HomePage() {
             <div className="rev"><span className="eyebrow">Classes en direct</span><h2>La classe à distance, avec tableau blanc et enregistrement.</h2>
               <p>Les classes virtuelles reposent sur BigBlueButton, une solution libre conçue pour l’enseignement : tableau blanc partagé, sondages, salles de groupe, enregistrement des séances.</p>
               <Link href="/live" className="btn btn-line">Voir les classes en direct</Link></div>
-            <div className="panel teal rev" aria-hidden="true" style={{ background: 'linear-gradient(160deg,#0F2237,#16304D)' }}>
-              <div style={{ position: 'relative', zIndex: 1, color: '#fff' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'rgba(255,255,255,.75)' }}><Video size={16} strokeWidth={1.75} /> <span style={{ width: 8, height: 8, borderRadius: 4, background: '#E5806A', display: 'inline-block' }} /> En direct</div>
-                <h3 style={{ fontSize: 30, margin: '12px 0 24px', color: '#fff' }}>Mathématiques, Terminale S</h3>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{['Tableau blanc', 'Sondage', 'Salles de groupe', 'Enregistrement'].map(x => <span key={x} style={{ fontSize: 14, padding: '8px 14px', border: '1px solid rgba(212,162,76,.5)', color: '#D4A24C', borderRadius: 8 }}>{x}</span>)}</div>
+            <div className="panel teal rev" aria-hidden="true" style={{ background: 'linear-gradient(160deg,#E0B25E,#C29335)' }}>
+              <div style={{ position: 'relative', zIndex: 1, color: '#0F2237' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'rgba(15,34,55,.8)' }}><Video size={16} strokeWidth={1.75} /> <span style={{ width: 8, height: 8, borderRadius: 4, background: '#E5806A', display: 'inline-block' }} /> En direct</div>
+                <h3 style={{ fontSize: 30, margin: '12px 0 24px', color: '#0F2237' }}>Mathématiques, Terminale S</h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{['Tableau blanc', 'Sondage', 'Salles de groupe', 'Enregistrement'].map(x => <span key={x} style={{ fontSize: 14, padding: '8px 14px', border: '1px solid rgba(15,34,55,.45)', color: '#0F2237', borderRadius: 8, background: 'rgba(255,255,255,.35)' }}>{x}</span>)}</div>
               </div>
             </div>
           </div>
@@ -336,7 +338,7 @@ export default function HomePage() {
           <div className="wrap">
             <div className="final-in rev">
               <div><h2>Créez votre compte et essayez un outil dès aujourd’hui.</h2><p>Choisissez l’espace apprenant ou enseignant. Pour un établissement, écrivez à l’équipe.</p></div>
-              <div className="cta-row"><Link href="/auth" className="btn btn-gold">Créer un compte</Link><a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel" className="btn btn-outline">Écrire à l’équipe</a></div>
+              <div className="cta-row"><Link href="/auth" className="btn btn-navy">Créer un compte</Link><a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel" className="btn btn-outline">Écrire à l’équipe</a></div>
             </div>
           </div>
         </section>

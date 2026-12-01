@@ -134,15 +134,15 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
 
       {/* Progression de l'apprenant (jeu) */}
       {role === 'apprenant' && (
-        <Link href="/dashboard" aria-label={`Niveau ${lv.level}, ${game.xp} XP, série de ${game.streak} jours`} style={{ display: 'block', margin: '0 12px 12px', padding: '12px 14px', borderRadius: 12, textDecoration: 'none', background: '#0F2237', color: '#fff' }}>
+        <Link href="/dashboard" aria-label={`Niveau ${lv.level}, ${game.xp} XP, série de ${game.streak} jours`} style={{ display: 'block', margin: '0 12px 12px', padding: '12px 14px', borderRadius: 12, textDecoration: 'none', background: 'linear-gradient(135deg,#E6BB66,#D4A24C)', color: '#0F2237' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13 }}>
             <span style={{ fontWeight: 600 }}>Niv. {lv.level} · {lv.title}</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#D4A24C', fontWeight: 600 }}><Flame size={14} strokeWidth={2} /> {game.streak}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#0F2237', fontWeight: 700 }}><Flame size={14} strokeWidth={2} /> {game.streak}</span>
           </div>
-          <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.16)', margin: '8px 0 6px', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${lv.pct * 100}%`, background: '#D4A24C', borderRadius: 3, transition: 'width .6s cubic-bezier(.2,.8,.2,1)' }} />
+          <div style={{ height: 6, borderRadius: 3, background: 'rgba(15,34,55,.2)', margin: '8px 0 6px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${lv.pct * 100}%`, background: '#0F2237', borderRadius: 3, transition: 'width .6s cubic-bezier(.2,.8,.2,1)' }} />
           </div>
-          <div style={{ fontSize: 12, opacity: .7, fontVariantNumeric: 'tabular-nums' }}>{game.xp.toLocaleString('fr-FR')} XP</div>
+          <div style={{ fontSize: 12, opacity: .8, fontVariantNumeric: 'tabular-nums' }}>{game.xp.toLocaleString('fr-FR')} XP</div>
         </Link>
       )}
 

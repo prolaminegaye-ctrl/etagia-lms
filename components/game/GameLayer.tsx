@@ -22,13 +22,13 @@ function Toast({ n, onDone }: { n: Item; onDone: () => void }) {
     return () => { tl.kill() }
   }, [n, onDone])
 
-  const base: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 14, boxShadow: '0 12px 30px rgba(15,34,55,.28)', minWidth: 220, color: '#fff', background: '#0F2237', border: '1px solid rgba(212,162,76,.5)' }
+  const base: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', borderRadius: 14, boxShadow: '0 12px 30px rgba(15,34,55,.28)', minWidth: 220, color: '#0F2237', background: 'linear-gradient(135deg,#E6BB66,#D4A24C)', border: '1px solid rgba(15,34,55,.2)' }
   return (
     <div ref={ref} role="status" style={base}>
-      {n.kind === 'xp' && <><Zap size={20} color="#D4A24C" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15, color: '#D4A24C' }}>+{n.amount} XP</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
-      {n.kind === 'quest' && <><Flag size={20} color="#3FB5A4" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15 }}>Quête accomplie · +{n.bonus} XP</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
-      {n.kind === 'badge' && <><Award size={22} color="#D4A24C" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15 }}>Nouveau badge</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
-      {n.kind === 'level' && <><Sparkles size={26} color="#D4A24C" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 18, color: '#D4A24C' }}>Niveau {n.level}</div><div style={{ fontSize: 14, opacity: .9 }}>Nouveau titre : {n.title}</div></div></>}
+      {n.kind === 'xp' && <><Zap size={20} color="#0F2237" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15, color: '#0F2237' }}>+{n.amount} XP</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
+      {n.kind === 'quest' && <><Flag size={20} color="#14594F" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15 }}>Quête accomplie · +{n.bonus} XP</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
+      {n.kind === 'badge' && <><Award size={22} color="#0F2237" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 15 }}>Nouveau badge</div><div style={{ fontSize: 13, opacity: .85 }}>{n.label}</div></div></>}
+      {n.kind === 'level' && <><Sparkles size={26} color="#0F2237" strokeWidth={2} /><div><div style={{ fontWeight: 700, fontSize: 18, color: '#0F2237' }}>Niveau {n.level}</div><div style={{ fontSize: 14, opacity: .9 }}>Nouveau titre : {n.title}</div></div></>}
     </div>
   )
 }
