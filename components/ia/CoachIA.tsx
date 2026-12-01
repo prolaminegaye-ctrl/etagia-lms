@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useSpeech } from '@/lib/ia/speech'
+import { award } from '@/lib/game/store'
 import { Mic, Presentation, Lightbulb, Printer, Volume2, Square, RotateCcw, type LucideIcon } from 'lucide-react'
 import { printHtml, textToHtml, escapeHtml } from '@/lib/ia/export'
 
@@ -83,6 +84,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
         }
       }
       if (!acc) throw new Error('Réponse vide — réessayez.')
+      if (role === 'apprenant') award('coach_session')
       if (autoSpeak && speech.supported) speech.speak(acc)
     } catch (e) {
       setTurns(h => h.filter((x, i) => !(i === h.length - 1 && x.role === 'assistant' && !x.text)))
@@ -150,7 +152,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
                 <div style={{
                   maxWidth: '88%', padding: '12px 16px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap',
                   borderRadius: 12,
-                  background: t.role === 'user' ? 'var(--ink)' : 'var(--surface-2)', color: t.role === 'user' ? '#fff' : 'var(--ink)',
+                  background: t.role === 'user' ? '#D4A24C' : 'var(--surface-2)', color: t.role === 'user' ? '#0F2237' : 'var(--ink)',
                 }}>{t.role === 'user' ? (t.label ?? t.text) : (t.text || (loading ? '…' : ''))}</div>
               </div>
             ))}
@@ -173,7 +175,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
         <form onSubmit={e => { e.preventDefault(); ask(null, input) }} style={{ display: 'flex', gap: 8 }}>
           <input value={input} onChange={e => setInput(e.target.value)} placeholder="Posez une question au coach…" aria-label="Question au coach" style={{ flex: 1, padding: '10px 16px', borderRadius: 10, fontSize: 15 }} />
           <button type="submit" disabled={!input.trim() || loading} style={{
-            background: 'var(--orange)', color: '#fff', border: 'none', borderRadius: 10, padding: '0 20px', fontWeight: 500, fontSize: 14, cursor: 'pointer', opacity: !input.trim() || loading ? .6 : 1,
+            background: '#D4A24C', color: '#0F2237', border: 'none', borderRadius: 10, padding: '0 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer', opacity: !input.trim() || loading ? .6 : 1,
           }}>Envoyer</button>
         </form>
       </div>

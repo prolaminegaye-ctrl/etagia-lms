@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { friendlyAnthropicError } from '@/lib/ia/claude'
 
 // ── Prompts serveur par mode ──────────────────────────────────────────────
 // Un mode connu impose un prompt côté serveur : le navigateur ne peut pas le
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY
     if (!apiKey) {
-      return NextResponse.json({ error: 'ANTHROPIC_API_KEY manquante dans Vercel' }, { status: 500 })
+      return NextResponse.json({ error: "Le service d'IA n'est pas configuré (clé d'accès absente sur le serveur)." }, { status: 500 })
     }
 
     const body = await req.json()
@@ -126,8 +127,8 @@ export async function POST(req: NextRequest) {
     })
 
     if (!response.ok) {
-      const errText = await response.text()
-      return NextResponse.json({ error: `Erreur Anthropic ${response.status}: ${errText}` }, { status: response.status })
+      console.error('Anthropic', response.status, (await response.text()).slice(0, 300))
+      return NextResponse.json({ error: friendlyAnthropicError(response.status) }, { status: response.status })
     }
 
     const encoder = new TextEncoder()

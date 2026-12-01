@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Newsreader, Hanken_Grotesk } from 'next/font/google'
 import PresenceHeartbeat from '@/components/PresenceHeartbeat'
 import SuiviAudience from '@/components/SuiviAudience'
+import GameLayer from '@/components/game/GameLayer'
 import './globals.css'
 
 const newsreader = Newsreader({
@@ -126,6 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <PresenceHeartbeat />
         <SuiviAudience />
+        <GameLayer />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

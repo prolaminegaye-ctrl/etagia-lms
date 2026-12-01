@@ -1,5 +1,7 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { award } from '@/lib/game/store'
+import { confetti } from '@/components/game/fx'
 import MindMap from '@/components/ia/MindMap'
 import { MessageSquare, FileText, ListChecks, Network, Layers, ClipboardList, CircleHelp, Upload, ClipboardPaste, FileType2, Printer, Volume2, Square, RotateCcw, Sparkles, Lock, X, BookOpen, type LucideIcon } from 'lucide-react'
 import { printHtml, escapeHtml, textToHtml } from '@/lib/ia/export'
@@ -35,7 +37,7 @@ const SUGGESTIONS = [
 ]
 
 const card: React.CSSProperties = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 16 }
-const btnPrimary: React.CSSProperties = { background: 'var(--orange)', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 20px', fontWeight: 500, fontSize: 14, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }
+const btnPrimary: React.CSSProperties = { background: '#D4A24C', color: '#0F2237', border: 'none', borderRadius: 10, padding: '10px 20px', fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }
 const btnGhost: React.CSSProperties = { background: 'var(--surface)', color: 'var(--ink-mut)', border: '1px solid var(--line)', borderRadius: 8, padding: '8px 12px', fontWeight: 500, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }
 
 export default function StudioPage() {
@@ -79,7 +81,7 @@ export default function StudioPage() {
         setError(e instanceof Error ? e.message : String(e))
       }
     }
-    if (added.length) { setSources(prev => [...prev, ...added]); setOutputs({}); setMessages([]) }
+    if (added.length) { setSources(prev => [...prev, ...added]); setOutputs({}); setMessages([]); added.forEach(() => award('doc_added')) }
     if (fileRef.current) fileRef.current.value = ''
   }
 
@@ -87,7 +89,7 @@ export default function StudioPage() {
     if (!pasteText.trim()) return
     if (sources.length >= MAX_SOURCES) { setError(`Maximum ${MAX_SOURCES} documents à la fois.`); return }
     setSources(prev => [...prev, pastedSource(pasteTitle, pasteText)])
-    setOutputs({}); setMessages([]); setPasteText(''); setPasteTitle(''); setPasteOpen(false); setError(null)
+    setOutputs({}); setMessages([]); setPasteText(''); setPasteTitle(''); setPasteOpen(false); setError(null); award('doc_added')
   }
 
   function removeSource(id: string) {
@@ -112,6 +114,7 @@ export default function StudioPage() {
     try {
       const data = await call({ action: kind, count, level, focus })
       setOutputs(o => ({ ...o, [kind]: data.data }))
+      if (kind === 'summary') award('summary'); else if (kind === 'mindmap') award('mindmap'); else if (kind === 'sheet') award('sheet')
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally { setBusy(null) }
@@ -244,9 +247,9 @@ export default function StudioPage() {
           <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
             {TABS.map(t => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} style={{
-                padding: '8px 12px', borderRadius: 8, border: '1px solid ' + (tab === t.id ? 'var(--ink)' : 'var(--line)'), cursor: 'pointer',
+                padding: '8px 12px', borderRadius: 8, border: '1px solid ' + (tab === t.id ? '#D4A24C' : 'var(--line)'), cursor: 'pointer',
                 fontWeight: 500, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8,
-                background: tab === t.id ? 'var(--ink)' : 'var(--surface)', color: tab === t.id ? '#fff' : 'var(--ink-mut)',
+                background: tab === t.id ? '#D4A24C' : 'var(--surface)', color: tab === t.id ? '#0F2237' : 'var(--ink-mut)',
                 transition: 'background-color .15s, color .15s',
               }}><t.icon size={16} strokeWidth={1.5} aria-hidden /> {t.label}</button>
             ))}
@@ -299,7 +302,7 @@ export default function StudioPage() {
                       <div style={{
                         maxWidth: '85%', padding: '11px 15px', fontSize: 14, lineHeight: 1.65, whiteSpace: 'pre-wrap',
                         borderRadius: m.role === 'user' ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-                        background: m.role === 'user' ? 'var(--turq)' : 'var(--gold-50)', color: m.role === 'user' ? '#fff' : 'var(--ink)',
+                        background: m.role === 'user' ? '#D4A24C' : 'var(--surface-2)', color: m.role === 'user' ? '#0F2237' : 'var(--ink)',
                         border: m.role === 'user' ? 'none' : '1px solid var(--line)',
                       }}>
                         {m.text}
@@ -370,6 +373,20 @@ function QuizView({ d }: { d: QuizData }) {
   const [picked, setPicked] = useState<Record<number, number>>({})
   const answered = Object.keys(picked).length
   const score = qs.reduce((n, q, i) => n + (picked[i] === q.answer ? 1 : 0), 0)
+  const finished = useRef(false)
+  useEffect(() => {
+    if (qs.length && answered === qs.length && !finished.current) {
+      finished.current = true
+      award('quiz_complete')
+      if (score === qs.length) { award('quiz_perfect'); confetti({ count: 110 }) }
+      else if (score / qs.length >= 0.6) confetti({ count: 50 })
+    }
+    if (answered === 0) finished.current = false
+  }, [answered]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pick = (i: number, k: number, right: boolean) => {
+    setPicked(p => ({ ...p, [i]: k }))
+    if (right) award('quiz_correct')
+  }
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
@@ -393,7 +410,7 @@ function QuizView({ d }: { d: QuizData }) {
                   if (done && isRight) { bg = 'var(--turq-50)'; border = 'var(--turq)'; color = 'var(--turq-900)' }
                   else if (done && isPick) { bg = 'var(--orange-50)'; border = 'var(--orange)'; color = 'var(--orange-700)' }
                   return (
-                    <button key={k} disabled={done} onClick={() => setPicked(p => ({ ...p, [i]: k }))} style={{
+                    <button key={k} disabled={done} onClick={() => pick(i, k, k === q.answer)} style={{
                       textAlign: 'left', padding: '9px 12px', borderRadius: 10, border: `1.5px solid ${border}`, background: bg, color,
                       fontSize: 13.5, cursor: done ? 'default' : 'pointer', fontFamily: 'inherit',
                     }}><b>{'ABCD'[k]}.</b> {c}</button>
@@ -422,14 +439,16 @@ function FlashView({ d }: { d: CardsData }) {
   const cards = arr<{ front: string; back: string }>(d.cards)
   const [i, setI] = useState(0)
   const [flip, setFlip] = useState(false)
+  const seen = useRef<Set<number>>(new Set())
   if (!cards.length) return null
   const c = cards[Math.min(i, cards.length - 1)]
   const go = (n: number) => { setFlip(false); setI((i + n + cards.length) % cards.length) }
+  const toggle = () => { if (!flip && !seen.current.has(i)) { seen.current.add(i); award('card_flip') } setFlip(f => !f) }
   return (
     <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>
-      <div onClick={() => setFlip(f => !f)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') setFlip(f => !f) }}
+      <div onClick={() => toggle()} role="button" tabIndex={0} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') toggle() }}
         style={{ minHeight: 220, borderRadius: 16, padding: '2rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
-          background: flip ? 'var(--ink)' : 'var(--orange)', color: '#fff' }}>
+          background: flip ? '#1E7F74' : '#D4A24C', color: flip ? '#fff' : '#0F2237' }}>
         <div style={{ fontSize: 13, opacity: .8, marginBottom: 12 }}>{flip ? 'Réponse' : 'Question'}</div>
         <div style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.4, fontFamily: 'var(--serif)' }}>{flip ? c.back : c.front}</div>
         <div style={{ fontSize: 13, opacity: .8, marginTop: 16 }}>Touchez la carte pour la retourner</div>

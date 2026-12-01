@@ -6,8 +6,9 @@ import {
   LayoutGrid, BookOpen, NotebookPen, MessagesSquare, GraduationCap, Brain, ClipboardCheck,
   Radio, Star, User, TreePine, CalendarDays, Users, Upload, Bot, NotebookText, LineChart,
   Building2, Receipt, Handshake, Store, CreditCard, TrendingUp, UserCog, Download, Plug, Palette, Presentation,
-  type LucideIcon,
+  Flame, type LucideIcon,
 } from 'lucide-react'
+import { useGame, progress, fresh } from '@/lib/game/store'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 /* ─────────────────────────────────────────────
@@ -80,6 +81,8 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
   const path = usePathname()
   const nav = role === 'formateur' ? navFormateur : role === 'admin' ? navAdmin : navApprenant
   const [who, setWho] = useState<string | null>(null)
+  const game = fresh(useGame())
+  const lv = progress(game.xp)
 
   // Nom de la personne connectée (lecture seule de la session, aucune écriture).
   useEffect(() => {
@@ -129,6 +132,20 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
         </div>
       </div>
 
+      {/* Progression de l'apprenant (jeu) */}
+      {role === 'apprenant' && (
+        <Link href="/dashboard" aria-label={`Niveau ${lv.level}, ${game.xp} XP, série de ${game.streak} jours`} style={{ display: 'block', margin: '0 12px 12px', padding: '12px 14px', borderRadius: 12, textDecoration: 'none', background: '#0F2237', color: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13 }}>
+            <span style={{ fontWeight: 600 }}>Niv. {lv.level} · {lv.title}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#D4A24C', fontWeight: 600 }}><Flame size={14} strokeWidth={2} /> {game.streak}</span>
+          </div>
+          <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.16)', margin: '8px 0 6px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${lv.pct * 100}%`, background: '#D4A24C', borderRadius: 3, transition: 'width .6s cubic-bezier(.2,.8,.2,1)' }} />
+          </div>
+          <div style={{ fontSize: 12, opacity: .7, fontVariantNumeric: 'tabular-nums' }}>{game.xp.toLocaleString('fr-FR')} XP</div>
+        </Link>
+      )}
+
       {/* Navigation */}
       <nav aria-label="Navigation" style={{ flex: 1, padding: '8px 12px', overflowY: 'auto', borderTop: '1px solid var(--line-soft)' }}>
         <div style={{ fontSize: 12, color: 'var(--ink-soft)', padding: '8px 8px 8px' }}>Navigation</div>
@@ -140,12 +157,12 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
             <Link key={item.href} href={item.href} aria-current={active ? 'page' : undefined} className="nav-row" style={{
               display: 'flex', alignItems: 'center', gap: 12, height: 36, padding: '0 8px', borderRadius: 8, marginBottom: 2,
               background: active ? 'var(--surface-2)' : 'transparent',
-              boxShadow: active ? 'inset 2px 0 0 var(--orange)' : 'none',
+              boxShadow: active ? 'inset 3px 0 0 #D4A24C' : 'none',
               color: active ? 'var(--ink)' : 'var(--ink-mut)',
               fontSize: 14, fontWeight: active || item.featured ? 500 : 400,
               textDecoration: 'none', transition: 'background-color .15s, color .15s',
             }}>
-              <Icon size={18} strokeWidth={1.5} style={{ flexShrink: 0, color: active ? 'var(--orange)' : 'var(--ink-soft)' }} aria-hidden />
+              <Icon size={18} strokeWidth={1.5} style={{ flexShrink: 0, color: active ? '#8A6212' : 'var(--ink-soft)' }} aria-hidden />
               <span style={{ flex: 1, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
               {item.tag && (
                 <span style={{

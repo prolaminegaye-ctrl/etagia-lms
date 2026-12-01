@@ -3,7 +3,7 @@
 
 export type MindNode = { title: string; children?: MindNode[] }
 
-const PALETTE = ['#0FB6CC', '#F4B01E', '#FB6514', '#7A45FF', '#12A596', '#DD5E3A']
+const PALETTE = ['#1E7F74', '#2B4A7A', '#C65D47', '#8A6212', '#5E4B8B', '#2F7D5B']
 const COL_W = 210
 const GAP_X = 56
 const GAP_Y = 12
@@ -60,12 +60,12 @@ export default function MindMap({ data }: { data: MindNode }) {
     items.push(
       <g key={`n-${n.depth}-${n.y}-${n.node.title}`}>
         <rect x={x} y={n.y} width={COL_W} height={n.h} rx={12}
-          fill={isRoot ? '#2A2118' : n.depth === 1 ? n.color : '#FFFFFF'}
-          stroke={isRoot ? '#2A2118' : n.color} strokeWidth={1.5} />
+          fill={isRoot ? '#D4A24C' : n.depth === 1 ? n.color : '#FFFFFF'}
+          stroke={isRoot ? '#B07F2A' : n.color} strokeWidth={1.5} />
         {n.lines.map((l, i) => (
           <text key={i} x={x + COL_W / 2} y={n.y + 8 + (i + 1) * LINE_H - 4} textAnchor="middle"
             fontSize={12.5} fontWeight={isRoot || n.depth === 1 ? 700 : 500}
-            fill={isRoot || n.depth === 1 ? '#FFFFFF' : '#2A2118'}
+            fill={isRoot ? '#0F2237' : n.depth === 1 ? '#FFFFFF' : '#14202E'}
             fontFamily="Hanken Grotesk, Segoe UI, Arial, sans-serif">{l}</text>
         ))}
       </g>,

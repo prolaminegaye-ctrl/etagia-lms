@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { friendlyAnthropicError } from '@/lib/ia/claude'
+import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Outils IA pour enseignants — contextualisés Afrique francophone
@@ -254,10 +256,15 @@ export async function POST(req: NextRequest) {
 
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY
-    if (!apiKey) return NextResponse.json({ error: 'ANTHROPIC_API_KEY manquante' }, { status: 500 })
+    if (!apiKey) return NextResponse.json({ error: "Le service d'IA n'est pas configuré (clé d'accès absente sur le serveur)." }, { status: 500 })
 
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Documents trop lourds (4 Mo maximum au total).' }, { status: 413 })
+    }
     const body = await req.json()
     const tool = body?.tool as ToolId
+    const sources = sanitizeSources(body?.sources)
+    if (typeof sources === 'string') return NextResponse.json({ error: sources }, { status: 400 })
     const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation', 'reading-text', 'feedback', 'report-comment', 'parent-message', 'exam', 'project']
     if (!VALID.includes(tool)) {
       return NextResponse.json({ error: 'Outil inconnu' }, { status: 400 })
@@ -289,14 +296,16 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 4500,
-        system: AFRICA_CONTEXT,
-        messages: [{ role: 'user', content: userPrompt }],
+        system: sources.length
+          ? `${AFRICA_CONTEXT}\n\nDOCUMENTS DE RÉFÉRENCE : l'enseignant fournit ses propres documents (programme, manuel, polycopié). Appuie-toi en priorité sur leur contenu, reprends leur vocabulaire et leurs notions, et ne contredis pas ce qu'ils affirment. N'invente aucun fait absent des documents ; si une information manque, reste général. Indique entre crochets la source utilisée quand c'est utile, par exemple [manuel.pdf].`
+          : AFRICA_CONTEXT,
+        messages: [{ role: 'user', content: sources.length ? [...sourceBlocks(sources), { type: 'text', text: userPrompt }] : userPrompt }],
       }),
     })
 
     if (!response.ok) {
-      const err = await response.text()
-      return NextResponse.json({ error: `Anthropic ${response.status}: ${err.slice(0, 200)}` }, { status: response.status })
+      console.error('Anthropic', response.status, (await response.text()).slice(0, 300))
+      return NextResponse.json({ error: friendlyAnthropicError(response.status) }, { status: response.status })
     }
 
     const data = await response.json()

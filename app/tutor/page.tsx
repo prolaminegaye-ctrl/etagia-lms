@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSpeech } from '@/lib/ia/speech'
 import { ArrowUp, Volume2, Square } from 'lucide-react'
+import { award } from '@/lib/game/store'
 
 type Msg = { role: 'user' | 'assistant'; text: string }
 
@@ -73,7 +74,8 @@ export default function TutorPage() {
           } catch { /* ligne partielle */ }
         }
       }
-      if (!acc) throw new Error('Réponse vide — réessaie.')
+      if (!acc) throw new Error('Réponse vide, réessaie.')
+      award('tutor_exchange')
     } catch (e) {
       setMsgs(m => m.filter((x, i) => !(i === m.length - 1 && x.role === 'assistant' && !x.text)))
       setError(e instanceof Error ? e.message : String(e))
@@ -140,7 +142,7 @@ export default function TutorPage() {
           <input value={input} onChange={e => setInput(e.target.value)} placeholder="Écris ta réponse ou ta question…" aria-label="Message" style={{ flex: 1, padding: '12px 16px', borderRadius: 10, fontSize: 15 }} />
           <button type="submit" disabled={!input.trim() || loading} aria-label="Envoyer" style={{
             width: 48, height: 48, borderRadius: 24, border: 'none', cursor: 'pointer', flexShrink: 0, display: 'grid', placeItems: 'center',
-            background: input.trim() && !loading ? 'var(--orange)' : 'var(--surface-2)', color: input.trim() && !loading ? '#fff' : 'var(--ink-soft)',
+            background: input.trim() && !loading ? '#D4A24C' : 'var(--surface-2)', color: input.trim() && !loading ? '#0F2237' : 'var(--ink-soft)',
           }}><ArrowUp size={18} strokeWidth={1.5} /></button>
         </form>
         <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 8, textAlign: 'center' }}>L’IA peut se tromper. Vérifie les informations importantes avec ton enseignant ou dans tes cours.</p>
@@ -159,7 +161,7 @@ function Bubble({ role, text, pending, onSpeak, speaking }: { role: 'user' | 'as
       <div style={{
         maxWidth: '78%', padding: '12px 16px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap',
         borderRadius: 12,
-        background: user ? 'var(--ink)' : 'var(--surface-2)', color: user ? '#fff' : 'var(--ink)',
+        background: user ? '#D4A24C' : 'var(--surface-2)', color: user ? '#0F2237' : 'var(--ink)',
         border: 'none',
       }}>
         {text || (pending ? '…' : '')}

@@ -4,6 +4,15 @@
 
 export const CLAUDE_MODEL = 'claude-haiku-4-5-20251001'
 
+/** Message lisible pour l'utilisateur : jamais la réponse brute du fournisseur. */
+export function friendlyAnthropicError(status: number): string {
+  if (status === 401 || status === 403) return "Le service d'IA n'est pas disponible : la clé d'accès configurée sur le serveur est refusée. L'administrateur doit la renouveler."
+  if (status === 429) return "Le service d'IA reçoit trop de demandes. Réessayez dans une minute."
+  if (status === 400) return "La demande n'a pas pu être traitée (document trop long ou illisible ?). Raccourcissez-le et réessayez."
+  if (status >= 500) return "Le service d'IA est momentanément indisponible. Réessayez dans un instant."
+  return "Le service d'IA n'a pas répondu. Réessayez."
+}
+
 export type ClaudeBlock =
   | { type: 'text'; text: string }
   | { type: 'document'; source: { type: 'base64'; media_type: 'application/pdf'; data: string }; title?: string }
@@ -35,7 +44,8 @@ export async function callClaude(opts: {
 
   if (!res.ok) {
     const err = await res.text()
-    return { ok: false, status: res.status, error: `Anthropic ${res.status}: ${err.slice(0, 200)}` }
+    console.error('Anthropic', res.status, err.slice(0, 300))
+    return { ok: false, status: res.status, error: friendlyAnthropicError(res.status) }
   }
   const data = await res.json()
   const text = String(data?.content?.[0]?.text ?? '').trim()
