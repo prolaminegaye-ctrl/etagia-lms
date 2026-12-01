@@ -1,0 +1,24 @@
+.page { width: min(1190px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64px; color: #23322c; }
+.page .back { display: inline-flex; align-items: center; gap: 8px; color: #34574c; font-weight: 650; margin-bottom: 20px; }
+.page .hero { border-radius: 24px; padding: clamp(24px, 6vw, 68px); background: radial-gradient(ellipse at 98% 0%, #386655, transparent 65%), #15352e; }
+.hero .brand { color: #efcf83; font-size: .83rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+.page .hero h1 { font-size: clamp(2.2rem, 5vw, 4.5rem); color: #fffaf0; line-height: 1.06; margin: 12px 0 16px; }
+.hero .intro { color: #e2eee7; max-width: 39rem; line-height: 1.65; }
+.hero .progress { color: #fffaf0; margin-top: 16px; }
+.page .heroLink { background: #faedce; color: #24352b; display: inline-flex; border-radius: 9px; padding: 10px 15px; margin-top: 18px; font-weight: 700; }
+.toolbar { padding: 24px 0 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: end; justify-content: space-between; }
+.field { display: grid; gap: 6px; flex: 1 1 250px; font-weight: 600; }
+.page .field input, .page .field select { width: 100%; min-height: 44px; padding: 8px 12px; background: #fff; color: #23322c; border: 1px solid #b8c2bb; border-radius: 9px; }
+.page .count, .page .status { color: #4a5e54; margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+.page .course { display: flex; flex-direction: column; min-width: 0; gap: 12px; padding: 24px; background: #fff; border: 1px solid #d5ded7; border-radius: 16px; box-shadow: 0 6px 20px #2441370a; }
+.course .tag { color: #356050; font-weight: 700; }
+.page .course h2 { font-size: 1.48rem; line-height: 1.23; color: #173a30; margin: 0; overflow-wrap: anywhere; }
+.course .meta, .course .progress { display: flex; align-items: center; gap: 7px; color: #4a6054; font-size: .88rem; margin: 0; }
+.course .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; margin-top: auto; }
+.page .open, .page .complete { display: inline-flex; gap: 8px; align-items: center; padding: 9px 13px; border-radius: 8px; font-weight: 650; }
+.page .open { background: #214a3b; color: #fff; }
+.page .open:hover { background: #31614f; }
+.page .complete { background: #f3f6f2; color: #214a3b; border: 1px solid #c8d6cc; cursor: pointer; }
+.page .complete:disabled { opacity: .6; cursor: wait; }
+.page :is(a, button, input, select):focus-visible { outline: 3px solid #a47721; outline-offset: 3px; }

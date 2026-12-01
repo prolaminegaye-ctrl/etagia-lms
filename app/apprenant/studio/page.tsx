@@ -163,21 +163,28 @@ export default function StudioPage() {
         @keyframes etgSpin2 { to { transform: rotate(360deg); } }
         .studio-grid { display:grid; grid-template-columns: 300px minmax(0,1fr); gap: 1.25rem; align-items:start; }
         @media (max-width: 1000px) { .studio-grid { grid-template-columns: 1fr; } }
-        .stu-tab { transition: all .15s; }
-        .stu-tab:hover { transform: translateY(-1px); }
+        .studio-hero { position:relative; isolation:isolate; overflow:hidden; padding:clamp(22px,5vw,52px); margin-bottom:24px; border-radius:26px; background:radial-gradient(ellipse at 95% 0%, #456756, transparent 62%), #203a31; color:#f8f2e7; }
+        .studio-hero h1 { color:inherit; font-size:clamp(32px,5vw,54px); line-height:1.08; margin:0; }
+        .studio-hero p { color:#eee0cb; max-width:32rem; margin:12px 0 0; line-height:1.6; }
+        .studio-tools { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+        .studio-tools button { padding:9px 13px; border-radius:999px; border:1px solid #dcd7ca; color:#35483e; background:#fffdf7; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; }
+        .studio-tools button:hover { border-color:#476b55; }
+        .studio-tools button[aria-pressed=true] { background:#294a3a; color:#fff; border-color:#294a3a; }
+        .studio-start { background:radial-gradient(ellipse at 50% 0%, #f8ebd3, transparent 75%), #f8f6ee; border-radius:18px; text-align:center; padding:clamp(24px,6vw,60px) 16px; color:#385344; }
+        .studio-start button { margin-top:16px; }
+        .studio-sources { background:#fffaf0 !important; color:#2f3c32; box-shadow:0 12px 32px #4036170f; }
+        .studio-sources h2 { color:inherit; }
       `}</style>
 
       {/* ── En-tête ── */}
-      <header style={{ marginBottom: 24, maxWidth: 680 }}>
-        <h1 style={{ fontSize: 32, fontWeight: 500 }}>Studio d’étude</h1>
-        <p style={{ marginTop: 8, fontSize: 16, lineHeight: 1.6, color: 'var(--ink-mut)' }}>
-          Déposez vos cours ou vos PDF, puis posez vos questions, obtenez un résumé, un quiz, une carte mentale ou une fiche. Tout est tiré de vos documents et s’exporte en PDF.
-        </p>
+      <header className="studio-hero">
+        <h1>Studio d’étude</h1>
+        <p>Un espace pour travailler à votre rythme. Ajoutez vos notes, puis choisissez comment les explorer ou les réviser.</p>
       </header>
 
       <div className="studio-grid">
         {/* ── Colonne Sources ── */}
-        <aside style={{ ...card, padding: '1.1rem' }}>
+        <aside className="studio-sources" style={{ ...card, padding: '1.1rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>Sources ({sources.length}/{MAX_SOURCES})</div>
           </div>
@@ -246,14 +253,11 @@ export default function StudioPage() {
 
         {/* ── Zone de travail ── */}
         <section style={{ minWidth: 0 }}>
-          <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="studio-tools" role="group" aria-label="Outils du Studio">
             {TABS.map(t => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} style={{
-                padding: '8px 12px', borderRadius: 8, border: '1px solid ' + (tab === t.id ? '#D4A24C' : 'var(--line)'), cursor: 'pointer',
-                fontWeight: 500, fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 8,
-                background: tab === t.id ? '#D4A24C' : 'var(--surface)', color: tab === t.id ? '#0F2237' : 'var(--ink-mut)',
-                transition: 'background-color .15s, color .15s',
-              }}><t.icon size={16} strokeWidth={1.5} aria-hidden /> {t.label}</button>
+              <button key={t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+                <t.icon size={16} strokeWidth={1.5} aria-hidden /> {t.label}
+              </button>
             ))}
           </div>
 
@@ -277,10 +281,11 @@ export default function StudioPage() {
             </div>
 
             {!ready && (
-              <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-mut)' }}>
+              <div className="studio-start">
                 <BookOpen size={32} strokeWidth={1.5} color="var(--ink-soft)" style={{ margin: '0 auto' }} />
                 <h3 style={{ margin: '10px 0 6px', color: 'var(--ink)' }}>Commencez par ajouter un document</h3>
-                <p style={{ fontSize: 13.5, maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>Un cours en PDF, un polycopié Word ou du texte collé : le Studio s’en sert pour répondre, résumer et vous faire réviser.</p>
+                <p style={{ fontSize: 13.5, maxWidth: 420, margin: '0 auto', lineHeight: 1.6 }}>Importez un cours ou collez vos notes dans la colonne Sources.</p>
+                <button style={btnGhost} onClick={() => fileRef.current?.click()}><Upload size={16} aria-hidden /> Choisir un document</button>
               </div>
             )}
 

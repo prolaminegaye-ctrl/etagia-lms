@@ -1,22 +1,24 @@
 'use client'
 
+import { ArrowLeft, ArrowUpRight, Clock3 } from 'lucide-react'
+import styles from './catalogue.module.css'
 import { useEffect, useState } from 'react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 const origin = 'https://academie.edpedago.com'
 const modules = [
-  ['formations/comprendre-ia', 'Comprendre l’IA et savoir lui parler', '96 min · 7 étapes'],
-  ['formations/collaborer-ia', 'Collaborer avec l’IA', '90 min · 7 étapes'],
-  ['formations/ingenierie-pedagogique', 'Ingénierie pédagogique et supports', '96 min · 7 étapes'],
-  ['formations/evaluer-ia', 'Évaluer à l’ère de l’IA', '85 min · 7 étapes'],
-  ['formations/gouvernance-charte', 'Gouvernance et charte IA', '97 min · 7 étapes'],
-  ['formations/ia-responsable-5h', 'IA responsable', '5 h · 6 séquences'],
-  ['formations/ia-au-travail', 'L’IA au travail', '6 h 30 · 8 modules'],
-  ['formations/apprendre-avec-ia', 'Apprendre avec l’IA, sans perdre son jugement', '2 h · 5 étapes'],
-  ['formations/enseigner-avec-ia', 'Enseigner avec l’IA, en gardant la main', '2 h · 5 étapes'],
-  ['parcours-ia-2h', 'Compétences IA UNESCO, le parcours complet', '2 h · 6 modules'],
-  ['masterclass-ia', 'Masterclass IA en formation', '45 min · 15 modules'],
-  ['defi-ia', 'Défi IA', '20 min · 15 questions'],
+  ['formations/comprendre-ia', 'Comprendre l’IA et savoir lui parler', '96 min · 7 étapes', 'Fondamentaux'],
+  ['formations/collaborer-ia', 'Collaborer avec l’IA', '90 min · 7 étapes', 'Fondamentaux'],
+  ['formations/ingenierie-pedagogique', 'Ingénierie pédagogique et supports', '96 min · 7 étapes', 'Pédagogie'],
+  ['formations/evaluer-ia', 'Évaluer à l’ère de l’IA', '85 min · 7 étapes', 'Pédagogie'],
+  ['formations/gouvernance-charte', 'Gouvernance et charte IA', '97 min · 7 étapes', 'Responsabilité et gouvernance'],
+  ['formations/ia-responsable-5h', 'IA responsable', '5 h · 6 séquences', 'Responsabilité et gouvernance'],
+  ['formations/ia-au-travail', 'L’IA au travail', '6 h 30 · 8 modules', 'Pratique professionnelle'],
+  ['formations/apprendre-avec-ia', 'Apprendre avec l’IA, sans perdre son jugement', '2 h · 5 étapes', 'Fondamentaux'],
+  ['formations/enseigner-avec-ia', 'Enseigner avec l’IA, en gardant la main', '2 h · 5 étapes', 'Pédagogie'],
+  ['parcours-ia-2h', 'Compétences IA UNESCO, le parcours complet', '2 h · 6 modules', 'Pédagogie'],
+  ['masterclass-ia', 'Masterclass IA en formation', '45 min · 15 modules', 'Pédagogie'],
+  ['defi-ia', 'Défi IA', '20 min · 15 questions', 'Fondamentaux'],
 ] as const
 
 type Progress = { module: string; opened_at: string; completed_at: string | null }
@@ -28,6 +30,7 @@ export default function CatalogueIA() {
   const [pending, setPending] = useState<string | null>(null)
   const [available, setAvailable] = useState(false)
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -76,29 +79,47 @@ export default function CatalogueIA() {
     finally { setPending(null) }
   }
 
+  const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+  const results = modules.filter(([, title, , theme]) =>
+    (!category || theme === category) && normalize(title).includes(normalize(query.trim()))
+  )
+
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-8">
-      <a href="/" className="text-sm underline">Retour à ETAGIA</a>
-      <header className="space-y-3 rounded-3xl bg-[#10382a] p-6 text-white sm:p-9">
-        <h1 className="text-3xl font-semibold">Catalogue formation IA</h1>
-        <p>Douze formations de l’Académie EdPedago, avec exercices, vidéos et quiz selon le parcours.</p>
-        {account && available ? <p>{Object.values(progress).filter(row => row.completed_at).length} / {modules.length} formations déclarées terminées</p>
-          : !account && <a className="inline-block rounded bg-white px-3 py-2 text-[#10382a]" href="/auth">Se connecter pour suivre mes formations</a>}
+    <main className={styles.page}>
+      <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden /> Retour à ETAGIA</a>
+      <header className={styles.hero}>
+        <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
+        <h1>Catalogue formation IA</h1>
+        <p className={styles.intro}>Explorez les formations de l’Académie EdPedago pour apprendre, enseigner et travailler avec l’IA. Selon le parcours, retrouvez des exercices, des vidéos et des quiz.</p>
+        {account && available ? <p className={styles.progress}>{Object.values(progress).filter(row => row.completed_at).length} / {modules.length} formations déclarées terminées</p>
+          : !account && <a className={styles.heroLink} href="/auth">Se connecter pour suivre mes formations</a>}
       </header>
-      <label className="block max-w-lg">Rechercher une formation
-        <input type="search" className="mt-1 block w-full rounded border px-3 py-2" value={query} onChange={event => setQuery(event.target.value)} />
-      </label>
-      {account && available && <p className="text-sm">Les modules s’ouvrent chez EdPedago. Revenez ici pour déclarer une formation terminée.</p>}
-      {message && <p role="status">{message}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {modules.filter(([, title]) => title.toLocaleLowerCase('fr').includes(query.trim().toLocaleLowerCase('fr'))).map(([module, title, duration]) => {
+      <div className={styles.toolbar}>
+        <label className={styles.field}>Rechercher une formation
+          <input type="search" placeholder="Titre de la formation" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+        <label className={styles.field}>Thématique
+          <select value={category} onChange={event => setCategory(event.target.value)}>
+            <option value="">Toutes les thématiques</option>
+            {[...new Set(modules.map(entry => entry[3]))].map(theme => <option key={theme}>{theme}</option>)}
+          </select>
+        </label>
+      </div>
+      {account && available && <p className={styles.status}>Les modules s’ouvrent chez EdPedago. Revenez ici pour déclarer une formation terminée.</p>}
+      {message && <p className={styles.status} role="status">{message}</p>}
+      <p className={styles.count} aria-live="polite">{results.length === 0 ? 'Aucune formation ne correspond à votre recherche.' : `${results.length} formation${results.length > 1 ? 's' : ''}`}</p>
+      <div className={styles.grid}>
+        {results.map(([module, title, duration, theme]) => {
           const row = progress[module]
-          return <article className="flex flex-col gap-3 rounded-2xl border bg-white p-5 text-[#163124]" key={module}>
-            <p className="text-sm">{duration}</p>
-            <h2 className="text-xl font-semibold">{title}</h2>
-            {account && available && <p className="text-sm">{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
-            <a className="mt-auto inline-block py-1 font-semibold underline" href={origin + '/' + module + '/'} target="_blank" rel="noopener noreferrer" onClick={() => { void save(module, false) }}>Ouvrir la formation ↗</a>
-            {available && row && !row.completed_at && <button className="self-start rounded border px-3 py-2 text-sm" disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminée</button>}
+          return <article className={styles.course} key={module}>
+            <span className={styles.tag}>{theme}</span>
+            <h2>{title}</h2>
+            <p className={styles.meta}><Clock3 size={16} aria-hidden /> {duration}</p>
+            {account && available && <p className={styles.progress}>{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
+            <div className={styles.actions}>
+              <a className={styles.open} href={origin + '/' + module + '/'} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir la formation ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir la formation <ArrowUpRight size={16} aria-hidden /></a>
+              {available && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminée</button>}
+            </div>
           </article>
         })}
       </div>

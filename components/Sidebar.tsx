@@ -22,7 +22,6 @@ type NavItem = { href: string; icon: LucideIcon; label: string; tag?: string; fe
 const navApprenant: NavItem[] = [
   { href: '/dashboard',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/cours',                    icon: BookOpen,       label: 'Mes cours' },
-  { href: '/catalogue-ia', icon: BookOpen, label: 'Catalogue formation IA' },
   { href: '/apprenant/studio',         icon: NotebookPen,    label: "Studio d'étude",    tag: 'IA' },
   { href: '/tutor',                    icon: MessagesSquare, label: 'Kocc Barma', tag: 'IA' },
   { href: '/apprenant/khan-academy',   icon: GraduationCap,  label: 'Khan Academy',      tag: 'Gratuit' },
@@ -34,12 +33,9 @@ const navApprenant: NavItem[] = [
 ]
 
 // « Atelier Baobab » : la boîte à outils IA de l'enseignant, en tête du menu.
-// Créer un cours, Visualiseur et Khan Academy n'y figurent plus (les pages
-// existent toujours : on les atteint depuis Mes cours).
 const navFormateur: NavItem[] = [
   { href: '/formateur',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/formateur/outils-ia',      icon: TreePine,       label: 'Atelier Baobab',    tag: 'IA', featured: true },
-  { href: '/formateur/mes-cours',      icon: BookOpen,       label: 'Mes cours' },
   { href: '/live',                     icon: Presentation,   label: 'Classe virtuelle',  tag: 'Live' },
   { href: '/formateur/calendrier',     icon: CalendarDays,   label: 'Calendrier' },
   { href: '/formateur/sessions',       icon: Users,          label: 'Sessions' },

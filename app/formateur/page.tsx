@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
-  TreePine, Presentation, Route, Target, Gauge, ListChecks, CalendarDays, MessageSquareText, ArrowRight, BookOpen, FileText, Library,
-  Clock, Plus, type LucideIcon,
+  TreePine, Presentation, Route, Target, Gauge, ListChecks, CalendarDays, MessageSquareText, ArrowRight, FileText, Library,
+  Clock, type LucideIcon,
 } from 'lucide-react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 import { lireListeCours, normaliserCours, type CarteCours } from '@/lib/cours/normaliser'
@@ -100,7 +100,7 @@ export default function FormateurPage() {
       </section>
 
       {/* Reprendre + cours */}
-      <div className="fm-cols" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 20, marginTop: 32 }}>
+      <div style={{ marginTop: 32 }}>
         <section style={{ ...card, padding: 24, minWidth: 0 }}>
           <h2 style={{ fontSize: 20, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}><Clock size={20} strokeWidth={1.75} /> Reprendre</h2>
           {hist.length === 0 ? (
@@ -121,28 +121,6 @@ export default function FormateurPage() {
           )}
         </section>
 
-        <section style={{ ...card, padding: 24, minWidth: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 8 }}><BookOpen size={20} strokeWidth={1.75} /> Mes cours</h2>
-            <Link href="/formateur/mes-cours" style={{ fontSize: 14, fontWeight: 600, color: '#8A6212', textDecoration: 'none' }}>Tout voir</Link>
-          </div>
-          {courses.length === 0 ? (
-            <Empty icon={Plus} text="Aucun cours enregistré dans ce navigateur." href="/formateur/creer" cta="Créer un cours" />
-          ) : (
-            <div style={{ display: 'grid', gap: 8 }}>
-              {courses.slice(0, 5).map(c => (
-                <Link key={c.id} href="/formateur/mes-cours" className="fm-row" style={row}>
-                  <span style={{ width: 8, height: 8, borderRadius: 4, background: c.published ? '#1E7F74' : '#D4A24C', flexShrink: 0 }} aria-hidden />
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 500, fontSize: 15, overflowWrap: 'anywhere', whiteSpace: 'normal', lineHeight: 1.4 }}>{c.title}</span>
-                    <span style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{c.published ? 'Publié' : 'Brouillon'} · {c.modules} module{c.modules > 1 ? 's' : ''}</span>
-                  </span>
-                  <ArrowRight size={15} color="var(--ink-soft)" aria-hidden />
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
       </div>
 
       <p style={{ marginTop: 20, fontSize: 13, color: 'var(--ink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}><Library size={14} strokeWidth={1.5} /> Ces chiffres viennent de ce navigateur : cours enregistrés, productions de l’Atelier et documents de référence.</p>
@@ -151,7 +129,6 @@ export default function FormateurPage() {
         .fm-tile{transition:transform .18s ease,box-shadow .18s ease;}
         .fm-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,34,55,.12);}
         .fm-row:hover{background:var(--surface-2);}
-        @media (max-width: 980px){ .fm-cols{grid-template-columns:minmax(0,1fr) !important;} }
         @media (prefers-reduced-motion: reduce){ .fm-tile{transition:none;} }
       `}</style>
     </div>

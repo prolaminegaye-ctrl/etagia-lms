@@ -269,7 +269,10 @@ export default function LivePage() {
         <div role="status" style={{ ...card, padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
           <strong>BigBlueButton est indisponible.</strong>
           <p>Pour animer une classe maintenant, ouvrez Google Meet et partagez le lien de la réunion avec vos apprenants.</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
           <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', fontWeight: 700 }}>Ouvrir Google Meet</a>
+          <a href="https://classroom.google.com/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', fontWeight: 700 }}>Ouvrir Google Classroom pour les devoirs</a>
+          </div>
         </div>
       )}
 

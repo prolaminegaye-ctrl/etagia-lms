@@ -7,7 +7,7 @@ import {
   ArrowUp, Volume2, VolumeX, Square, Lightbulb, RefreshCw, CheckCircle2, Flame, Zap, Sigma, BookText, FlaskConical, Globe2,
   Landmark, Laptop, Compass, Trophy, PenLine, Presentation, Target, Sparkles, type LucideIcon,
 } from 'lucide-react'
-import { useSpeech } from '@/lib/ia/speech'
+import { useKoccSpeech } from '@/lib/ia/kocc-speech'
 import { award, useGame, progress, fresh } from '@/lib/game/store'
 import { confetti, reduced } from '@/components/game/fx'
 
@@ -95,7 +95,7 @@ export default function TutorPage() {
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const startRef = useRef<HTMLDivElement>(null)
-  const speech = useSpeech()
+  const speech = useKoccSpeech()
   const game = fresh(useGame())
   const lv = progress(game.xp)
 
@@ -198,8 +198,8 @@ export default function TutorPage() {
             <Chip icon={<Sparkles size={15} strokeWidth={2} />} text={`Niv. ${lv.level}`} />
             <Chip icon={<Zap size={15} strokeWidth={2} />} text={`${game.xp.toLocaleString('fr-FR')} XP`} />
             <Chip icon={<Flame size={15} strokeWidth={2} />} text={`${game.streak} j`} />
-            <button onClick={() => { speech.stop(); setAutoVoice(v => !v) }} aria-pressed={autoVoice} aria-label="Lecture vocale automatique" style={{ ...chipStyle, cursor: 'pointer', border: '1px solid rgba(255,255,255,.4)', background: autoVoice ? '#F5D27A' : 'rgba(255,255,255,.16)', color: autoVoice ? '#0F2237' : '#fff' }}>
-              {autoVoice ? <Volume2 size={15} strokeWidth={2} /> : <VolumeX size={15} strokeWidth={2} />} Voix
+            <button onClick={() => { speech.stop(); setAutoVoice(v => !v) }} aria-pressed={autoVoice} aria-label="Lecture automatique par voix de synthèse" style={{ ...chipStyle, cursor: 'pointer', border: '1px solid rgba(255,255,255,.4)', background: autoVoice ? '#F5D27A' : 'rgba(255,255,255,.16)', color: autoVoice ? '#0F2237' : '#fff' }}>
+              {autoVoice ? <Volume2 size={15} strokeWidth={2} /> : <VolumeX size={15} strokeWidth={2} />} Voix de synthèse
             </button>
           </div>
         </div>
