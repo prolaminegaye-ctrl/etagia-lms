@@ -1,159 +1,175 @@
 'use client'
-import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import gsap from 'gsap'
+import { Flame, Zap, Trophy, Target, NotebookPen, MessagesSquare, BookOpen, Radio, Lock, Award, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { useGame, progress, fresh, award, todayKey, QUESTS, BADGES } from '@/lib/game/store'
+import { countUp, reduced } from '@/components/game/fx'
+import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
-const kpis = [
-  { label: 'Cours en cours',  value: '4',      icon: '📚', bg: 'var(--turq-50)',   color: 'var(--turq-700)',   grad: 'var(--grad-ia)',      delta: '+1 ce mois',  bar: null },
-  { label: 'Progression moy', value: '68%',    icon: '📈', bg: 'var(--gold-50)',   color: 'var(--gold-700)',   grad: 'var(--grad-ia)',      delta: '+5% semaine', bar: 68 },
-  { label: 'Score moyen',     value: '82/100', icon: '🏆', bg: 'var(--orange-50)', color: 'var(--orange-700)', grad: 'var(--grad-energie)', delta: 'Top 15%',     bar: 82 },
-  { label: 'Heures semaine',  value: '12h',    icon: '⏱',  bg: 'var(--gold-50)',   color: 'var(--gold-700)',   grad: 'var(--grad-energie)', delta: 'Obj : 15h',   bar: 80 },
+const MISSIONS = [
+  { href: '/apprenant/studio', icon: NotebookPen,    title: "Studio d'étude",    desc: 'Déposez un cours, faites un quiz',    xp: 'jusqu’à +60 XP', color: '#3FB5A4' },
+  { href: '/tutor',            icon: MessagesSquare, title: 'Tuteur socratique',  desc: 'Trouvez la réponse par vos questions', xp: '+5 XP par échange', color: '#D4A24C' },
+  { href: '/cours',            icon: BookOpen,       title: 'Mes cours',          desc: 'Avancez dans vos formations',          xp: 'Coach IA inclus', color: '#8FA9DB' },
+  { href: '/live',             icon: Radio,          title: 'Classes en direct',  desc: 'Rejoignez une séance',                 xp: 'Séance en groupe', color: '#E5806A' },
 ]
 
-const courses = [
-  { title: 'Data Science avec Python',  progress: 72, cat: 'Tech',        color: 'var(--turq-700)',   bg: 'var(--turq-50)',   grad: 'var(--grad-ia)',        done: 17, total: 24 },
-  { title: 'Marketing Digital Afrique', progress: 45, cat: 'Business',    color: 'var(--orange-700)', bg: 'var(--orange-50)', grad: 'var(--grad-signature)', done: 8,  total: 18 },
-  { title: 'Leadership & Management',   progress: 30, cat: 'Soft Skills', color: 'var(--gold-700)',   bg: 'var(--gold-50)',   grad: 'var(--grad-energie)',   done: 4,  total: 12 },
-]
-
-const activities = [
-  { text: "Quiz validé — Data Science Ch.4", time: 'Il y a 2h',  icon: '✅', bg: 'var(--turq-50)',   color: 'var(--turq-700)' },
-  { text: "Nouveau cours : IA Générative",   time: 'Ce matin',   icon: '🆕', bg: 'var(--gold-50)',   color: 'var(--gold-700)' },
-  { text: "Session live planifiée demain",   time: 'Demain 14h', icon: '🎥', bg: 'var(--orange-50)', color: 'var(--orange-700)' },
-]
-
-// §4 bis — aplats PLEINS + texte blanc (jamais -50 pour les cartes principales)
-const featureCards = [
-  { bg: 'var(--gold)',           label: 'Mes cours',    emoji: '📚', sub: '4 en cours',        href: '/cours' },
-  { bg: 'var(--turq)',           label: 'Classes live',  emoji: '🎥', sub: 'Prochaine : demain', href: '/live' },
-  { bg: 'var(--grad-signature)', label: 'AI Tutor',      emoji: '✦',  sub: 'Disponible 24/7',   href: '/tutor' },
-  { bg: 'var(--orange)',         label: 'Marketplace',   emoji: '🛒', sub: '200+ formations',   href: '/market' },
-  { bg: 'var(--grad-energie)',   label: "Pass'BAC",      emoji: '🎓', sub: '8 matières',        href: '/apprenant/passbac' },
-]
+const R = 54, C = 2 * Math.PI * R
 
 export default function DashboardPage() {
-  const router = useRouter()
+  const raw = useGame()
+  const g = fresh(raw)
+  const p = progress(g.xp)
+  const root = useRef<HTMLDivElement>(null)
+  const xpRef = useRef<HTMLSpanElement>(null)
+  const [name, setName] = useState('')
+
+  // Prénom de la personne connectée (lecture seule).
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    getSupabase().auth.getUser().then(({ data }) => {
+      const m = (data.user?.user_metadata ?? {}) as Record<string, unknown>
+      const n = typeof m.prenom === 'string' && m.prenom ? m.prenom : ''
+      setName(n)
+    }).catch(() => {})
+  }, [])
+
+  // Bonus de connexion, une fois par jour.
+  useEffect(() => { if (raw.lastDay !== todayKey()) award('daily_login') }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Animations d'entrée (GSAP), désactivées si l'utilisateur préfère moins de mouvement.
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (!reduced()) {
+        gsap.from('.g-hero', { y: 24, opacity: 0, duration: 0.6, ease: 'power3.out' })
+        gsap.from('.g-ring-arc', { strokeDashoffset: C, duration: 1.2, ease: 'power3.out', delay: 0.15 })
+        gsap.from('.g-flame-dot', { scale: 0, opacity: 0, duration: 0.4, stagger: 0.07, ease: 'back.out(2)', delay: 0.4 })
+        gsap.from('.g-quest', { x: -24, opacity: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out', delay: 0.3 })
+        gsap.from('.g-quest-bar', { scaleX: 0, transformOrigin: 'left center', duration: 0.8, stagger: 0.08, ease: 'power2.out', delay: 0.5 })
+        gsap.from('.g-mission', { y: 28, opacity: 0, duration: 0.55, stagger: 0.09, ease: 'power3.out', delay: 0.45 })
+        gsap.from('.g-badge', { scale: 0.6, opacity: 0, duration: 0.45, stagger: 0.05, ease: 'back.out(2)', delay: 0.7 })
+      }
+      countUp(xpRef.current, g.xp, 1.1)
+    }, root)
+    return () => ctx.revert()
+  }, [g.xp])
+
+  const missionHover = (e: React.MouseEvent<HTMLElement>, over: boolean) => {
+    if (reduced()) return
+    gsap.to(e.currentTarget, { y: over ? -6 : 0, duration: 0.25, ease: 'power2.out' })
+  }
+
+  const done = g.questsDone.length
+  const week = Array.from({ length: 7 }, (_, i) => i < Math.min(7, g.streak))
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1100px' }}>
-
-      {/* Page title */}
-      <div style={{ marginBottom: '1.75rem' }}>
-        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--gold-700)', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '4px' }}>Tableau de bord</div>
-        <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.85rem', fontWeight: 600, color: 'var(--ink)', letterSpacing: '-0.03em' }}>Bonjour, Lamine 👋</h1>
-        <p style={{ color: 'var(--ink-mut)', fontSize: '14px', marginTop: '5px' }}>Continuez sur votre lancée — vous avez progressé de 5% cette semaine.</p>
-      </div>
-
-      {/* Feature cards — §4 bis : aplats pleins, texte blanc */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        {featureCards.map(({ bg, label, emoji, sub, href }) => (
-          <div key={label} onClick={() => router.push(href)} style={{
-            borderRadius: '18px', overflow: 'hidden', cursor: 'pointer',
-            boxShadow: 'var(--sh-2)', transition: 'transform .15s, box-shadow .15s',
-            background: 'var(--surface)', border: '1px solid var(--line)',
-          }}
-          onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'var(--sh-3)' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'var(--sh-2)' }}
-          >
-            {/* Bandeau APLAT PLEIN — couleur franche, texte blanc */}
-            <div style={{ background: bg, padding: '1rem 1.125rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: 'var(--sans)', fontWeight: 800, fontSize: '13px', color: '#fff' }}>{label}</span>
-              <span style={{ fontSize: '22px', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.2))' }}>{emoji}</span>
-            </div>
-            <div style={{ padding: '0.75rem 1.125rem' }}>
-              <p style={{ fontFamily: 'var(--sans)', fontSize: '12px', color: 'var(--ink-mut)', fontWeight: 500 }}>{sub}</p>
+    <div ref={root} style={{ maxWidth: 1120 }}>
+      {/* Héros : niveau, XP, série */}
+      <section className="g-hero" style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: '32px 36px', background: 'linear-gradient(135deg,#E6BB66 0%,#D4A24C 55%,#B88730 100%)', color: '#0F2237', boxShadow: '0 24px 50px rgba(122,84,16,.28)' }}>
+        <div aria-hidden style={{ position: 'absolute', inset: 0, opacity: .5, backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230F2237' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E\")", maskImage: 'linear-gradient(100deg,transparent,#000)', WebkitMaskImage: 'linear-gradient(100deg,transparent,#000)' }} />
+        <div style={{ position: 'relative', display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap' }}>
+          {/* Anneau de niveau */}
+          <div style={{ position: 'relative', width: 140, height: 140, flexShrink: 0 }}>
+            <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={`Niveau ${p.level}, ${Math.round(p.pct * 100)} % vers le niveau suivant`}>
+              <circle cx="70" cy="70" r={R} fill="none" stroke="rgba(15,34,55,.18)" strokeWidth="10" />
+              <circle className="g-ring-arc" cx="70" cy="70" r={R} fill="none" stroke="#0F2237" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - p.pct)} transform="rotate(-90 70 70)" />
+            </svg>
+            <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+              <div><div style={{ fontSize: 12, opacity: .75 }}>Niveau</div><div style={{ fontFamily: 'var(--serif)', fontSize: 44, lineHeight: 1, fontWeight: 500 }}>{p.level}</div></div>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        {kpis.map(({ label, value, icon, bg, color, grad, delta, bar }) => (
-          <div key={label} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px', padding: '1.25rem', boxShadow: 'var(--sh-1)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-              <div style={{ width: 40, height: 40, borderRadius: '12px', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>{icon}</div>
-              <span style={{ fontSize: '10px', background: bg, color, padding: '3px 9px', borderRadius: '99px', fontWeight: 700 }}>{delta}</span>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <div style={{ fontSize: 14, color: '#4A3207', fontWeight: 600 }}>{name ? `Bonjour ${name}` : 'Bonjour'} · {p.title}</div>
+            <h1 style={{ color: '#0F2237', fontSize: 'clamp(28px,3.2vw,40px)', fontWeight: 500, margin: '6px 0 12px' }}>
+              <span ref={xpRef}>0</span> XP
+            </h1>
+            <div style={{ height: 10, borderRadius: 5, background: 'rgba(15,34,55,.18)', overflow: 'hidden', maxWidth: 440 }}>
+              <div style={{ height: '100%', width: `${p.pct * 100}%`, background: '#0F2237', borderRadius: 5, transition: 'width .8s cubic-bezier(.2,.8,.2,1)' }} />
             </div>
-            <div style={{ fontFamily: 'var(--serif)', fontSize: '26px', fontWeight: 600, color: 'var(--ink)', letterSpacing: '-0.03em' }}>{value}</div>
-            <div style={{ fontFamily: 'var(--sans)', fontSize: '12px', color: 'var(--ink-soft)', marginTop: '3px', fontWeight: 500, marginBottom: bar !== null ? '10px' : 0 }}>{label}</div>
-            {bar !== null && (
-              <div style={{ height: '8px', background: 'var(--line)', borderRadius: '99px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${bar}%`, background: grad, borderRadius: '99px', transition: 'width 0.6s ease' }} />
-              </div>
-            )}
+            <div style={{ marginTop: 8, fontSize: 14, opacity: .8 }}>Encore {Math.max(0, p.to - g.xp)} XP pour le niveau {p.level + 1}</div>
           </div>
-        ))}
-      </div>
 
-      {/* 2-col */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '1.25rem' }}>
-
-        {/* Cours en cours */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '20px', padding: '1.5rem', boxShadow: 'var(--sh-1)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <div>
-              <div style={{ fontFamily: 'var(--sans)', fontSize: '11px', fontWeight: 700, color: 'var(--gold-700)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '3px' }}>En cours</div>
-              <h3 style={{ fontFamily: 'var(--serif)', fontSize: '17px', fontWeight: 600, color: 'var(--ink)' }}>Mes formations</h3>
+          {/* Série */}
+          <div style={{ background: 'rgba(255,255,255,.4)', border: '1px solid rgba(15,34,55,.18)', borderRadius: 16, padding: '16px 20px', minWidth: 230 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+              <Flame size={20} color="#8F3A28" strokeWidth={2} /> <b style={{ fontSize: 22, fontFamily: 'var(--serif)', fontWeight: 500 }}>{g.streak}</b> jour{g.streak > 1 ? 's' : ''} de suite
             </div>
-            <button onClick={() => router.push('/cours')} style={{
-              fontSize: '12px', color: 'var(--gold-700)', background: 'var(--gold-50)',
-              border: 'none', borderRadius: '8px', padding: '6px 14px', cursor: 'pointer',
-              fontFamily: 'var(--sans)', fontWeight: 700,
-            }}>Voir tout →</button>
+            <div style={{ display: 'flex', gap: 6, margin: '12px 0 8px' }}>
+              {week.map((on, i) => <span key={i} className="g-flame-dot" style={{ width: 22, height: 22, borderRadius: 11, background: on ? '#0F2237' : 'rgba(15,34,55,.15)', display: 'grid', placeItems: 'center' }}>{on && <Flame size={12} color="#D4A24C" strokeWidth={2.5} />}</span>)}
+            </div>
+            <div style={{ fontSize: 13, opacity: .75 }}>Record : {Math.max(g.best, g.streak)} j · Aujourd’hui : +{g.today} XP</div>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {courses.map(({ title, progress, cat, color, bg, grad, done, total }) => (
-              <div key={title} onClick={() => router.push('/cours')} style={{
-                padding: '1rem', borderRadius: '14px', border: '1px solid var(--line)',
-                background: 'var(--surface-2)', cursor: 'pointer', transition: 'all .15s',
-              }}
-              onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--gold-50)'}
-              onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--surface-2)'}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <div>
-                    <div style={{ fontFamily: 'var(--sans)', fontWeight: 600, fontSize: '14px', color: 'var(--ink)', marginBottom: '5px' }}>{title}</div>
-                    <span style={{ fontSize: '10px', background: bg, color, padding: '2px 9px', borderRadius: '99px', fontWeight: 700 }}>{cat}</span>
+        </div>
+      </section>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.15fr) minmax(0,1fr)', gap: 24, marginTop: 24 }} className="g-cols">
+        {/* Quêtes */}
+        <section style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <h2 style={{ fontSize: 20, display: 'flex', alignItems: 'center', gap: 8 }}><Target size={20} strokeWidth={1.75} /> Quêtes du jour</h2>
+            <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{done}/{QUESTS.length} terminées</span>
+          </div>
+          <div style={{ display: 'grid', gap: 12 }}>
+            {QUESTS.map(q => {
+              const val = g.quests[q.id]; const ok = g.questsDone.includes(q.id)
+              return (
+                <div key={q.id} className="g-quest" style={{ padding: '12px 16px', borderRadius: 12, background: ok ? '#F6EBD3' : 'var(--surface-2)', border: `1px solid ${ok ? '#D4A24C' : 'transparent'}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 15 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500 }}>{ok ? <CheckCircle2 size={18} color="#8A6212" /> : <Zap size={18} color="var(--ink-soft)" />} {q.label}</span>
+                    <span style={{ fontSize: 13, color: ok ? '#8A6212' : 'var(--ink-soft)', fontWeight: 600, whiteSpace: 'nowrap' }}>+{q.bonus} XP</span>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontFamily: 'var(--serif)', fontSize: '22px', fontWeight: 600, color, letterSpacing: '-0.03em' }}>{progress}%</div>
-                    <div style={{ fontFamily: 'var(--sans)', fontSize: '10px', color: 'var(--ink-soft)', fontWeight: 500 }}>{done}/{total} leçons</div>
+                  <div style={{ height: 6, borderRadius: 3, background: 'rgba(15,34,55,.1)', marginTop: 10, overflow: 'hidden' }}>
+                    <div className="g-quest-bar" style={{ height: '100%', width: `${(val / q.goal) * 100}%`, background: ok ? '#D4A24C' : '#3FB5A4', borderRadius: 3 }} />
                   </div>
                 </div>
-                {/* Barre 8px gradient plein */}
-                <div style={{ height: '8px', background: 'var(--line)', borderRadius: '99px', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${progress}%`, background: grad, borderRadius: '99px', transition: 'width 0.5s' }} />
-                </div>
-              </div>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* Missions */}
+        <section>
+          <h2 style={{ fontSize: 20, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}><Trophy size={20} strokeWidth={1.75} /> Missions</h2>
+          <div style={{ display: 'grid', gap: 12 }}>
+            {MISSIONS.map(m => (
+              <Link key={m.href} href={m.href} className="g-mission" onMouseEnter={e => missionHover(e, true)} onMouseLeave={e => missionHover(e, false)}
+                style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px', background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: `4px solid ${m.color}`, borderRadius: 14, textDecoration: 'none', color: 'var(--ink)' }}>
+                <span style={{ width: 44, height: 44, borderRadius: 12, background: m.color, display: 'grid', placeItems: 'center', color: '#0F2237', flexShrink: 0 }}><m.icon size={22} strokeWidth={1.75} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>{m.title}</span>
+                  <span style={{ display: 'block', fontSize: 14, color: 'var(--ink-mut)' }}>{m.desc}</span>
+                </span>
+                <span style={{ fontSize: 13, color: '#8A6212', fontWeight: 600, textAlign: 'right' }}>{m.xp}</span>
+                <ChevronRight size={18} color="var(--ink-soft)" />
+              </Link>
             ))}
           </div>
-        </div>
-
-        {/* Activity */}
-        <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '20px', padding: '1.25rem', boxShadow: 'var(--sh-1)' }}>
-          <div style={{ fontFamily: 'var(--sans)', fontSize: '11px', fontWeight: 700, color: 'var(--gold-700)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '4px' }}>Fil d&apos;activité</div>
-          <h3 style={{ fontFamily: 'var(--serif)', fontSize: '15px', fontWeight: 600, color: 'var(--ink)', marginBottom: '1.25rem' }}>Récent</h3>
-          {activities.map(({ text, time, icon, bg, color }) => (
-            <div key={text} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', paddingBottom: '12px', marginBottom: '12px', borderBottom: '1px solid var(--line)' }}>
-              <div style={{ width: 30, height: 30, borderRadius: '10px', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', flexShrink: 0 }}>{icon}</div>
-              <div>
-                <div style={{ fontFamily: 'var(--sans)', fontSize: '12px', color: 'var(--ink)', fontWeight: 600, lineHeight: 1.4 }}>{text}</div>
-                <div style={{ fontFamily: 'var(--sans)', fontSize: '10px', color: 'var(--ink-soft)', marginTop: '3px', fontWeight: 500 }}>{time}</div>
-              </div>
-            </div>
-          ))}
-          <button onClick={() => router.push('/market')} style={{
-            width: '100%', padding: '11px',
-            background: 'var(--grad-signature)',
-            color: '#fff', border: 'none', borderRadius: '12px',
-            fontFamily: 'var(--sans)', fontWeight: 700, fontSize: '13px',
-            cursor: 'pointer', marginTop: '4px',
-            boxShadow: '0 3px 12px rgba(240,137,74,.30)',
-          }}>
-            Explorer la marketplace →
-          </button>
-        </div>
-
+        </section>
       </div>
+
+      {/* Badges */}
+      <section style={{ marginTop: 24, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <h2 style={{ fontSize: 20, display: 'flex', alignItems: 'center', gap: 8 }}><Award size={20} strokeWidth={1.75} /> Badges</h2>
+          <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{g.badges.length}/{BADGES.length} débloqués</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(160px,1fr))', gap: 12 }}>
+          {BADGES.map(b => {
+            const on = g.badges.includes(b.id)
+            return (
+              <div key={b.id} className="g-badge" style={{ textAlign: 'center', padding: '18px 12px', borderRadius: 14, background: on ? 'linear-gradient(160deg,#F6EBD3,#EBD6A6)' : 'var(--surface-2)', border: `1px solid ${on ? '#D4A24C' : 'var(--line)'}`, opacity: on ? 1 : .7 }}>
+                <div style={{ width: 48, height: 48, borderRadius: 24, margin: '0 auto 10px', display: 'grid', placeItems: 'center', background: on ? '#B07F2A' : 'rgba(15,34,55,.12)', color: on ? '#fff' : 'var(--ink-soft)' }}>
+                  {on ? <Award size={24} strokeWidth={1.75} /> : <Lock size={20} strokeWidth={1.75} />}
+                </div>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>{b.label}</div>
+                <div style={{ fontSize: 13, color: 'var(--ink-mut)', marginTop: 2 }}>{b.hint}</div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+      <style>{`@media (max-width: 980px){ .g-cols{ grid-template-columns: 1fr !important; } }`}</style>
     </div>
   )
 }

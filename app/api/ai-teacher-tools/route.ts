@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { friendlyAnthropicError } from '@/lib/ia/claude'
+import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Outils IA pour enseignants — contextualisés Afrique francophone
@@ -9,7 +11,13 @@ import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } f
 // discussion produit). Tout reste natif, sous contrôle d'ETAGIA.
 // ────────────────────────────────────────────────────────────────────────
 
-type ToolId = 'lesson-plan' | 'quiz' | 'worksheet' | 'rubric' | 'differentiation'
+type ToolId =
+  | 'lesson-plan' | 'quiz' | 'worksheet' | 'rubric' | 'differentiation'
+  | 'reading-text' | 'feedback' | 'report-comment' | 'parent-message' | 'exam' | 'project'
+  | 'sequence' | 'bloom' | 'kirkpatrick'
+
+// Outils qui exigent un texte collé par l'enseignant.
+const NEEDS_SOURCE: ToolId[] = ['differentiation', 'feedback']
 
 const AFRICA_CONTEXT = `Tu es un concepteur pédagogique senior spécialisé dans l'enseignement en Afrique francophone (primaire, collège, lycée, formation professionnelle).
 
@@ -27,7 +35,7 @@ ANCRAGE LOCAL OBLIGATOIRE :
 
 STYLE :
 - Français clair, direct, actionnable. Zéro remplissage, zéro généralité creuse.
-- Format texte structuré avec titres "# ", sous-titres "## " et listes "- " (pas de tableaux markdown, pas de code).
+- Format texte structuré avec titres "# ", sous-titres "## " et listes "- " (pas de code ; les tableaux markdown à barres verticales ne sont autorisés que lorsque la consigne les demande explicitement).
 - Réponds UNIQUEMENT avec le contenu demandé, sans préambule ("Voici...", "Bien sûr...") ni conclusion méta.`
 
 function toolPrompt(tool: ToolId, p: Record<string, string>): string {
@@ -128,6 +136,188 @@ Version enrichie avec une notion ou un exemple supplémentaire pour aller plus l
 # Conseil d'usage en classe
 1-2 phrases sur comment distribuer ces 3 versions dans une classe hétérogène sans stigmatiser les élèves.`
 
+    case 'reading-text':
+      return `Écris un texte de lecture original, adapté au niveau, sur le sujet demandé, puis décline-le en 3 niveaux de lecture (approche "textes différenciés").
+${ctx}
+Longueur du texte standard : environ ${p.count || '200'} mots.
+
+Structure exacte :
+# Texte : [titre]
+## Version accessible
+Phrases courtes, vocabulaire simple.
+## Version standard
+Niveau demandé.
+## Version avancée
+Plus riche, syntaxe et vocabulaire plus soutenus.
+## Vocabulaire clé
+5 à 8 mots avec définition simple et un exemple local.
+## Questions de compréhension
+5 questions du littéral à l'inférence, puis 1 question de réflexion personnelle.
+## Corrigé
+Réponses attendues, courtes.
+Le texte doit être ancré dans un contexte africain francophone crédible et ne contenir aucun fait scientifique ou historique douteux.`
+
+    case 'feedback':
+      return `Rédige un feedback bienveillant, précis et actionnable sur le travail d'élève ci-dessous.
+${ctx}
+Barème / consignes de l'enseignant : ${p.extra2 || 'non précisé'}
+
+Travail de l'élève :
+"""
+${p.sourceText || ''}
+"""
+
+Structure exacte :
+# Feedback sur le travail
+## Ce qui est réussi
+2-3 points précis, cités à partir du travail.
+## Ce qu'il faut améliorer
+2-3 points précis, formulés comme des pistes et non comme des reproches.
+## Prochaine étape
+1 action concrète que l'élève peut faire dès demain.
+## Message à l'élève
+3-4 phrases encourageantes, tutoiement, sans flatterie vide.
+## Note indicative
+Une fourchette ou appréciation indicative, présentée comme un avis à valider par l'enseignant.`
+
+    case 'report-comment':
+      return `Rédige des appréciations de bulletin personnalisées, professionnelles et bienveillantes.
+${ctx}
+Nombre d'appréciations à produire : ${p.count || '3'}
+Profil, résultats ou observations sur l'élève : ${p.extra || 'non précisé'}
+
+Structure exacte :
+# Appréciations de bulletin
+Pour chaque appréciation, numérotée :
+## Appréciation N
+2 à 3 phrases : constat factuel, point d'appui, piste de progrès. Formulation positive, jamais humiliante, vouvoiement des familles si l'appréciation s'adresse à elles.
+Varie les formulations pour que les appréciations ne se ressemblent pas.`
+
+    case 'parent-message':
+      return `Rédige un message clair et respectueux destiné aux parents ou tuteurs d'élèves.
+${ctx}
+Objet du message : ${p.subject || 'non précisé'}
+
+Structure exacte :
+# Message aux parents
+## Version courte (SMS / WhatsApp)
+Maximum 3 phrases, sans abréviation obscure.
+## Version complète (lettre ou cahier de liaison)
+Salutation, motif, information utile, ce qui est attendu des parents, formule de politesse.
+Ton : respectueux, simple, sans jargon pédagogique. Tiens compte du fait que certains parents lisent peu : vocabulaire accessible, une idée par phrase.`
+
+    case 'exam':
+      return `Conçois un sujet d'évaluation complet avec barème et corrigé, dans le style des examens du système franco-africain.
+${ctx}
+Durée : ${p.duration || '2 heures'}
+Barème total : ${p.extra2 || 'sur 20'}
+
+Structure exacte :
+# Sujet d'évaluation : [titre]
+## Consignes
+Durée, matériel autorisé, barème total.
+## Exercice 1 / Partie 1
+Énoncé ancré dans une situation locale (FCFA, marché, agriculture, transport...). Précise les points entre parenthèses.
+## Exercice 2 / Partie 2
+## Exercice 3 / Partie 3
+## Corrigé et barème
+Réponse attendue et répartition des points pour chaque question.
+Le total des points doit exactement correspondre au barème indiqué.`
+
+    case 'project':
+      return `Conçois un projet pédagogique (apprentissage par projet) réalisable avec des moyens limités et ancré dans la vie locale.
+${ctx}
+Durée du projet : ${p.duration || '2 semaines'}
+
+Structure exacte :
+# Projet : [titre mobilisateur]
+## Question directrice
+Une question concrète qui donne du sens au projet.
+## Compétences visées
+3 à 4 compétences observables.
+## Déroulé par étapes
+Étapes datées, avec le rôle de l'enseignant et celui des élèves.
+## Organisation des groupes
+Pour une classe de ${p.classSize || 'plus de 40 élèves'} : taille des groupes, rôles.
+## Production finale
+Ce que les élèves présentent (oral, affiche, démonstration), réalisable sans numérique.
+## Évaluation
+3 critères observables avec indicateurs.`
+
+    case 'sequence':
+      return `Conçois un déroulé pédagogique complet (scénario d'une séquence d'enseignement ou de formation), prêt à animer et à exporter.
+${ctx}
+Durée totale : ${p.duration || '3h'}
+
+Structure exacte :
+# Déroulé pédagogique : [titre]
+## Fiche d'identité
+- Public et niveau : ...
+- Effectif : ...
+- Durée totale : ...
+- Modalité : présentiel, distanciel ou mixte
+- Prérequis : ...
+## Objectifs pédagogiques
+3 à 5 objectifs de la forme « À la fin de la séquence, l'apprenant sera capable de [verbe d'action observable] ... ».
+## Déroulé minuté
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par temps de la séquence :
+| Horaire | Durée | Phase | Activité de l'enseignant | Activité des apprenants | Méthode | Supports |
+Phases attendues dans l'ordre : accueil et cadrage, activation des acquis, découverte, application, synthèse, évaluation. La somme des durées doit égaler la durée totale. Supports réalistes avec des moyens limités.
+## Évaluation
+- Évaluation formative pendant la séquence : ...
+- Évaluation finale : ...
+- Critères de réussite : ...
+## Matériel et préparation
+Liste courte et réaliste.
+## Variantes et points de vigilance
+2 à 3 pistes pour une classe nombreuse, hétérogène ou sans équipement numérique.`
+
+    case 'bloom':
+      return `Rédige des objectifs pédagogiques selon la taxonomie de Bloom révisée (Anderson et Krathwohl) et vérifie l'alignement pédagogique (Biggs : objectifs, activités d'apprentissage, évaluation).
+${ctx}
+
+Structure exacte :
+# Objectifs et alignement pédagogique : [titre]
+## Objectifs pédagogiques
+4 à 6 objectifs numérotés, chacun de la forme « L'apprenant sera capable de [verbe d'action observable] ... » suivi du niveau de Bloom en gras (**Mémoriser**, **Comprendre**, **Appliquer**, **Analyser**, **Évaluer** ou **Créer**). Répartis les niveaux de façon réaliste pour le niveau indiqué, sans tout placer en bas de la taxonomie.
+## Tableau d'alignement
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par objectif :
+| Objectif | Niveau de Bloom | Activité d'apprentissage | Modalité d'évaluation | Critère de réussite |
+L'activité et l'évaluation doivent mobiliser le même niveau cognitif que l'objectif.
+## Vérification de l'alignement
+- Points alignés : ...
+- Écarts repérés et correction proposée : ...
+## Verbes d'action utiles
+Un court paragraphe par niveau de Bloom avec 4 verbes d'action.`
+
+    case 'kirkpatrick':
+      return `Conçois un dispositif d'évaluation d'une formation selon les quatre niveaux de Kirkpatrick, réaliste avec des moyens limités (papier, téléphone, WhatsApp, observation).
+${ctx}
+Horizon de suivi après la formation : ${p.duration || '3 mois'}
+
+Structure exacte :
+# Plan d'évaluation Kirkpatrick : [titre]
+## Niveau 1 · Réaction
+- Ce que l'on mesure : ...
+- Outil : questionnaire à chaud de 5 à 7 questions, à écrire.
+- Moment et seuil attendu : ...
+## Niveau 2 · Apprentissage
+- Ce que l'on mesure : ...
+- Outil : pré-test et post-test, quiz ou mise en situation. Propose 4 exemples d'items.
+- Moment et seuil attendu : ...
+## Niveau 3 · Comportement
+- Ce que l'on mesure : ...
+- Outil : grille d'observation sur le terrain de 3 à 4 critères observables, et entretien de suivi.
+- Moment : ...
+## Niveau 4 · Résultats
+- Indicateurs d'impact mesurables (éducatifs ou organisationnels) : ...
+- Sources de données et délai : ...
+## Synthèse et calendrier
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par niveau :
+| Niveau | Indicateur | Outil | Moment | Responsable |
+## Conseils de mise en œuvre
+2 à 3 conseils pour collecter les données sans équipement numérique et pour attribuer les résultats à la formation avec prudence.`
+
     default:
       return ctx
   }
@@ -141,17 +331,22 @@ export async function POST(req: NextRequest) {
 
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY
-    if (!apiKey) return NextResponse.json({ error: 'ANTHROPIC_API_KEY manquante' }, { status: 500 })
+    if (!apiKey) return NextResponse.json({ error: "Le service d'IA n'est pas configuré (clé d'accès absente sur le serveur)." }, { status: 500 })
 
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Documents trop lourds (4 Mo maximum au total).' }, { status: 413 })
+    }
     const body = await req.json()
     const tool = body?.tool as ToolId
-    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation']
+    const sources = sanitizeSources(body?.sources)
+    if (typeof sources === 'string') return NextResponse.json({ error: sources }, { status: 400 })
+    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation', 'reading-text', 'feedback', 'report-comment', 'parent-message', 'exam', 'project', 'sequence', 'bloom', 'kirkpatrick']
     if (!VALID.includes(tool)) {
       return NextResponse.json({ error: 'Outil inconnu' }, { status: 400 })
     }
 
-    if (tool === 'differentiation' && !String(body?.sourceText || '').trim()) {
-      return NextResponse.json({ error: 'Le texte source est requis pour la différenciation.' }, { status: 400 })
+    if (NEEDS_SOURCE.includes(tool) && !String(body?.sourceText || '').trim()) {
+      return NextResponse.json({ error: 'Le texte à traiter est requis pour cet outil.' }, { status: 400 })
     }
 
     const userPrompt = toolPrompt(tool, {
@@ -175,15 +370,17 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
-        max_tokens: 3500,
-        system: AFRICA_CONTEXT,
-        messages: [{ role: 'user', content: userPrompt }],
+        max_tokens: 4500,
+        system: sources.length
+          ? `${AFRICA_CONTEXT}\n\nDOCUMENTS DE RÉFÉRENCE : l'enseignant fournit ses propres documents (programme, manuel, polycopié). Appuie-toi en priorité sur leur contenu, reprends leur vocabulaire et leurs notions, et ne contredis pas ce qu'ils affirment. N'invente aucun fait absent des documents ; si une information manque, reste général. Indique entre crochets la source utilisée quand c'est utile, par exemple [manuel.pdf].`
+          : AFRICA_CONTEXT,
+        messages: [{ role: 'user', content: sources.length ? [...sourceBlocks(sources), { type: 'text', text: userPrompt }] : userPrompt }],
       }),
     })
 
     if (!response.ok) {
-      const err = await response.text()
-      return NextResponse.json({ error: `Anthropic ${response.status}: ${err.slice(0, 200)}` }, { status: response.status })
+      console.error('Anthropic', response.status, (await response.text()).slice(0, 300))
+      return NextResponse.json({ error: friendlyAnthropicError(response.status) }, { status: response.status })
     }
 
     const data = await response.json()

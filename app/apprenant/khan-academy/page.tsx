@@ -96,60 +96,60 @@ export default function KAPage() {
     <div style={{ display: 'flex', minHeight: '100vh', background: '#FAF6EE' }}>
       <Sidebar role="apprenant" />
 
-      <main style={{ marginLeft: '220px', flex: 1, padding: '0', fontFamily: "'Hanken Grotesk', sans-serif" }}>
+      <main style={{ marginLeft: '240px', flex: 1, minWidth: 0, padding: '0', fontFamily: "'Hanken Grotesk', sans-serif" }}>
 
         {/* ── Hero ── */}
         <div style={{
-          background: 'linear-gradient(135deg,#2A2118 0%,#3D2F1E 60%,#4A3728 100%)',
+          background: 'linear-gradient(135deg,#17806F 0%,#1C9A94 48%,#2F6DB5 100%)',
           padding: '2.5rem 2.5rem 5rem',
           position: 'relative',
           overflow: 'hidden',
         }}>
           {/* Décors */}
-          <div style={{ position: 'absolute', top: -60, right: -60, width: 280, height: 280, borderRadius: '50%', background: 'rgba(244,176,30,.08)', pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', bottom: -40, left: '40%', width: 200, height: 200, borderRadius: '50%', background: 'rgba(251,101,20,.06)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', top: -60, right: -60, width: 280, height: 280, borderRadius: '50%', background: 'rgba(255,255,255,.12)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', bottom: -40, left: '40%', width: 200, height: 200, borderRadius: '50%', background: 'rgba(245,210,122,.18)', pointerEvents: 'none' }} />
 
           <div style={{ position: 'relative', maxWidth: 900 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#F4B01E' }}>Bibliothèque de formation</span>
-              <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#F4B01E', display: 'inline-block', opacity: 0.5 }} />
-              <span style={{ fontSize: 10, fontWeight: 600, color: '#AB9E8C', letterSpacing: '0.05em' }}>fr.khanacademy.org · 100% français</span>
+              <span style={{ fontSize: 10, fontWeight: 700, color: '#FFE9B0' }}>Bibliothèque de formation</span>
+              <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FFE9B0', display: 'inline-block', opacity: 0.8 }} />
+              <span style={{ fontSize: 12, fontWeight: 500, color: 'rgba(255,255,255,.88)' }}>fr.khanacademy.org · 100% français</span>
             </div>
 
             <h1 style={{
               fontFamily: "'Newsreader', Georgia, serif",
               fontSize: 'clamp(1.8rem, 3vw, 2.6rem)',
               fontWeight: 700,
-              color: '#FAF6EE',
+              color: '#FFFFFF',
               lineHeight: 1.15,
               letterSpacing: '-0.02em',
               marginBottom: 10,
             }}>
               Khan Academy — Formations gratuites
             </h1>
-            <p style={{ color: '#AB9E8C', fontSize: 14, maxWidth: 540, lineHeight: 1.6 }}>
+            <p style={{ color: 'rgba(255,255,255,.92)', fontSize: 15, maxWidth: 540, lineHeight: 1.6 }}>
               {total} modules soigneusement sélectionnés · 6 domaines professionnels · Contenu validé en français
             </p>
 
             {/* KPI strip */}
             <div style={{ display: 'flex', gap: 24, marginTop: 28, flexWrap: 'wrap' }}>
               {[
-                { value: total,    label: 'Modules',   color: '#F4B01E' },
-                { value: viewed,   label: 'Consultés', color: '#0FB6CC' },
-                { value: pct+'%', label: 'Progression', color: '#FB6514' },
-                { value: 6,        label: 'Domaines',  color: '#C28705' },
+                { value: total,    label: 'Modules',   color: '#FFE9B0' },
+                { value: viewed,   label: 'Consultés', color: '#FFFFFF' },
+                { value: pct+'%', label: 'Progression', color: '#FFD2C4' },
+                { value: 6,        label: 'Domaines',  color: '#C8F2E8' },
               ].map(k => (
                 <div key={k.label}>
                   <div style={{ fontSize: 'clamp(1.4rem,2vw,1.8rem)', fontWeight: 800, color: k.color, lineHeight: 1, fontFamily: "'Unbounded', sans-serif" }}>{k.value}</div>
-                  <div style={{ fontSize: 11, color: '#6E6155', marginTop: 3 }}>{k.label}</div>
+                  <div style={{ fontSize: 12, color: 'rgba(255,255,255,.88)', marginTop: 3 }}>{k.label}</div>
                 </div>
               ))}
             </div>
 
             {/* Barre de progression */}
             <div style={{ marginTop: 20, maxWidth: 400 }}>
-              <div style={{ height: 5, background: 'rgba(255,255,255,.08)', borderRadius: 3, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#F4B01E,#FB6514)', borderRadius: 3, transition: 'width .5s ease' }} />
+              <div style={{ height: 6, background: 'rgba(255,255,255,.28)', borderRadius: 3, overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#FFE9B0,#FFFFFF)', borderRadius: 3, transition: 'width .5s ease' }} />
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { useEffect, useState, use as usePromise } from 'react'
 import Link from 'next/link'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 import { logActivity } from '@/lib/activity'
+import CoachIA from '@/components/ia/CoachIA'
 
 type Course = {
   id: string
@@ -142,6 +143,19 @@ export default function CourseDetailPage({ params }: { params: Promise<{ id: str
               </div>
             )}
           </div>
+        </div>
+
+        <div style={{ marginTop: '2rem' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--ink)', marginBottom: '1rem' }}>Votre coach IA</h2>
+          <CoachIA
+            role="apprenant"
+            courseTitle={course.title}
+            context={[
+              `Catégorie : ${course.category}.${course.level ? ` Niveau : ${course.level}.` : ''}`,
+              course.description ? `Description : ${course.description}` : '',
+              modules.length ? `Modules : ${modules.map(m => m.title).join(' ; ')}` : '',
+            ].filter(Boolean).join('\n')}
+          />
         </div>
 
         <div style={{ marginTop: '2rem' }}>

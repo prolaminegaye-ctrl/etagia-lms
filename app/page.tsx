@@ -1,10 +1,18 @@
 'use client'
-import { useEffect } from 'react'
 import Link from 'next/link'
+import { useEffect } from 'react'
+import { ArrowRight, Check, NotebookPen, TreePine, Landmark, Globe, ShieldCheck, Smartphone, Printer, MessagesSquare, Video } from 'lucide-react'
 
-export default function LandingPage() {
+const TOOL_GROUPS = [
+  { name: 'Concevoir', color: '#BBD0FF', items: ['Déroulé pédagogique', 'Objectifs et alignement (Bloom)'] },
+  { name: 'Préparer', color: '#F5D27A', items: ['Plan de séance', 'Projet pédagogique', 'Texte à 3 niveaux'] },
+  { name: 'Évaluer', color: '#8EE6D2', items: ['Quiz et QCM', "Sujet d'évaluation", "Grille d'évaluation", 'Évaluation Kirkpatrick', 'Feedback sur copie', 'Appréciations de bulletin'] },
+  { name: 'Différencier', color: '#FFB8A3', items: ['Fiche différenciée', 'Adaptation de texte'] },
+]
+
+export default function HomePage() {
   useEffect(() => {
-    const io = new IntersectionObserver((es) => {
+    const io = new IntersectionObserver(es => {
       es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
     document.querySelectorAll('.rev').forEach(el => io.observe(el))
@@ -14,449 +22,339 @@ export default function LandingPage() {
   return (
     <>
       <style>{`
-        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-        html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;}
-        body{font-family:var(--sans);background:var(--canvas);color:var(--ink);line-height:1.6;overflow-x:hidden;}
-        ::selection{background:var(--gold-100);color:var(--gold-900);}
-        a{text-decoration:none;color:inherit;}
-        .lp-wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
-        h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-0.02em;line-height:1.05;}
-        .gt{background:var(--grad-signature);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-        .gt-ia{background:var(--grad-ia);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-        .eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--orange-700);display:inline-flex;align-items:center;gap:9px;}
-        .eyebrow::before{content:"";width:20px;height:2px;border-radius:2px;background:var(--orange);}
-        .eyebrow-c{justify-content:center;}
-        .lp-btn{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;font-family:var(--sans);font-weight:700;border-radius:999px;padding:14px 26px;font-size:15px;transition:transform .16s ease, box-shadow .16s ease;}
-        .lp-btn:hover{transform:translateY(-2px);}
-        .btn-primary{background:var(--grad-signature);color:#fff;box-shadow:0 18px 44px rgba(221,94,58,.30);}
-        .btn-primary:hover{box-shadow:0 22px 50px rgba(221,94,58,.40);}
-        .btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--sh-1);}
-        .btn-ghost:hover{border-color:var(--gold-300);}
-        .btn-light{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.3);}
-        /* NAV */
-        .lp-nav{position:sticky;top:0;z-index:50;background:rgba(250,246,238,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft);}
-        .nav-in{display:flex;align-items:center;justify-content:space-between;height:72px;}
-        .brand{display:flex;align-items:center;gap:12px;}
-        .brand .wm{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1;}
-        .brand .sb{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px;}
-        .nav-links{display:flex;align-items:center;gap:30px;}
-        .nav-links a{font-size:14.5px;font-weight:600;color:var(--ink-mut);transition:color .15s;}
-        .nav-links a:hover{color:var(--ink);}
-        .nav-cta{display:flex;align-items:center;gap:14px;}
-        .nav-cta .login{font-size:14.5px;font-weight:700;color:var(--ink);}
-        .lp-nav .lp-btn{padding:10px 20px;font-size:14px;}
-        /* HERO */
-        .hero{position:relative;overflow:hidden;padding:64px 0 30px;}
-        .hero-glow{position:absolute;inset:0;z-index:0;pointer-events:none;}
-        .hero-glow i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;}
-        .hero-glow .a{top:-140px;left:-80px;width:460px;height:460px;background:radial-gradient(circle,rgba(249,199,90,.4),transparent 70%);}
-        .hero-glow .b{top:-60px;right:-60px;width:420px;height:420px;background:radial-gradient(circle,rgba(240,137,74,.33),transparent 70%);}
-        .hero-glow .c{bottom:-160px;left:30%;width:380px;height:380px;background:radial-gradient(circle,rgba(22,196,188,.2),transparent 70%);}
-        .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;}
-        .hero-pill{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 7px;box-shadow:var(--sh-1);font-size:13px;font-weight:600;color:var(--ink-mut);margin-bottom:26px;}
-        .hero-pill .tag{background:var(--grad-energie);color:#fff;font-weight:800;font-size:11px;letter-spacing:.04em;padding:4px 11px;border-radius:999px;}
-        .hero h1{font-size:clamp(36px,4.6vw,58px);line-height:1.05;letter-spacing:-0.025em;}
-        .hero .sub{margin-top:24px;font-size:18px;color:var(--ink-mut);max-width:32ch;line-height:1.55;}
-        .hero .cta-row{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;}
-        .hero .trust{margin-top:34px;display:flex;align-items:center;gap:16px;}
-        .trust .stack{display:flex;}
-        .trust .av{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--canvas);margin-left:-10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;}
-        .trust .av:first-child{margin-left:0;}
-        .trust .tx{font-size:13.5px;color:var(--ink-mut);line-height:1.4;}
-        .trust .tx b{color:var(--ink);}
-        /* mock */
-        .mock{position:relative;}
-        .mock-card{background:var(--surface);border:1px solid var(--line);border-radius:30px;box-shadow:var(--sh-3);overflow:hidden;transform:rotate(1.2deg);}
-        .mock-top{background:var(--grad-signature);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;}
-        .mock-top .mt-l{display:flex;align-items:center;gap:11px;}
-        .mock-top .dot{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;}
-        .mock-top .nm{color:#fff;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1;}
-        .mock-top .nm small{display:block;font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.14em;opacity:.8;margin-top:3px;}
-        .mock-top .pp{color:#fff;font-size:12px;font-weight:800;background:rgba(255,255,255,.2);padding:5px 11px;border-radius:999px;}
-        .mock-body{padding:18px;}
-        .mock-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
-        .mc{border-radius:14px;padding:14px;color:#fff;}
-        .mc .lab{font-size:11px;font-weight:700;opacity:.9;}
-        .mc .big{font-family:var(--sans);font-size:24px;font-weight:900;letter-spacing:-.5px;margin-top:6px;line-height:1;}
-        .mc .barb{height:6px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:11px;overflow:hidden;}
-        .mc .barb i{display:block;height:100%;background:#fff;border-radius:99px;}
-        .mock-list{background:var(--surface-2);border-radius:14px;padding:14px;}
-        .mock-li{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--line-soft);}
-        .mock-li:last-child{border-bottom:none;}
-        .mock-li .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
-        .mock-li .t{font-size:12.5px;font-weight:700;color:var(--ink);}
-        .mock-li .pct{margin-left:auto;font-size:13px;font-weight:900;}
-        .mock-badge{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-2);padding:12px 15px;display:flex;align-items:center;gap:11px;}
-        .mock-badge .e{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;}
-        .mock-badge .l1{font-size:13px;font-weight:800;color:var(--ink);line-height:1.1;}
-        .mock-badge .l2{font-size:11px;color:var(--ink-soft);font-weight:600;}
-        .mb-1{top:-22px;right:-14px;transform:rotate(-3deg);}
-        .mb-2{bottom:30px;left:-30px;transform:rotate(2deg);}
-        /* logos strip */
-        .logos{padding:30px 0 10px;}
-        .logos .lab{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:20px;}
-        .logos .row{display:flex;justify-content:center;align-items:center;gap:46px;flex-wrap:wrap;opacity:.7;}
-        .logos .row span{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--ink-mut);}
-        /* SECTIONS */
-        section{position:relative;}
-        .sec{padding:90px 0;}
-        .sec-head{text-align:center;max-width:660px;margin:0 auto 54px;}
-        .sec-head h2{font-size:clamp(30px,3.6vw,46px);margin:16px 0 14px;}
-        .sec-head p{font-size:18px;color:var(--ink-mut);line-height:1.55;}
-        /* VALUE CARDS */
-        .val-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
-        .val{border-radius:22px;padding:30px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--sh-2);min-height:260px;display:flex;flex-direction:column;}
-        .val .vc-ic{width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:auto;}
-        .val h3{font-size:24px;color:#fff;margin-top:22px;}
-        .val p{font-size:14.5px;color:rgba(255,255,255,.9);margin-top:10px;line-height:1.55;}
-        .val .glow{position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.16);filter:blur(40px);top:-60px;right:-50px;}
-        .v-ia{background:var(--grad-ia);}
-        .v-prog{background:var(--grad-signature);}
-        .v-cert{background:var(--grad-energie);}
-        /* FUNNEL */
-        .funnel{background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-        .funnel-wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:54px;align-items:center;}
-        .funnel-steps{display:flex;flex-direction:column;gap:14px;align-items:center;}
-        .fstep{width:100%;border-radius:16px;padding:18px 24px;color:#fff;display:flex;align-items:center;gap:16px;box-shadow:var(--sh-2);}
-        .fstep .n{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0;}
-        .fstep .ft{font-weight:800;font-size:16px;}
-        .fstep .fd{font-size:12.5px;opacity:.88;font-weight:500;margin-top:1px;}
-        .fstep.s1{width:100%;background:linear-gradient(120deg,#FBCF5E,#F4B01E);}
-        .fstep.s2{width:90%;background:linear-gradient(120deg,#0FB6CC,#16C4BC);}
-        .fstep.s3{width:80%;background:linear-gradient(120deg,#F4A52A,#EC7A1E);}
-        .fstep.s4{width:70%;background:linear-gradient(120deg,#F0894A,#DD5E3A);}
-        .fstep.s5{width:60%;background:linear-gradient(120deg,#7A45FF,#5A27D4);}
-        .fstep .arr{margin-left:auto;font-size:18px;opacity:.85;}
-        /* AI TUTOR */
-        .aiband{padding:0;}
-        .aiband-in{background:var(--grad-ia);border-radius:30px;padding:54px 56px;color:#fff;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative;overflow:hidden;box-shadow:var(--sh-3);}
-        .aiband-in .glow{position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.14);filter:blur(60px);top:-120px;right:-60px;}
-        .aiband .ai-eye{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85);}
-        .aiband h2{color:#fff;font-size:clamp(28px,3.2vw,40px);margin-top:14px;}
-        .aiband p{color:rgba(255,255,255,.92);font-size:16.5px;margin-top:14px;line-height:1.55;max-width:42ch;}
-        .aiband .ai-cta{margin-top:26px;display:flex;gap:13px;flex-wrap:wrap;}
-        .ai-chat{position:relative;z-index:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:18px;backdrop-filter:blur(6px);}
-        .ai-msg{border-radius:13px;padding:11px 14px;font-size:13.5px;margin-bottom:10px;line-height:1.45;}
-        .ai-msg.u{background:rgba(255,255,255,.92);color:var(--ink);margin-left:30px;}
-        .ai-msg.b{background:rgba(255,255,255,.18);color:#fff;margin-right:14px;}
-        /* FORMATIONS */
-        .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-        .fcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--sh-1);transition:transform .18s ease, box-shadow .18s ease;}
-        .fcard:hover{transform:translateY(-5px);box-shadow:var(--sh-2);}
-        .fcard .cover{height:120px;position:relative;display:flex;align-items:flex-end;padding:16px;}
-        .fcard .cover .emoji{position:absolute;top:14px;right:16px;font-size:26px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.2));}
-        .fcard .cover .cat{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.18);padding:4px 11px;border-radius:999px;}
-        .fcard .fb{padding:18px;}
-        .fcard .fb h4{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);line-height:1.15;}
-        .fcard .fb .meta{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:12.5px;color:var(--ink-soft);font-weight:600;}
-        .fcard .fb .meta .star{color:var(--gold);}
-        /* TESTIMONIAL */
-        .testi{background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-        .testi-card{max-width:840px;margin:0 auto;text-align:center;}
-        .testi-card .quote{font-family:var(--serif);font-size:clamp(24px,3vw,34px);line-height:1.3;color:var(--ink);font-style:italic;}
-        .testi-card .who{margin-top:28px;display:flex;align-items:center;justify-content:center;gap:14px;}
-        .testi-card .who .av{width:50px;height:50px;border-radius:50%;background:var(--grad-signature);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;}
-        .testi-card .who .nm{text-align:left;}
-        .testi-card .who .nm b{display:block;font-weight:800;font-size:15px;}
-        .testi-card .who .nm span{font-size:13px;color:var(--ink-soft);font-weight:600;}
-        /* FINAL CTA */
-        .final{padding:96px 0;}
-        .final-in{position:relative;background:var(--grad-signature);border-radius:30px;padding:70px 40px;text-align:center;color:#fff;overflow:hidden;box-shadow:var(--sh-3);}
-        .final-in .glow{position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.16);filter:blur(70px);}
-        .final-in .g1{top:-160px;left:-80px;}
-        .final-in .g2{bottom:-180px;right:-60px;}
-        .final-in .rel{position:relative;z-index:1;}
-        .final-in h2{font-size:clamp(32px,4vw,52px);color:#fff;max-width:16ch;margin:0 auto;line-height:1.05;}
-        .final-in p{font-size:18px;color:rgba(255,255,255,.92);margin:18px auto 0;max-width:44ch;}
-        .final-in .cta-row{display:flex;gap:14px;justify-content:center;margin-top:32px;flex-wrap:wrap;}
-        .final-in .micro{margin-top:18px;font-size:13px;color:rgba(255,255,255,.85);font-weight:600;}
-        /* FOOTER */
-        .foot{padding:64px 0 40px;}
+        .hp{--navy:#0F2237;--navy-2:#16304D;--navy-3:#1D3D60;--gold:#D4A24C;--gold-d:#8A6212;--teal:#1E7F74;--teal-d:#14594F;--indigo:#2B4A7A;--ivory:#FAF7F0;--sand:#F2ECDF;--ink:#14202E;--mut:#4A5666;
+          background:var(--ivory);color:var(--ink);font-family:var(--sans);}
+        .hp *{box-sizing:border-box;}
+        .hp a{text-decoration:none;color:inherit;} .hp a:hover{text-decoration:none;}
+        .hp h1,.hp h2,.hp h3{font-family:var(--serif);font-weight:500;color:inherit;letter-spacing:-.02em;}
+        html{scroll-behavior:smooth;}
+        .wrap{max-width:1200px;margin:0 auto;padding:0 32px;}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;font-family:var(--sans);font-weight:600;border-radius:10px;padding:14px 24px;font-size:15px;line-height:24px;transition:background-color .15s,border-color .15s,color .15s,transform .15s;}
+        .btn:hover{transform:translateY(-1px);}
+        .btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+        .hp .btn-gold{background:var(--gold);color:var(--navy);} .btn-gold:hover{background:#E0B25E;}
+        .hp .btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.7);} .hp .btn-outline:hover{border-color:#fff;background:rgba(255,255,255,.16);}
+        .hp .btn-navy{background:var(--navy);color:#fff;} .hp .btn-navy:hover{background:var(--navy-3);}
+        .hp .btn-line{background:transparent;color:var(--navy);border-color:rgba(15,34,55,.25);} .hp .btn-line:hover{border-color:var(--navy);}
+        .mark{position:relative;white-space:nowrap;}
+        .mark::after{content:"";position:absolute;left:-1%;right:-1%;bottom:-.12em;height:.26em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 38 2, 78 12, 118 5 S 178 3, 198 7' fill='none' stroke='%23F5D27A' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;}
+        /* Bandeau + navigation */
+        .topbar{background:#145E63;color:rgba(255,255,255,.92);font-size:13px;}
+        .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:36px;gap:16px;}
+        .topbar a{color:#FFE9B0;font-weight:600;}
+        .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(15,34,55,.08);}
+        .nav-in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px;}
+        .hp .brand{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--navy);line-height:1;}
+        .hp .brand i{font-style:normal;color:#1C9A94;}
+        .hp .foot .brand{color:#fff;} .hp .foot .brand i{color:#9FE3D5;}
+        .nav-links{display:flex;gap:32px;} .nav-links a{font-size:15px;color:rgba(15,34,55,.8);font-weight:500;} .nav-links a:hover{color:var(--navy);}
+        .nav-cta{display:flex;align-items:center;gap:24px;} .nav-cta .login{font-size:15px;color:var(--navy);font-weight:600;}
+        .nav .btn{padding:10px 18px;font-size:14px;}
+        /* Héros */
+        .hero{position:relative;background:linear-gradient(135deg,#17806F 0%,#1C9A94 48%,#2F6DB5 100%);color:#fff;overflow:hidden;padding:88px 0 140px;}
+        .hero::before{content:"";position:absolute;inset:0;opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.15' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3Cpath d='M0 0 L12 12 M72 0 L60 12 M0 72 L12 60 M72 72 L60 60'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2' fill='%23FFFFFF' fill-opacity='.25'/%3E%3C/svg%3E");mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);-webkit-mask-image:linear-gradient(100deg,transparent 0%,rgba(0,0,0,.55) 45%,#000 100%);}
+        .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);}
+        .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:56px;align-items:center;}
+        .tagline{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(255,255,255,.95);margin-bottom:24px;}
+        .tagline::before{content:"";width:32px;height:2px;background:#F5D27A;}
+        .hero h1{font-size:clamp(34px,3.7vw,52px);line-height:1.06;color:#fff;}
+        .lead{margin-top:24px;font-size:18px;line-height:1.7;color:rgba(255,255,255,.92);max-width:48ch;}
+        .cta-row{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;}
+        .note{margin-top:16px;font-size:14px;color:rgba(255,255,255,.85);}
+        /* Fenêtre produit */
+        .win{background:#fff;border-radius:16px;box-shadow:0 30px 60px rgba(8,50,60,.35);overflow:hidden;color:var(--ink);}
+        .win-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--sand);font-size:13px;color:var(--mut);}
+        .win-bar b{font-weight:600;color:var(--navy);} .win-src{margin-left:auto;}
+        .win-tabs{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid #EDE6D6;font-size:13px;}
+        .win-tabs span{padding:4px 12px;border-radius:8px;color:var(--mut);} .win-tabs .on{background:#D4A24C;color:var(--navy);font-weight:600;}
+        .win svg{display:block;width:100%;height:auto;}
+        /* Bandeau de repères, chevauche le héros */
+        .strip{position:relative;z-index:2;margin-top:-56px;}
+        .strip-in{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:16px;box-shadow:0 18px 40px rgba(15,34,55,.14);border:1px solid #EDE6D6;}
+        .strip-item{display:flex;gap:16px;align-items:flex-start;padding:28px 24px;border-right:1px solid #EDE6D6;}
+        .strip-item:last-child{border-right:none;}
+        .strip-item i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;flex-shrink:0;}
+        .strip-item b{display:block;font-size:15px;color:var(--navy);margin-bottom:4px;} .strip-item span{font-size:14px;color:var(--mut);line-height:1.5;}
+        /* Sections */
+        .sec{padding:104px 0;}
+        .head{max-width:720px;margin-bottom:56px;}
+        .head h2{font-size:clamp(30px,3.6vw,46px);line-height:1.1;color:var(--navy);}
+        .head p{margin-top:16px;font-size:18px;line-height:1.7;color:var(--mut);}
+        .eyebrow{font-size:14px;font-weight:600;color:var(--gold-d);margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+        .eyebrow::before{content:"";width:28px;height:2px;background:var(--gold);}
+        .three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+        .pillar{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #EDE6D6;box-shadow:0 6px 20px rgba(15,34,55,.06);transition:transform .2s,box-shadow .2s;}
+        .pillar:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(15,34,55,.12);}
+        .pillar-top{padding:28px 28px 24px;color:#fff;position:relative;overflow:hidden;}
+        .pillar-top::after{content:"";position:absolute;right:-24px;top:-24px;width:120px;height:120px;border:1px solid rgba(255,255,255,.22);transform:rotate(45deg);}
+        .pillar-top .ic{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-bottom:20px;}
+        .pillar-top h3{font-size:26px;color:inherit;} .pillar-top span{font-size:14px;opacity:.85;}
+        .pillar ul{list-style:none;display:grid;gap:14px;padding:24px 28px 32px;}
+        .pillar li{display:flex;gap:12px;font-size:15px;line-height:1.55;color:var(--mut);}
+        .pillar li b{color:var(--navy);font-weight:600;} .pillar li svg{flex-shrink:0;margin-top:3px;}
+        .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center;}
+        .split.flip>:first-child{order:2;}
+        .split h2{font-size:clamp(28px,3.3vw,42px);line-height:1.1;color:var(--navy);}
+        .split p{margin-top:16px;font-size:17px;line-height:1.7;color:var(--mut);}
+        .split .btn{margin-top:32px;}
+        .list{list-style:none;display:grid;gap:12px;margin-top:24px;} .list li{display:flex;gap:12px;font-size:15.5px;color:var(--ink);line-height:1.55;} .list svg{flex-shrink:0;margin-top:3px;color:var(--teal);}
+        .band-sand{background:var(--sand);}
+        .panel{border-radius:20px;padding:32px;position:relative;overflow:hidden;box-shadow:0 24px 50px rgba(15,34,55,.18);}
+        .panel.teal{background:linear-gradient(160deg,#1E7F74,#14594F);}
+        .panel.teal::after,.panel.indigo::after{content:"";position:absolute;right:-40px;bottom:-40px;width:200px;height:200px;border:1px solid rgba(255,255,255,.3);transform:rotate(45deg);}
+        .panel.indigo{background:linear-gradient(160deg,#F5C86B,#E8805F);}
+        .chat{display:grid;gap:12px;position:relative;z-index:1;}
+        .bub{max-width:88%;padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.55;}
+        .bub.ai{background:#fff;color:var(--ink);} .bub.me{background:rgba(255,255,255,.16);color:#fff;margin-left:auto;border:1px solid rgba(255,255,255,.22);}
+        .bub small{display:block;font-size:12px;color:var(--teal-d);font-weight:600;margin-bottom:4px;}
+        .doc{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.45);border:1px solid rgba(15,34,55,.18);font-size:14px;color:var(--navy);font-weight:500;margin-bottom:8px;} .doc span{margin-left:auto;color:#5C3F08;font-size:13px;font-weight:600;}
+        .quiz{background:#fff;color:var(--ink);border-radius:14px;padding:20px;margin-top:16px;position:relative;z-index:1;}
+        .quiz p{font-size:15px;font-weight:600;margin:0 0 12px;line-height:1.5;color:var(--navy);}
+        .opt{font-size:14px;padding:10px 14px;border-radius:8px;border:1px solid #E4DCCB;margin-bottom:8px;color:var(--mut);}
+        .opt.ok{background:#E6F3F0;border-color:var(--teal);color:var(--teal-d);font-weight:600;}
+        /* Atelier */
+        .dark{background:linear-gradient(150deg,#2B62A8 0%,#2478A6 45%,#1E8C86 100%);color:#fff;position:relative;overflow:hidden;}
+        .dark .eyebrow{color:#BDEFE6;} .dark .eyebrow::before{background:#BDEFE6;}
+        .dark .head h2{color:#fff;} .dark .head p{color:rgba(255,255,255,.9);}
+        .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:40px;}
+        .group{border-top:3px solid var(--c);background:rgba(255,255,255,.12);border-radius:0 0 12px 12px;padding:20px;}
+        .group h4{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--c);margin-bottom:12px;}
+        .group div{display:flex;flex-wrap:wrap;gap:8px;} .group span{font-size:14px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;}
+        .tenets{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative;z-index:1;}
+        .tenet{border-top:1px solid rgba(255,255,255,.3);padding-top:24px;}
+        .tenet b{font-family:var(--serif);font-size:44px;color:#F5D27A;font-weight:400;display:block;line-height:1;margin-bottom:12px;}
+        .tenet h3{color:#fff;font-size:22px;margin-bottom:8px;} .tenet p{color:rgba(255,255,255,.9);font-size:15px;line-height:1.65;}
+        /* CTA final */
+        .final{padding:104px 0;}
+        .final-in{position:relative;overflow:hidden;background:linear-gradient(135deg,#17806F,#1C9A94 50%,#2F6DB5);border-radius:24px;padding:72px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;color:#fff;box-shadow:0 30px 60px rgba(20,94,99,.3);}
+        .final-in::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='.12' stroke-width='1.2'%3E%3Cpath d='M36 6 L66 36 L36 66 L6 36 Z'/%3E%3Cpath d='M36 22 L50 36 L36 50 L22 36 Z'/%3E%3C/g%3E%3C/svg%3E");mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000);}
+        .final-in>*{position:relative;}
+        .final h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;color:#fff;max-width:20ch;}
+        .final p{margin-top:12px;font-size:17px;color:rgba(255,255,255,.92);max-width:46ch;line-height:1.6;}
+        .final .cta-row{margin:0;}
+        /* Pied de page */
+        .foot{background:#15606A;color:rgba(255,255,255,.9);padding:72px 0 32px;}
         .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;}
-        .foot .brand{margin-bottom:16px;}
-        .foot p{font-size:13.5px;color:var(--ink-mut);max-width:30ch;line-height:1.55;}
-        .foot h5{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:16px;}
-        .foot ul{list-style:none;display:flex;flex-direction:column;gap:11px;}
-        .foot ul a{font-size:14px;color:var(--ink-mut);font-weight:600;}
-        .foot ul a:hover{color:var(--ink);}
-        .foot-bot{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--ink-soft);font-weight:600;}
-        /* REVEAL */
-        .rev{opacity:0;transform:translateY(22px);}
-        @media (prefers-reduced-motion:no-preference){.rev{transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);}}
+        .foot p{font-size:14px;max-width:34ch;line-height:1.6;margin-top:12px;}
+        .foot h5{font-size:13px;font-weight:600;color:#9FE3D5;margin-bottom:16px;}
+        .foot ul{list-style:none;display:grid;gap:12px;} .foot ul a{font-size:14px;color:rgba(255,255,255,.9);} .foot ul a:hover{color:#fff;text-decoration:underline;}
+        .foot-bot{margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:rgba(255,255,255,.75);}
+        .rev{opacity:0;transform:translateY(16px);}
+        @media (prefers-reduced-motion:no-preference){.rev{transition:opacity .55s ease-out,transform .55s ease-out;}}
+        @media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;}.btn,.pillar{transition:none;}}
         .rev.in{opacity:1;transform:none;}
-        @media (max-width:940px){
-          .nav-links{display:none;}
-          .hero-grid{grid-template-columns:1fr;gap:50px;}
-          .hero .sub{max-width:none;}
-          .mock-card{transform:none;}
-          .mb-2{left:-12px;}
-          .val-grid,.form-grid{grid-template-columns:1fr;}
-          .funnel-wrap{grid-template-columns:1fr;gap:36px;}
-          .aiband-in{grid-template-columns:1fr;padding:38px 28px;}
-          .foot-grid{grid-template-columns:1fr 1fr;gap:30px;}
+        @media (max-width:1040px){ .groups{grid-template-columns:1fr 1fr;} .strip-in{grid-template-columns:1fr 1fr;} .strip-item:nth-child(2){border-right:none;} .strip-item:nth-child(-n+2){border-bottom:1px solid #EDE6D6;} }
+        @media (max-width:980px){
+          .nav-links,.nav-cta .login,.topbar .hide-m{display:none;}
+          .hero{padding:56px 0 112px;} .hero-grid,.split{grid-template-columns:1fr;gap:48px;} .split.flip>:first-child{order:0;}
+          .three,.tenets{grid-template-columns:1fr;} .sec{padding:72px 0;}
+          .final-in{grid-template-columns:1fr;padding:40px 24px;} .foot-grid{grid-template-columns:1fr 1fr;}
         }
+        @media (max-width:560px){ .wrap{padding:0 16px;} .btn{width:100%;} .nav .btn{width:auto;} .groups,.strip-in{grid-template-columns:1fr;} .strip-item{border-right:none!important;border-bottom:1px solid #EDE6D6;} .strip-item:last-child{border-bottom:none;} .win-tabs span:nth-child(n+4){display:none;} }
       `}</style>
 
-      {/* SVG symbol — logo mark */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <defs>
-          <linearGradient id="lp-eg-sig" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F9C75A"/><stop offset=".5" stopColor="#F0894A"/><stop offset="1" stopColor="#DD5E3A"/>
-          </linearGradient>
-          <linearGradient id="lp-eg-spark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FBE08C"/><stop offset="1" stopColor="#F0A330"/>
-          </linearGradient>
-        </defs>
-        <symbol id="lp-etagia-mark" viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="18" fill="url(#lp-eg-sig)"/>
-          <g fill="#fff">
-            <rect x="16" y="20" width="7" height="28" rx="3.5"/>
-            <rect x="16" y="20" width="25" height="7" rx="3.5"/>
-            <rect x="16" y="30.5" width="19" height="7" rx="3.5"/>
-            <rect x="16" y="41" width="25" height="7" rx="3.5"/>
-          </g>
-          <g fill="#fff" stroke="#fff">
-            <circle cx="47" cy="16" r="4.2" stroke="none"/>
-            <g strokeWidth="2.2" strokeLinecap="round">
-              <line x1="47" y1="6" x2="47" y2="8.4"/><line x1="47" y1="23.6" x2="47" y2="26"/>
-              <line x1="37.4" y1="16" x2="39.8" y2="16"/><line x1="54.2" y1="16" x2="56.6" y2="16"/>
-              <line x1="40.2" y1="9.2" x2="41.9" y2="10.9"/><line x1="52.1" y1="21.1" x2="53.8" y2="22.8"/>
-              <line x1="53.8" y1="9.2" x2="52.1" y2="10.9"/><line x1="41.9" y1="21.1" x2="40.2" y2="22.8"/>
-            </g>
-          </g>
-        </symbol>
-      </svg>
-
-      {/* NAV */}
-      <nav className="lp-nav">
-        <div className="lp-wrap nav-in">
-          <Link className="brand" href="/">
-            <svg width="40" height="40" style={{ filter: 'drop-shadow(0 6px 14px rgba(221,94,58,.30))' }}><use href="#lp-etagia-mark"/></svg>
-            <div><div className="wm">EtagIA</div><div className="sb">Académie</div></div>
-          </Link>
-          <div className="nav-links">
-            <a href="#valeur">Pourquoi EtagIA</a>
-            <a href="#parcours">Parcours</a>
-            <a href="#ia">AI Tutor</a>
-            <a href="#formations">Formations</a>
-            <Link href="/blog">Blog</Link>
-          </div>
-          <div className="nav-cta">
-            <Link className="login" href="/auth">Se connecter</Link>
-            <Link href="/auth" className="lp-btn btn-primary">Commencer gratuitement</Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <header className="hero" id="top">
-        <div className="hero-glow"><i className="a"></i><i className="b"></i><i className="c"></i></div>
-        <div className="lp-wrap hero-grid">
-          <div className="hero-copy">
-            <div className="hero-pill"><span className="tag">NOUVEAU</span><span>AI Tutor disponible 24/7 en français</span></div>
-            <h1>Apprendre, <span className="gt">grandir</span>,<br/>réussir en Afrique.</h1>
-            <p className="sub">La plateforme d&apos;apprentissage qui vous propulse — cours, classes en direct et tuteur IA, pensés pour l&apos;avenir de l&apos;éducation africaine.</p>
-            <div className="cta-row">
-              <Link href="/auth" className="lp-btn btn-primary">Commencer gratuitement →</Link>
-              <Link href="/landing" className="lp-btn btn-ghost">▶ Voir la démo</Link>
-            </div>
-            <div className="trust">
-              <div className="stack">
-                <span className="av" style={{ background: 'var(--grad-ia)' }}>A</span>
-                <span className="av" style={{ background: 'var(--grad-signature)' }}>M</span>
-                <span className="av" style={{ background: 'var(--grad-energie)' }}>K</span>
-                <span className="av" style={{ background: 'var(--violet)' }}>F</span>
-              </div>
-              <div className="tx"><b>Des apprenants motivés</b><br/>à travers l&apos;Afrique francophone.</div>
-            </div>
-          </div>
-
-          {/* product mock */}
-          <div className="mock">
-            <div className="mock-card">
-              <div className="mock-top">
-                <div className="mt-l">
-                  <span className="dot"><svg width="22" height="22"><use href="#lp-etagia-mark"/></svg></span>
-                  <span className="nm">Bonjour, Lamine<small>TABLEAU DE BORD</small></span>
-                </div>
-                <span className="pp">+5% 🔥</span>
-              </div>
-              <div className="mock-body">
-                <div className="mock-row">
-                  <div className="mc" style={{ background: 'var(--grad-ia)' }}><div className="lab">Progression</div><div className="big">68%</div><div className="barb"><i style={{ width: '68%' }}></i></div></div>
-                  <div className="mc" style={{ background: 'var(--grad-energie)' }}><div className="lab">Score moyen</div><div className="big">82/100</div><div className="barb"><i style={{ width: '82%' }}></i></div></div>
-                </div>
-                <div className="mock-list">
-                  <div className="mock-li"><span className="ic" style={{ background: 'var(--turq-50)' }}>📘</span><span className="t">Data Science</span><span className="pct" style={{ color: 'var(--turq-700)' }}>72%</span></div>
-                  <div className="mock-li"><span className="ic" style={{ background: 'var(--orange-50)' }}>📈</span><span className="t">Marketing Digital</span><span className="pct" style={{ color: 'var(--orange-700)' }}>45%</span></div>
-                  <div className="mock-li"><span className="ic" style={{ background: 'var(--gold-50)' }}>🎓</span><span className="t">Leadership</span><span className="pct" style={{ color: 'var(--gold-700)' }}>30%</span></div>
-                </div>
-              </div>
-            </div>
-            <div className="mock-badge mb-1"><span className="e" style={{ background: 'var(--grad-energie)' }}>🏆</span><div><div className="l1">Certification</div><div className="l2">Niveau atteint</div></div></div>
-            <div className="mock-badge mb-2"><span className="e" style={{ background: 'var(--grad-ia)' }}>✦</span><div><div className="l1">AI Tutor</div><div className="l2">Réponse en 2s</div></div></div>
+      <div className="hp">
+        <div className="topbar">
+          <div className="wrap">
+            <span>Académie numérique · Afrique francophone</span>
+            <span className="hide-m">Établissements et institutions : <a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel">contacter l’équipe</a></span>
           </div>
         </div>
 
-        <div className="lp-wrap logos">
-          <div className="lab">Une expérience pensée pour réussir</div>
-          <div className="row"><span>Pass&apos;BAC</span><span>Marketplace</span><span>Classes Live</span><span>Parcours adaptatif</span><span>Certifications</span></div>
-        </div>
-      </header>
-
-      {/* VALEUR */}
-      <section className="sec" id="valeur">
-        <div className="lp-wrap">
-          <div className="sec-head rev">
-            <div className="eyebrow eyebrow-c">Pourquoi EtagIA</div>
-            <h2>Tout ce qu&apos;il faut pour <span className="gt">progresser vraiment.</span></h2>
-            <p>Une plateforme complète qui transforme la motivation en résultats concrets.</p>
-          </div>
-          <div className="val-grid">
-            <div className="val v-ia rev"><div className="glow"></div><div className="vc-ic">🤖</div><h3>Intelligence intégrée</h3><p>Un tuteur IA qui répond à vos questions, explique et s&apos;adapte à votre rythme, 24h/24, en français.</p></div>
-            <div className="val v-prog rev"><div className="glow"></div><div className="vc-ic">📈</div><h3>Progression visible</h3><p>Parcours adaptatifs, suivi clair de votre avancement et objectifs qui vous gardent motivé jusqu&apos;au bout.</p></div>
-            <div className="val v-cert rev"><div className="glow"></div><div className="vc-ic">🏆</div><h3>Réussite certifiée</h3><p>Des certifications reconnues qui valorisent vos compétences et ouvrent de vraies opportunités.</p></div>
-          </div>
-        </div>
-      </section>
-
-      {/* ENTONNOIR / PARCOURS */}
-      <section className="sec funnel" id="parcours">
-        <div className="lp-wrap funnel-wrap">
-          <div className="rev">
-            <div className="eyebrow">Votre parcours</div>
-            <h2 style={{ fontSize: 'clamp(28px,3.4vw,42px)', margin: '16px 0 14px' }}>De la curiosité<br/>à la <span className="gt">réussite.</span></h2>
-            <p style={{ fontSize: '17px', color: 'var(--ink-mut)', lineHeight: 1.6, maxWidth: '38ch' }}>Un chemin clair, étape par étape. Chaque palier vous rapproche de votre objectif — sans jamais vous perdre en route.</p>
-            <Link href="/auth" className="lp-btn btn-primary" style={{ marginTop: '28px', display: 'inline-flex' }}>Démarrer mon parcours →</Link>
-          </div>
-          <div className="funnel-steps rev">
-            <div className="fstep s1"><span className="n">1</span><div><div className="ft">Découvrir</div><div className="fd">Explorez la marketplace, trouvez votre voie</div></div><span className="arr">↓</span></div>
-            <div className="fstep s2"><span className="n">2</span><div><div className="ft">Apprendre</div><div className="fd">Cours interactifs &amp; classes en direct</div></div><span className="arr">↓</span></div>
-            <div className="fstep s3"><span className="n">3</span><div><div className="ft">Pratiquer</div><div className="fd">Exercices, quiz et AI Tutor à vos côtés</div></div><span className="arr">↓</span></div>
-            <div className="fstep s4"><span className="n">4</span><div><div className="ft">Valider</div><div className="fd">Évaluations et progression mesurée</div></div><span className="arr">↓</span></div>
-            <div className="fstep s5"><span className="n">5</span><div><div className="ft">Réussir</div><div className="fd">Certification reconnue en main</div></div><span className="arr">🎓</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* AI TUTOR */}
-      <section className="sec" id="ia">
-        <div className="lp-wrap aiband">
-          <div className="aiband-in rev">
-            <div className="glow"></div>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div className="ai-eye">✦ AI Tutor</div>
-              <h2>Un professeur particulier,<br/>dans votre poche.</h2>
-              <p>Posez une question à toute heure. L&apos;AI Tutor explique, reformule et vous guide pas à pas — comme un mentor qui ne dort jamais.</p>
-              <div className="ai-cta">
-                <Link href="/auth" className="lp-btn btn-light">Essayer l&apos;AI Tutor</Link>
-              </div>
+        <nav className="nav" aria-label="Navigation principale">
+          <div className="wrap nav-in">
+            <Link href="/" className="brand" aria-label="EtagIA Académie, accueil">EtagIA<i>.</i></Link>
+            <div className="nav-links">
+              <a href="#plateforme">Plateforme</a>
+              <a href="#apprenants">Apprenants</a>
+              <a href="#enseignants">Enseignants</a>
+              <a href="#direct">Classes en direct</a>
+              <Link href="/blog">Blog</Link>
             </div>
-            <div className="ai-chat">
-              <div className="ai-msg u">Explique-moi le théorème de Pythagore simplement 🙏</div>
-              <div className="ai-msg b">Bien sûr&nbsp;! Dans un triangle rectangle, le carré de l&apos;hypoténuse égale la somme des carrés des deux autres côtés&nbsp;: <b>a² + b² = c²</b>. Veux-tu un exemple chiffré&nbsp;?</div>
-              <div className="ai-msg u">Oui, avec un dessin !</div>
+            <div className="nav-cta">
+              <Link href="/auth" className="login">Se connecter</Link>
+              <Link href="/auth" className="btn btn-gold">Créer un compte</Link>
             </div>
           </div>
-        </div>
-      </section>
+        </nav>
 
-      {/* FORMATIONS */}
-      <section className="sec" id="formations">
-        <div className="lp-wrap">
-          <div className="sec-head rev">
-            <div className="eyebrow eyebrow-c">Formations populaires</div>
-            <h2>Apprenez ce qui <span className="gt">compte vraiment.</span></h2>
-            <p>Des compétences concrètes, alignées sur les opportunités du continent.</p>
-          </div>
-          <div className="form-grid">
-            <div className="fcard rev">
-              <div className="cover" style={{ background: 'var(--grad-ia)' }}><span className="emoji">💻</span><span className="cat">Tech</span></div>
-              <div className="fb"><h4>Data Science avec Python</h4><div className="meta"><span className="star">★ 4.9</span><span>24 leçons</span><span>Certifiant</span></div></div>
-            </div>
-            <div className="fcard rev">
-              <div className="cover" style={{ background: 'var(--grad-signature)' }}><span className="emoji">📣</span><span className="cat">Business</span></div>
-              <div className="fb"><h4>Marketing Digital Afrique</h4><div className="meta"><span className="star">★ 4.8</span><span>18 leçons</span><span>Certifiant</span></div></div>
-            </div>
-            <div className="fcard rev">
-              <div className="cover" style={{ background: 'var(--grad-energie)' }}><span className="emoji">🎯</span><span className="cat">Soft Skills</span></div>
-              <div className="fb"><h4>Leadership &amp; Management</h4><div className="meta"><span className="star">★ 4.9</span><span>12 leçons</span><span>Certifiant</span></div></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* TÉMOIGNAGE */}
-      <section className="sec testi">
-        <div className="lp-wrap testi-card rev">
-          <div className="eyebrow eyebrow-c" style={{ marginBottom: '24px' }}>Ils ont réussi</div>
-          <div className="quote">«&nbsp;EtagIA m&apos;a redonné <span className="gt">l&apos;envie d&apos;apprendre</span>. Les cours sont vivants, l&apos;IA répond à toute heure, et j&apos;ai décroché ma certification en trois mois.&nbsp;»</div>
-          <div className="who">
-            <div className="av">A</div>
-            <div className="nm"><b>Aïssatou Diallo</b><span>Étudiante en Data Science · Dakar</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* LIVRE — Manuel du formateur augmenté */}
-      <section className="sec">
-        <div className="lp-wrap rev">
-          <div className="book-promo">
-            <div className="book-promo-glow" />
-            <div className="book-promo-badge">✦ Notre blog des formateurs augmentés</div>
-            <h3>Manuel du formateur augmenté</h3>
-            <p>
-              La méthode complète pour intégrer l&apos;IA générative dans votre pratique de formateur,
-              par l&apos;équipe EtagIA. Retrouvez aussi nos articles bimensuels et notre veille IA &amp;
-              Éducation hebdomadaire sur le blog.
-            </p>
-            <div style={{ position: 'relative', display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <a href="https://manuel-formateur-augmente.netlify.app" target="_blank" rel="noopener noreferrer" className="book-promo-cta">Découvrir le manuel →</a>
-              <Link href="/blog" className="lp-btn btn-light">Lire le blog</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="final">
-        <div className="lp-wrap">
-          <div className="final-in rev">
-            <div className="glow g1"></div><div className="glow g2"></div>
-            <div className="rel">
-              <h2>Votre avenir commence aujourd&apos;hui.</h2>
-              <p>Rejoignez EtagIA et transformez votre ambition en réussite. C&apos;est gratuit pour démarrer.</p>
-              <div className="cta-row">
-                <Link href="/auth" className="lp-btn" style={{ background: 'var(--surface)', color: 'var(--orange-700)', border: 'none' }}>Créer mon compte gratuit →</Link>
-                <Link href="/auth" className="lp-btn btn-light">Parler à un conseiller</Link>
-              </div>
-              <div className="micro">Aucune carte requise · Accès immédiat · Annulable à tout moment</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="foot">
-        <div className="lp-wrap">
-          <div className="foot-grid">
+        <header className="hero">
+          <div className="wrap hero-grid">
             <div>
-              <Link className="brand" href="/">
-                <svg width="38" height="38"><use href="#lp-etagia-mark"/></svg>
-                <div><div className="wm">EtagIA</div><div className="sb">Académie</div></div>
-              </Link>
-              <p>La formation qui vous propulse — l&apos;avenir de l&apos;éducation africaine.</p>
+              <span className="tagline">L’académie numérique de l’Afrique francophone</span>
+              <h1>Moins de préparation pour les enseignants, plus de <span className="mark">compréhension</span> pour les apprenants.</h1>
+              <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. Tout est en français, avec des exemples d’ici.</p>
+              <div className="cta-row">
+                <Link href="/auth" className="btn btn-gold">Créer un compte <ArrowRight size={18} strokeWidth={1.75} /></Link>
+                <a href="#enseignants" className="btn btn-outline">Découvrir l’atelier des enseignants</a>
+              </div>
+              <p className="note">Gratuit pour commencer, sans carte bancaire.</p>
             </div>
-            <div><h5>Plateforme</h5><ul><li><a href="/cours">Cours</a></li><li><a href="/live">Classes live</a></li><li><a href="/tutor">AI Tutor</a></li><li><a href="/apprenant/passbac">Pass&apos;BAC</a></li></ul></div>
-            <div><h5>Ressources</h5><ul><li><a href="/blog">Blog</a></li><li><a href="/market">Marketplace</a></li><li><a href="/dashboard">Certifications</a></li><li><a href="/guide">Guide</a></li><li><a href="https://manuel-formateur-augmente.netlify.app" target="_blank" rel="noopener noreferrer">Manuel du formateur augmenté</a></li></ul></div>
-            <div><h5>EtagIA</h5><ul><li><a href="/landing">À propos</a></li><li><a href="/formateur">Formateurs</a></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><a href="mailto:admin@etagia-academie.com?subject=Carri%C3%A8res">Carrières</a></li></ul></div>
+
+            <div className="win" aria-hidden="true">
+              <div className="win-bar"><b>Studio d’étude</b><span className="win-src">cours-svt-terminale.pdf</span></div>
+              <div className="win-tabs"><span>Discussion</span><span>Résumé</span><span>Quiz</span><span className="on">Carte mentale</span><span>Fiche</span></div>
+              <svg viewBox="0 0 640 360" role="img">
+                <rect width="640" height="360" fill="#fff" />
+                <g fill="none" strokeWidth="2">
+                  <path d="M170 180 C 215 180, 215 90, 260 90" stroke="#1E7F74" /><path d="M170 180 C 215 180, 215 180, 260 180" stroke="#D4A24C" /><path d="M170 180 C 215 180, 215 270, 260 270" stroke="#2B4A7A" />
+                  <path d="M400 90 C 430 90, 430 56, 460 56" stroke="#1E7F74" strokeOpacity=".5" /><path d="M400 90 C 430 90, 430 124, 460 124" stroke="#1E7F74" strokeOpacity=".5" />
+                  <path d="M400 180 C 430 180, 430 160, 460 160" stroke="#D4A24C" strokeOpacity=".6" /><path d="M400 180 C 430 180, 430 200, 460 200" stroke="#D4A24C" strokeOpacity=".6" />
+                  <path d="M400 270 C 430 270, 430 250, 460 250" stroke="#2B4A7A" strokeOpacity=".5" /><path d="M400 270 C 430 270, 430 290, 460 290" stroke="#2B4A7A" strokeOpacity=".5" />
+                </g>
+                <rect x="30" y="154" width="140" height="52" rx="12" fill="#D4A24C" />
+                <text x="100" y="185" textAnchor="middle" fontSize="15" fontWeight="600" fill="#0F2237" fontFamily="Hanken Grotesk, sans-serif">Photosynthèse</text>
+                <g fontFamily="Hanken Grotesk, sans-serif" fontSize="14" fontWeight="600">
+                  <rect x="260" y="66" width="140" height="48" rx="10" fill="#1E7F74" /><text x="330" y="95" textAnchor="middle" fill="#fff">Ingrédients</text>
+                  <rect x="260" y="156" width="140" height="48" rx="10" fill="#D4A24C" /><text x="330" y="185" textAnchor="middle" fill="#0F2237">Lieu</text>
+                  <rect x="260" y="246" width="140" height="48" rx="10" fill="#2B4A7A" /><text x="330" y="275" textAnchor="middle" fill="#fff">Produits</text>
+                </g>
+                <g fontFamily="Hanken Grotesk, sans-serif" fontSize="14">
+                  <g fill="#F2ECDF"><rect x="460" y="38" width="150" height="36" rx="8" /><rect x="460" y="106" width="150" height="36" rx="8" /><rect x="460" y="142" width="150" height="36" rx="8" /><rect x="460" y="182" width="150" height="36" rx="8" /><rect x="460" y="232" width="150" height="36" rx="8" /><rect x="460" y="272" width="150" height="36" rx="8" /></g>
+                  <g fill="#14202E"><text x="535" y="61" textAnchor="middle">Eau et sels minéraux</text><text x="535" y="129" textAnchor="middle">Lumière, CO₂</text><text x="535" y="165" textAnchor="middle">Chloroplastes</text><text x="535" y="205" textAnchor="middle">Feuilles</text><text x="535" y="255" textAnchor="middle">Glucose</text><text x="535" y="295" textAnchor="middle">Dioxygène</text></g>
+                </g>
+              </svg>
+            </div>
           </div>
-          <div className="foot-bot">
-            <span>© 2026 EtagIA Académie. Tous droits réservés.</span>
-            <span>Conçu pour l&apos;Afrique francophone 🌍</span>
+        </header>
+
+        <div className="strip">
+          <div className="wrap">
+            <div className="strip-in rev">
+              <div className="strip-item"><i style={{ background: '#1E7F74' }}><Globe size={22} strokeWidth={1.75} /></i><div><b>Pensée pour l’Afrique</b><span>Exemples, monnaie et programmes de la région.</span></div></div>
+              <div className="strip-item"><i style={{ background: '#2B4A7A' }}><ShieldCheck size={22} strokeWidth={1.75} /></i><div><b>L’enseignant décide</b><span>L’IA propose, vous relisez et adaptez.</span></div></div>
+              <div className="strip-item"><i style={{ background: '#C8923A' }}><Smartphone size={22} strokeWidth={1.75} /></i><div><b>Accessible sur mobile</b><span>Conçue pour les écrans et connexions du terrain.</span></div></div>
+              <div className="strip-item"><i style={{ background: '#C65D47' }}><Printer size={22} strokeWidth={1.75} /></i><div><b>Export PDF</b><span>Tout contenu s’imprime ou s’exporte.</span></div></div>
+            </div>
           </div>
         </div>
-      </footer>
+
+        <section className="sec" id="plateforme">
+          <div className="wrap">
+            <div className="head rev"><span className="eyebrow">La plateforme</span><h2>Trois espaces, un même outil de travail.</h2><p>Les apprenants révisent, les enseignants préparent, les établissements suivent la progression.</p></div>
+            <div className="three">
+              <article className="pillar rev">
+                <div className="pillar-top" style={{ background: 'linear-gradient(150deg,#1E7F74,#14594F)' }}><div className="ic"><NotebookPen size={22} strokeWidth={1.75} /></div><h3>Apprenants</h3><span>Révision et compréhension</span></div>
+                <ul>
+                  <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Studio d’étude</b> : quiz, carte mentale et fiche à partir de vos cours.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Tuteur socratique</b> : il guide par des questions.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Parcours adaptatif</b> et évaluation diagnostique.</span></li>
+                </ul>
+              </article>
+              <article className="pillar rev">
+                <div className="pillar-top" style={{ background: 'linear-gradient(150deg,#D4A24C,#B07F2A)', color: '#0F2237' }}><div className="ic" style={{ background: 'rgba(15,34,55,.12)' }}><TreePine size={22} strokeWidth={1.75} /></div><h3>Enseignants</h3><span>Préparation et évaluation</span></div>
+                <ul>
+                  <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Atelier Baobab</b> : 13 outils IA pour concevoir, préparer, évaluer, différencier.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Coach IA vocal</b> pour répéter une présentation.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Classe virtuelle</b> intégrée.</span></li>
+                </ul>
+              </article>
+              <article className="pillar rev">
+                <div className="pillar-top" style={{ background: 'linear-gradient(150deg,#2B4A7A,#16304D)' }}><div className="ic"><Landmark size={22} strokeWidth={1.75} /></div><h3>Établissements</h3><span>Suivi et intégration</span></div>
+                <ul>
+                  <li><Check size={16} strokeWidth={2.25} color="#2B4A7A" /><span><b>Suivi des apprenants</b> et statistiques de progression.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#2B4A7A" /><span><b>SCORM, H5P et LTI</b> pour s’intégrer à l’existant.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#2B4A7A" /><span><b>Marque blanche</b> aux couleurs de l’établissement.</span></li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec band-sand" id="apprenants">
+          <div className="wrap split">
+            <div className="rev"><span className="eyebrow">Tuteur socratique</span><h2>Un tuteur qui pose la bonne question au bon moment.</h2>
+              <p>Il ne donne pas la réponse : il demande à l’apprenant ce qu’il remarque, donne un indice s’il bloque, puis la solution détaillée quand il a essayé. Les exemples viennent du marché, du FCFA, du champ, du transport.</p>
+              <Link href="/auth" className="btn btn-navy">Essayer le tuteur <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
+            <div className="panel teal rev" aria-hidden="true">
+              <div className="chat">
+                <div className="bub me">Je ne comprends pas les pourcentages.</div>
+                <div className="bub ai"><small>Tuteur socratique</small>Une vendeuse annonce −20 % sur un pagne à 5 000 FCFA. Combien de FCFA économises-tu, à ton avis ?</div>
+                <div className="bub me">1 000 ?</div>
+                <div className="bub ai"><small>Tuteur socratique</small>Exact. Comment l’as-tu trouvé aussi vite ?</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec">
+          <div className="wrap split flip">
+            <div className="rev"><span className="eyebrow">Studio d’étude</span><h2>Déposez vos documents, révisez à partir d’eux.</h2>
+              <p>Un PDF, un polycopié Word ou vos notes. Le Studio répond à vos questions en s’appuyant sur ces documents, et prépare ce qu’il faut pour réviser.</p>
+              <ul className="list"><li><Check size={16} strokeWidth={2.25} /><span>Questions-réponses fondées sur vos sources</span></li><li><Check size={16} strokeWidth={2.25} /><span>Quiz corrigé, carte mentale, cartes mémo, fiche, FAQ</span></li><li><Check size={16} strokeWidth={2.25} /><span>Export en PDF ou impression</span></li></ul>
+              <Link href="/auth" className="btn btn-navy">Ouvrir le Studio <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
+            <div className="panel indigo rev" aria-hidden="true">
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <div className="doc">cours-svt-terminale.pdf<span>analysé</span></div>
+                <div className="doc">notes-chapitre-2.docx<span>analysé</span></div>
+                <div className="quiz"><p>Que produit la photosynthèse en plus du glucose ?</p><div className="opt">Du fer</div><div className="opt ok">Du dioxygène</div><div className="opt">Du sel</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec dark" id="enseignants">
+          <div className="wrap">
+            <div className="head rev"><span className="eyebrow">Atelier Baobab</span><h2>Treize outils pour concevoir, évaluer et différencier.</h2><p>De l’ingénierie pédagogique (déroulé, taxonomie de Bloom, Kirkpatrick) à la préparation de classe, avec vos propres documents comme référence. Vous relisez, vous adaptez, vous exportez en PDF ou en Word.</p></div>
+            <div className="groups rev">
+              {TOOL_GROUPS.map(g => (
+                <div key={g.name} className="group" style={{ ['--c' as string]: g.color }}>
+                  <h4>{g.name}</h4>
+                  <div>{g.items.map(i => <span key={i}>{i}</span>)}</div>
+                </div>
+              ))}
+            </div>
+            <Link href="/auth" className="btn btn-gold">Découvrir l’atelier <ArrowRight size={18} strokeWidth={1.75} /></Link>
+          </div>
+        </section>
+
+        <section className="sec band-sand" id="direct">
+          <div className="wrap split">
+            <div className="rev"><span className="eyebrow">Classes en direct</span><h2>La classe à distance, avec tableau blanc et enregistrement.</h2>
+              <p>Les classes virtuelles reposent sur BigBlueButton, une solution libre conçue pour l’enseignement : tableau blanc partagé, sondages, salles de groupe, enregistrement des séances.</p>
+              <Link href="/live" className="btn btn-line">Voir les classes en direct</Link></div>
+            <div className="panel teal rev" aria-hidden="true" style={{ background: 'linear-gradient(160deg,#2F6DB5,#1C9A94)' }}>
+              <div style={{ position: 'relative', zIndex: 1, color: '#fff' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'rgba(255,255,255,.88)' }}><Video size={16} strokeWidth={1.75} /> <span style={{ width: 8, height: 8, borderRadius: 4, background: '#E5806A', display: 'inline-block' }} /> En direct</div>
+                <h3 style={{ fontSize: 30, margin: '12px 0 24px', color: '#fff' }}>Mathématiques, Terminale S</h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{['Tableau blanc', 'Sondage', 'Salles de groupe', 'Enregistrement'].map(x => <span key={x} style={{ fontSize: 14, padding: '8px 14px', border: '1px solid rgba(255,255,255,.55)', color: '#fff', borderRadius: 8, background: 'rgba(255,255,255,.14)' }}>{x}</span>)}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec dark" id="principes">
+          <div className="wrap">
+            <div className="head rev"><span className="eyebrow">Nos principes</span><h2>L’IA prépare, l’enseignant décide.</h2></div>
+            <div className="tenets">
+              <div className="tenet rev"><b>01</b><h3>Chaque contenu est un brouillon</h3><p>L’enseignant relit, corrige et adapte avant de distribuer.</p></div>
+              <div className="tenet rev"><b>02</b><h3>Des exemples locaux</h3><p>FCFA, marché, transport, programmes de la région : pas de références importées.</p></div>
+              <div className="tenet rev"><b>03</b><h3>Vos documents restent à vous</h3><p>Dans le Studio d’étude, les fichiers ne sont pas conservés : ils servent le temps de la réponse.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="final">
+          <div className="wrap">
+            <div className="final-in rev">
+              <div><h2>Créez votre compte et essayez un outil dès aujourd’hui.</h2><p>Choisissez l’espace apprenant ou enseignant. Pour un établissement, écrivez à l’équipe.</p></div>
+              <div className="cta-row"><Link href="/auth" className="btn btn-gold">Créer un compte</Link><a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel" className="btn btn-outline">Écrire à l’équipe</a></div>
+            </div>
+          </div>
+        </section>
+
+        <footer className="foot">
+          <div className="wrap">
+            <div className="foot-grid">
+              <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement en Afrique francophone.</p></div>
+              <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Tuteur socratique</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
+              <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur/mes-cours">Mes cours</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
+              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
+            </div>
+            <div className="foot-bot"><span>© 2026 EtagIA Académie</span><span>Afrique francophone</span></div>
+          </div>
+        </footer>
+      </div>
     </>
   )
 }
