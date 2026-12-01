@@ -1,6 +1,6 @@
 // lib/ia/sources.ts — Documents de référence fournis par l'utilisateur
 // (génération ancrée dans ses propres documents), partagés par les routes IA.
-import type { ClaudeBlock } from './claude'
+import type { AIBlock } from './openai'
 
 export const MAX_BODY_BYTES = 4_400_000 // limite Vercel ≈ 4,5 Mo
 const MAX_TEXT_PER_SOURCE = 60_000
@@ -35,8 +35,8 @@ export function sanitizeSources(raw: unknown): Source[] | string {
   return out
 }
 
-export function sourceBlocks(sources: Source[]): ClaudeBlock[] {
+export function sourceBlocks(sources: Source[]): AIBlock[] {
   return sources.map(s => s.kind === 'pdf'
-    ? { type: 'document', title: s.name, source: { type: 'base64', media_type: 'application/pdf', data: s.data } } as ClaudeBlock
-    : { type: 'text', text: `=== DOCUMENT DE RÉFÉRENCE : ${s.name} ===\n${s.text}\n=== FIN : ${s.name} ===` } as ClaudeBlock)
+    ? { type: 'document', title: s.name, source: { type: 'base64', media_type: 'application/pdf', data: s.data } } as AIBlock
+    : { type: 'text', text: `=== DOCUMENT DE RÉFÉRENCE : ${s.name} ===\n${s.text}\n=== FIN : ${s.name} ===` } as AIBlock)
 }
