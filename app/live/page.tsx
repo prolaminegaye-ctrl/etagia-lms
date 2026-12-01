@@ -23,37 +23,6 @@ interface LiveSession {
 }
 
 // ─── Mock sessions enrichies ─────────────────────────────────────────────────
-const INITIAL_SESSIONS: LiveSession[] = [
-  {
-    id: '1', title: 'Data Science — Module 3 : ML supervisé', host: 'Dr. Aminata Diallo',
-    hostInitials: 'AD', date: "Aujourd'hui", time: '15:00', duration: '90 min',
-    topic: 'Algorithmes de classification', participants: 24, maxParticipants: 50,
-    status: 'live', meetingID: 'etagia-data-ml-001', attendeePW: 'ap', moderatorPW: 'mp',
-    color: 'var(--turq)',
-  },
-  {
-    id: '2', title: 'Marketing Digital — Stratégie Social Media', host: 'Moussa Konaté',
-    hostInitials: 'MK', date: "Aujourd'hui", time: '17:30', duration: '60 min',
-    topic: 'Algorithmes Facebook & Instagram', participants: 0, maxParticipants: 40,
-    status: 'scheduled', meetingID: 'etagia-mkt-social-002', attendeePW: 'ap', moderatorPW: 'mp',
-    color: 'var(--turq)',
-  },
-  {
-    id: '3', title: 'Leadership & Management — Session Live Q&A', host: 'Fatou Sarr',
-    hostInitials: 'FS', date: 'Demain', time: '10:00', duration: '45 min',
-    topic: 'Gestion des conflits en équipe', participants: 0, maxParticipants: 60,
-    status: 'scheduled', meetingID: 'etagia-lead-qa-003', attendeePW: 'ap', moderatorPW: 'mp',
-    color: '#7C3AED',
-  },
-  {
-    id: '4', title: 'Comptabilité SME — Bilan & Résultat', host: 'Ibrahim Touré',
-    hostInitials: 'IT', date: 'Hier', time: '14:00', duration: '75 min',
-    topic: 'Lecture du bilan financier', participants: 31, maxParticipants: 35,
-    status: 'ended', meetingID: 'etagia-compta-004', attendeePW: 'ap', moderatorPW: 'mp',
-    color: '#FFB300',
-  },
-]
-
 // ─── Palette ─────────────────────────────────────────────────────────────────
 const card: React.CSSProperties = {
   background: 'var(--surface)', border: '1px solid rgba(28,25,23,0.08)',
@@ -67,7 +36,7 @@ const STATUS_CFG: Record<SessionStatus, { label: string; dot: string; bg: string
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function LivePage() {
-  const [sessions, setSessions] = useState<LiveSession[]>(INITIAL_SESSIONS)
+  const [sessions, setSessions] = useState<LiveSession[]>([])
   const [filter, setFilter] = useState<'all' | SessionStatus>('all')
   const [showCreate, setShowCreate] = useState(false)
   const [joining, setJoining] = useState<string | null>(null)
@@ -110,17 +79,8 @@ export default function LivePage() {
   const handleJoin = async (session: LiveSession, role: 'attendee' | 'moderator' = 'attendee') => {
     setJoining(session.id)
 
-    // Mode démo — simulation locale
-    if (bbbStatus === 'demo' || bbbStatus === 'checking') {
-      await new Promise(r => setTimeout(r, 1200))
-      if (session.status === 'scheduled') {
-        setSessions(prev => prev.map(s => s.id === session.id ? { ...s, status: 'live', participants: 1 } : s))
-      } else {
-        setSessions(prev => prev.map(s => s.id === session.id ? { ...s, participants: s.participants + 1 } : s))
-      }
-      showToast(role === 'moderator'
-        ? '🎙 Mode démo — Vous animez la session en tant que formateur'
-        : '🎯 Mode démo — Connexion simulée avec succès')
+    if (bbbStatus !== 'ok') {
+      showToast('BigBlueButton est indisponible. Utilisez le lien Google Meet.');
       setJoining(null)
       return
     }
@@ -194,13 +154,8 @@ export default function LivePage() {
       color: 'var(--turq)',
     }
 
-    // Mode démo — création locale
-    if (bbbStatus === 'demo' || bbbStatus === 'checking') {
-      await new Promise(r => setTimeout(r, 800))
-      setSessions(prev => [newSession, ...prev])
-      setShowCreate(false)
-      setForm({ title: '', topic: '', date: '', time: '', duration: '60', maxParticipants: '30' })
-      showToast('✅ Classe créée (mode démo)')
+    if (bbbStatus !== 'ok') {
+      showToast('BigBlueButton est indisponible. Utilisez le lien Google Meet.');
       setCreating(false)
       return
     }
@@ -299,19 +254,6 @@ export default function LivePage() {
       </div>
 
       {/* Bandeaux contextuels selon état BBB */}
-      {bbbStatus === 'demo' && (
-        <div style={{ ...card, padding: '0.75rem 1.25rem', marginBottom: '1.5rem',
-          display: 'flex', alignItems: 'center', gap: '10px',
-          borderLeft: '3px solid #60A5FA', background: 'rgba(96,165,250,0.04)' }}>
-          <span style={{ fontSize: '16px', flexShrink: 0 }}>🔵</span>
-          <div style={{ fontSize: '12px', color: '#57534E', lineHeight: '1.5' }}>
-            <strong style={{ color: '#1C1917' }}>Mode démo actif</strong> — Serveur BBB non configuré.
-            Ajoutez <code style={{ background: '#F5F5F5', padding: '1px 5px', borderRadius: '3px', fontFamily: 'monospace', fontSize: '11px' }}>BBB_URL</code> et{' '}
-            <code style={{ background: '#F5F5F5', padding: '1px 5px', borderRadius: '3px', fontFamily: 'monospace', fontSize: '11px' }}>BBB_SECRET</code> dans
-            Vercel › Settings › Environment Variables, puis redéployez.
-          </div>
-        </div>
-      )}
       {bbbStatus === 'ok' && (
         <div style={{ ...card, padding: '0.75rem 1.25rem', marginBottom: '1.5rem',
           display: 'flex', alignItems: 'center', gap: '10px',
@@ -323,16 +265,11 @@ export default function LivePage() {
           </div>
         </div>
       )}
-      {bbbStatus === 'error' && (
-        <div style={{ ...card, padding: '0.75rem 1.25rem', marginBottom: '1.5rem',
-          display: 'flex', alignItems: 'center', gap: '10px',
-          borderLeft: '3px solid #FCA5A5', background: 'rgba(252,165,165,0.04)' }}>
-          <span style={{ fontSize: '16px', flexShrink: 0 }}>⚠️</span>
-          <div style={{ fontSize: '12px', color: '#57534E', lineHeight: '1.5' }}>
-            <strong style={{ color: '#1C1917' }}>Erreur de connexion BBB</strong> — Variables configurées mais le serveur
-            ne répond pas. Vérifiez que <code style={{ background: '#F5F5F5', padding: '1px 5px', borderRadius: '3px', fontFamily: 'monospace', fontSize: '11px' }}>BBB_URL</code> est
-            correct et que le serveur est en ligne.
-          </div>
+      {(bbbStatus === 'error' || bbbStatus === 'demo') && (
+        <div role="status" style={{ ...card, padding: '1rem 1.25rem', marginBottom: '1.5rem' }}>
+          <strong>BigBlueButton est indisponible.</strong>
+          <p>Pour animer une classe maintenant, ouvrez Google Meet et partagez le lien de la réunion avec vos apprenants.</p>
+          <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', fontWeight: 700 }}>Ouvrir Google Meet</a>
         </div>
       )}
 
@@ -535,7 +472,7 @@ export default function LivePage() {
                     onChange={e=>setForm(f=>({...f,maxParticipants:e.target.value}))} style={inpStyle} />
                 </div>
               </div>
-              <button onClick={handleCreate} disabled={creating || !form.title || !form.date || !form.time}
+              <button onClick={handleCreate} disabled={bbbStatus !== 'ok' || creating || !form.title || !form.date || !form.time}
                 style={{ background: creating ? '#A8A29E' : 'linear-gradient(135deg,#4255FF,#D4A017)',
                   border: 'none', borderRadius: '12px', padding: '14px', color: '#fff', fontWeight: '800',
                   fontSize: '15px', cursor: creating ? 'not-allowed' : 'pointer',

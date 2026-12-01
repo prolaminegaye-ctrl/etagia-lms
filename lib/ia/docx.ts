@@ -56,7 +56,8 @@ export async function textToDocx(title: string, text: string): Promise<Blob> {
       continue
     }
     if (line.startsWith('# ')) body.push(para('Heading1', runs(line.slice(2))))
-    else if (line.startsWith('## ')) body.push(para('Heading2', runs(line.slice(3))))
+    else if (/^#{2,6}\s/.test(line)) body.push(para('Heading2', runs(line.replace(/^#{2,6}\s+/, ''))))
+    else if (/^\s*(?:```|[-*_]{3,}\s*$)/.test(line)) continue
     else if (line.startsWith('- ')) body.push(para(null, runs('•  ' + line.slice(2)), '<w:ind w:left="500" w:hanging="260"/>'))
     else if (line.trim()) body.push(para(null, runs(line)))
   }

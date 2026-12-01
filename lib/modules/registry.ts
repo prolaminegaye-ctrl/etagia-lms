@@ -42,7 +42,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 export const MODULES: IaModule[] = [
   // ── Apprendre ──
   { id: 'studio-etude', title: "Studio d'étude", desc: 'Déposez vos documents : questions-réponses, résumé, quiz, carte mentale, fiches, FAQ.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/apprenant/studio', icon: 'NotebookPen' },
-  { id: 'tuteur-socratique', title: 'Tuteur socratique', desc: 'Un tuteur qui pose les bonnes questions et donne des indices progressifs.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/tutor', icon: 'MessagesSquare' },
+  { id: 'tuteur-socratique', title: 'Kocc Barma', desc: 'Un tuteur qui pose les bonnes questions et donne des indices progressifs.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/tutor', icon: 'MessagesSquare' },
   { id: 'coach-apprenant', title: 'Coach IA vocal', desc: 'Explique un cours à voix haute, aide à préparer un exposé et donne des conseils de méthode.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/cours', icon: 'Mic' },
   { id: 'parcours-adaptatif', title: 'Parcours adaptatif', desc: 'Un parcours qui s’ajuste au niveau et à la progression.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/apprenant/adaptive', icon: 'Brain' },
   { id: 'diagnostic', title: 'Évaluation diagnostique', desc: 'Situer son niveau et recevoir des pistes de formation.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/apprenant/diagnostic', icon: 'ClipboardCheck' },

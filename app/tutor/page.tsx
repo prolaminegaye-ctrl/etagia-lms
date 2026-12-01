@@ -1,4 +1,6 @@
 'use client'
+
+import { plainGeneratedText } from '@/lib/ia/export'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import {
@@ -28,7 +30,7 @@ const MISSIONS: { id: string; icon: LucideIcon; title: string; desc: string; pre
   { id: 'defi', icon: Trophy, title: 'Défi du jour', desc: 'Une question qui fait réfléchir. +XP à la clé.', auto: (m, n) => `Lance-moi le défi du jour en ${m} (niveau ${n}) : pose-moi une question stimulante, puis guide-moi sans me donner la réponse.` },
 ]
 
-const INTRO = "Bonjour, je suis Baobab, ton tuteur socratique. Je ne donne pas les réponses toutes faites : je te pose des questions pour que tu les trouves toi-même, et c'est comme ça qu'on retient vraiment."
+const INTRO = "Bonjour, je suis Kocc Barma, ton tuteur. Je ne donne pas les réponses toutes faites : je te pose des questions pour que tu les trouves toi-même, et c'est comme ça qu'on retient vraiment."
 
 /** Mascotte « Baobab » : flotte, cligne des yeux, s'agite quand elle réfléchit. */
 function Mascot({ thinking, size = 88 }: { thinking: boolean; size?: number }) {
@@ -50,7 +52,7 @@ function Mascot({ thinking, size = 88 }: { thinking: boolean; size?: number }) {
     return () => { t.kill() }
   }, [thinking])
   return (
-    <svg ref={root} width={size} height={size} viewBox="0 0 96 96" role="img" aria-label="Baobab, la mascotte du tuteur">
+    <svg ref={root} width={size} height={size} viewBox="0 0 96 96" role="img" aria-label="Kocc Barma, la mascotte du tuteur">
       <defs>
         <linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F5D27A" /><stop offset="1" stopColor="#D4A24C" /></linearGradient>
         <linearGradient id="ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3FD0B0" /><stop offset="1" stopColor="#17806F" /></linearGradient>
@@ -77,7 +79,7 @@ function Typing() {
     const t = gsap.to(ref.current.children, { y: -5, duration: 0.35, stagger: 0.12, yoyo: true, repeat: -1, ease: 'sine.inOut' })
     return () => { t.kill() }
   }, [])
-  return <div ref={ref} style={{ display: 'flex', gap: 5, padding: '4px 2px' }} aria-label="Baobab réfléchit">{[0, 1, 2].map(i => <span key={i} style={{ width: 8, height: 8, borderRadius: 4, background: '#1C9A94' }} />)}</div>
+  return <div ref={ref} style={{ display: 'flex', gap: 5, padding: '4px 2px' }} aria-label="Kocc Barma réfléchit">{[0, 1, 2].map(i => <span key={i} style={{ width: 8, height: 8, borderRadius: 4, background: '#1C9A94' }} />)}</div>
 }
 
 export default function TutorPage() {
@@ -189,7 +191,7 @@ export default function TutorPage() {
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
           <div style={{ width: 88, height: 88, borderRadius: 24, background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.3)', display: 'grid', placeItems: 'center', flexShrink: 0 }}><Mascot thinking={loading} /></div>
           <div style={{ flex: 1, minWidth: 220 }}>
-            <h1 style={{ color: '#fff', fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500 }}>Tuteur socratique</h1>
+            <h1 style={{ color: '#fff', fontSize: 'clamp(26px,3vw,34px)', fontWeight: 500 }}>Kocc Barma</h1>
             <p style={{ fontSize: 15, color: 'rgba(255,255,255,.92)', marginTop: 4 }}>{sub}</p>
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -261,8 +263,8 @@ export default function TutorPage() {
           <div ref={listRef} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {msgs.map((m, i) => (
               <div key={i} data-msg>
-                <Bubble role={m.role} text={m.text} pending={loading && i === msgs.length - 1 && m.role === 'assistant'}
-                  onSpeak={m.role === 'assistant' && speech.supported && m.text ? () => (speech.speaking ? speech.stop() : speech.speak(m.text)) : undefined} speaking={speech.speaking} />
+                <Bubble role={m.role} text={m.role === 'assistant' ? plainGeneratedText(m.text) : m.text} pending={loading && i === msgs.length - 1 && m.role === 'assistant'}
+                  onSpeak={m.role === 'assistant' && speech.supported && m.text ? () => (speech.speaking ? speech.stop() : speech.speak(plainGeneratedText(m.text))) : undefined} speaking={speech.speaking} />
               </div>
             ))}
             <div ref={endRef} />

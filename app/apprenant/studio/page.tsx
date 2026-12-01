@@ -1,4 +1,6 @@
 'use client'
+
+import { plainGeneratedText } from '@/lib/ia/export'
 import { useEffect, useRef, useState } from 'react'
 import { award } from '@/lib/game/store'
 import { confetti } from '@/components/game/fx'
@@ -305,10 +307,10 @@ export default function StudioPage() {
                         background: m.role === 'user' ? '#D4A24C' : 'var(--surface-2)', color: m.role === 'user' ? '#0F2237' : 'var(--ink)',
                         border: m.role === 'user' ? 'none' : '1px solid var(--line)',
                       }}>
-                        {m.text}
+                        {m.role === 'assistant' ? plainGeneratedText(m.text) : m.text}
                         {m.role === 'assistant' && speech.supported && (
                           <div style={{ marginTop: 6 }}>
-                            <button style={{ ...btnGhost, padding: '3px 10px', fontSize: 11.5 }} onClick={() => (speech.speaking ? speech.stop() : speech.speak(m.text))}>{speech.speaking ? 'Arrêter' : 'Écouter'}</button>
+                            <button style={{ ...btnGhost, padding: '3px 10px', fontSize: 11.5 }} onClick={() => (speech.speaking ? speech.stop() : speech.speak(plainGeneratedText(m.text)))}>{speech.speaking ? 'Arrêter' : 'Écouter'}</button>
                           </div>
                         )}
                       </div>

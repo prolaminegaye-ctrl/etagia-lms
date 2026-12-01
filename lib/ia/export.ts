@@ -12,6 +12,15 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, '&#39;')
 }
 
+export function plainGeneratedText(value: string): string {
+  return value.replace(/^ {0,3}#{1,6}\s+/gm, '')
+    .replace(/^(?:\s*)```[^\n]*$/gm, '')
+    .replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g, (_, a, b) => a ?? b)
+    .replace(/^ {0,3}[-*_]{3,}\s*$/gm, '')
+    .replace(/^ {0,3}[-*] /gm, '• ')
+    .trim()
+}
+
 function inline(s: string): string {
   return escapeHtml(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 }
@@ -43,7 +52,8 @@ export function textToHtml(text: string): string {
       continue
     }
     if (line.startsWith('# ')) { closeList(); out.push(`<h2>${inline(line.slice(2))}</h2>`) }
-    else if (line.startsWith('## ')) { closeList(); out.push(`<h3>${inline(line.slice(3))}</h3>`) }
+    else if (/^#{2,6}\s/.test(line)) { closeList(); out.push(`<h3>${inline(line.replace(/^#{2,6}\s+/, ''))}</h3>`) }
+    else if (/^\s*(?:```|[-*_]{3,}\s*$)/.test(line)) { closeList() }
     else if (line.startsWith('- ')) {
       if (!inList) { out.push('<ul>'); inList = true }
       out.push(`<li>${inline(line.slice(2))}</li>`)
@@ -90,13 +100,11 @@ export function printHtml(title: string, bodyHtml: string): void {
   const doc = iframe.contentWindow?.document
   if (!doc || !iframe.contentWindow) { iframe.remove(); return }
 
-  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
   doc.open()
   doc.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${PRINT_CSS}</style></head><body>
-    <div class="brand"><b>EtagIA<span style="color:#F4B01E">.</span></b><span>Académie · EdTech Afrique</span></div>
+    <div class="brand"><b>EtagIA<span style="color:#F4B01E">.</span></b><span>Académie</span></div>
     <h1>${escapeHtml(title)}</h1>
     ${bodyHtml}
-    <div class="foot">Document généré avec EtagIA Académie · ${date} · À vérifier et adapter par l'enseignant ou l'apprenant.</div>
   </body></html>`)
   doc.close()
 

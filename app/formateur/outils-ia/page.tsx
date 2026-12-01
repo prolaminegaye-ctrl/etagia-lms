@@ -4,7 +4,7 @@ import {
   CalendarDays, Hammer, BookText, ListChecks, FileText, Table2, MessageSquareText, ReceiptText, PencilLine, Shapes, Mail,
   Printer, Copy, Check, Download, RotateCcw, X, Search, Upload, FileType2, History, FileDown, Sparkles, Library, Route, Target, Gauge, type LucideIcon,
 } from 'lucide-react'
-import { printHtml, textToHtml, downloadText, slug, parseTable } from '@/lib/ia/export'
+import { printHtml, textToHtml, downloadText, slug, parseTable, plainGeneratedText } from '@/lib/ia/export'
 import { textToDocx, downloadBlob } from '@/lib/ia/docx'
 import { ACCEPT, MAX_SOURCES, readSource, type StudioSource } from '@/lib/ia/readers'
 
@@ -99,8 +99,9 @@ function ResultView({ text }: { text: string }) {
       continue
     }
     if (line.startsWith('# ')) nodes.push(<h2 key={i} style={{ fontSize: 24, fontWeight: 500, margin: '24px 0 8px', color: NAVY }}>{inline(line.slice(2))}</h2>)
-    else if (line.startsWith('## ')) nodes.push(<h3 key={i} style={{ fontSize: 17, fontWeight: 600, margin: '20px 0 6px', color: '#8A6212', fontFamily: 'var(--sans)', letterSpacing: 0 }}>{inline(line.slice(3))}</h3>)
+    else if (/^#{2,6}\s/.test(line)) nodes.push(<h3 key={i} style={{ fontSize: 17, fontWeight: 600, margin: '20px 0 6px', color: '#8A6212', fontFamily: 'var(--sans)', letterSpacing: 0 }}>{inline(line.replace(/^#{2,6}\s+/, ''))}</h3>)
     else if (line.startsWith('- ')) nodes.push(<div key={i} style={{ paddingLeft: 18, marginBottom: 4, position: 'relative' }}><span style={{ position: 'absolute', left: 4, color: GOLD }}>•</span>{inline(line.slice(2))}</div>)
+    else if (/^\s*(?:```|[-*_]{3,}\s*$)/.test(line)) continue
     else if (!line.trim()) nodes.push(<div key={i} style={{ height: 6 }} />)
     else nodes.push(<p key={i} style={{ margin: '4px 0' }}>{inline(line)}</p>)
   }
@@ -204,7 +205,7 @@ export default function AtelierBaobabPage() {
   const title = tool ? (subject.trim() ? `${tool.label} · ${subject.trim()}` : tool.label) : ''
   async function copyResult() {
     if (!result) return
-    try { await navigator.clipboard.writeText(result); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* presse-papiers indisponible */ }
+    try { await navigator.clipboard.writeText(plainGeneratedText(result)); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* presse-papiers indisponible */ }
   }
   async function exportWord() { if (result) downloadBlob(`${slug(title)}.docx`, await textToDocx(title, result)) }
 
@@ -384,7 +385,7 @@ export default function AtelierBaobabPage() {
                     <button onClick={() => printHtml(title, textToHtml(result))} style={{ ...btnGold, padding: '9px 14px', fontSize: 14 }}><Printer size={16} strokeWidth={1.75} /> Imprimer / PDF</button>
                     <button onClick={exportWord} style={btnGhost}><FileDown size={16} strokeWidth={1.75} /> Word (.docx)</button>
                     <button onClick={copyResult} style={btnGhost}>{copied ? <><Check size={16} strokeWidth={1.75} /> Copié</> : <><Copy size={16} strokeWidth={1.75} /> Copier</>}</button>
-                    <button onClick={() => downloadText(`${slug(title)}.txt`, result)} style={btnGhost}><Download size={16} strokeWidth={1.75} /> Texte</button>
+                    <button onClick={() => downloadText(`${slug(title)}.txt`, plainGeneratedText(result))} style={btnGhost}><Download size={16} strokeWidth={1.75} /> Texte</button>
                     <button onClick={generate} disabled={loading} style={btnGhost}><RotateCcw size={16} strokeWidth={1.75} /> Régénérer</button>
                   </div>
                   <article style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '40px 48px', boxShadow: '0 10px 30px rgba(15,34,55,.08)', maxWidth: 980 }}>

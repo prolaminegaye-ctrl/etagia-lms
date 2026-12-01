@@ -1,4 +1,6 @@
 'use client'
+
+import { plainGeneratedText } from '@/lib/ia/export'
 // Coach IA vocal : explique un cours à voix haute, aide à préparer une
 // présentation et donne des conseils pédagogiques. La voix est la synthèse
 // vocale du navigateur (aucun micro requis, aucune donnée envoyée à un tiers).
@@ -153,7 +155,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
                   maxWidth: '88%', padding: '12px 16px', fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap',
                   borderRadius: 12,
                   background: t.role === 'user' ? '#D4A24C' : 'var(--surface-2)', color: t.role === 'user' ? '#0F2237' : 'var(--ink)',
-                }}>{t.role === 'user' ? (t.label ?? t.text) : (t.text || (loading ? '…' : ''))}</div>
+                }}>{t.role === 'user' ? (t.label ?? t.text) : (plainGeneratedText(t.text) || (loading ? '…' : ''))}</div>
               </div>
             ))}
             <div ref={endRef} />

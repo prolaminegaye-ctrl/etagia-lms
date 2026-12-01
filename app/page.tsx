@@ -144,7 +144,9 @@ export default function HomePage() {
         @media (prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;}.btn,.pillar{transition:none;}}
         .rev.in{opacity:1;transform:none;}
         @media (max-width:1040px){ .groups{grid-template-columns:1fr 1fr;} .strip-in{grid-template-columns:1fr 1fr;} .strip-item:nth-child(2){border-right:none;} .strip-item:nth-child(-n+2){border-bottom:1px solid #EDE6D6;} }
+        .catalogue-mobile{display:none;}
         @media (max-width:980px){
+          .catalogue-mobile{display:inline;font-size:13px;font-weight:600;}
           .nav-links,.nav-cta .login,.topbar .hide-m{display:none;}
           .hero{padding:56px 0 112px;} .hero-grid,.split{grid-template-columns:1fr;gap:48px;} .split.flip>:first-child{order:0;}
           .three,.tenets{grid-template-columns:1fr;} .sec{padding:72px 0;}
@@ -156,7 +158,7 @@ export default function HomePage() {
       <div className="hp">
         <div className="topbar">
           <div className="wrap">
-            <span>Académie numérique · Afrique francophone</span>
+            <span>Académie numérique</span>
             <span className="hide-m">Établissements et institutions : <a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel">contacter l’équipe</a></span>
           </div>
         </div>
@@ -169,9 +171,11 @@ export default function HomePage() {
               <a href="#apprenants">Apprenants</a>
               <a href="#enseignants">Enseignants</a>
               <a href="#direct">Classes en direct</a>
+              <Link href="/catalogue-ia">Catalogue formation IA</Link>
               <Link href="/blog">Blog</Link>
             </div>
             <div className="nav-cta">
+              <Link href="/catalogue-ia" className="catalogue-mobile">Formations IA</Link>
               <Link href="/auth" className="login">Se connecter</Link>
               <Link href="/auth" className="btn btn-gold">Créer un compte</Link>
             </div>
@@ -181,7 +185,7 @@ export default function HomePage() {
         <header className="hero">
           <div className="wrap hero-grid">
             <div>
-              <span className="tagline">L’académie numérique de l’Afrique francophone</span>
+              <span className="tagline">L’académie numérique</span>
               <h1>Moins de préparation pour les enseignants, plus de <span className="mark">compréhension</span> pour les apprenants.</h1>
               <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. Tout est en français, avec des exemples d’ici.</p>
               <div className="cta-row">
@@ -237,7 +241,7 @@ export default function HomePage() {
                 <div className="pillar-top" style={{ background: 'linear-gradient(150deg,#1E7F74,#14594F)' }}><div className="ic"><NotebookPen size={22} strokeWidth={1.75} /></div><h3>Apprenants</h3><span>Révision et compréhension</span></div>
                 <ul>
                   <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Studio d’étude</b> : quiz, carte mentale et fiche à partir de vos cours.</span></li>
-                  <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Tuteur socratique</b> : il guide par des questions.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Kocc Barma</b> : il guide par des questions.</span></li>
                   <li><Check size={16} strokeWidth={2.25} color="#1E7F74" /><span><b>Parcours adaptatif</b> et évaluation diagnostique.</span></li>
                 </ul>
               </article>
@@ -263,15 +267,15 @@ export default function HomePage() {
 
         <section className="sec band-sand" id="apprenants">
           <div className="wrap split">
-            <div className="rev"><span className="eyebrow">Tuteur socratique</span><h2>Un tuteur qui pose la bonne question au bon moment.</h2>
+            <div className="rev"><span className="eyebrow">Kocc Barma</span><h2>Un tuteur qui pose la bonne question au bon moment.</h2>
               <p>Il ne donne pas la réponse : il demande à l’apprenant ce qu’il remarque, donne un indice s’il bloque, puis la solution détaillée quand il a essayé. Les exemples viennent du marché, du FCFA, du champ, du transport.</p>
               <Link href="/auth" className="btn btn-navy">Essayer le tuteur <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
             <div className="panel teal rev" aria-hidden="true">
               <div className="chat">
                 <div className="bub me">Je ne comprends pas les pourcentages.</div>
-                <div className="bub ai"><small>Tuteur socratique</small>Une vendeuse annonce −20 % sur un pagne à 5 000 FCFA. Combien de FCFA économises-tu, à ton avis ?</div>
+                <div className="bub ai"><small>Kocc Barma</small>Une vendeuse annonce −20 % sur un pagne à 5 000 FCFA. Combien de FCFA économises-tu, à ton avis ?</div>
                 <div className="bub me">1 000 ?</div>
-                <div className="bub ai"><small>Tuteur socratique</small>Exact. Comment l’as-tu trouvé aussi vite ?</div>
+                <div className="bub ai"><small>Kocc Barma</small>Exact. Comment l’as-tu trouvé aussi vite ?</div>
               </div>
             </div>
           </div>
@@ -346,10 +350,11 @@ export default function HomePage() {
         <footer className="foot">
           <div className="wrap">
             <div className="foot-grid">
-              <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement en Afrique francophone.</p></div>
-              <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Tuteur socratique</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
+              <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement.</p></div>
+              <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Kocc Barma</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
               <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur/mes-cours">Mes cours</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
-              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
+              <div><h5>Académie</h5><ul><li><Link href="/catalogue-ia">Catalogue formation IA</Link>
+              <Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
             </div>
             <div className="foot-bot"><span>© 2026 EtagIA Académie</span><span>Afrique francophone</span></div>
           </div>
