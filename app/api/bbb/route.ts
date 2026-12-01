@@ -4,23 +4,32 @@ import { sameOriginOnly, rateLimit } from '@/lib/security'
 
 // ⚠️  NE JAMAIS mettre de secret en fallback hardcodé dans le code source
 // Configurer BBB_URL et BBB_SECRET dans Vercel Settings > Environment Variables
-const BBB_URL    = process.env.BBB_URL    || ''
-const BBB_SECRET = process.env.BBB_SECRET || ''
+const BBB_URL = process.env.BBB_URL?.trim() || ''
+const BBB_SECRET = process.env.BBB_SECRET?.trim() || ''
 
 function checksum(action: string, params: string): string {
-  return crypto.createHash('sha256').update(action + params + BBB_SECRET).digest('hex')
+  return crypto.createHash(process.env.BBB_CHECKSUM_ALGORITHM === 'sha1' ? 'sha1' : 'sha256').update(action + params + BBB_SECRET).digest('hex')
 }
 
 function bbbUrl(action: string, params: Record<string, string>): string {
   const qs = new URLSearchParams(params).toString()
   const cs = checksum(action, qs)
-  return `${BBB_URL}/${action}?${qs}&checksum=${cs}`
+  const url = new URL(BBB_URL)
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error('BBB_URL invalide. Utilisez l’adresse HTTPS de l’API.')
+  }
+  const path = url.pathname.replace(/\/+$/, '')
+  url.pathname = (path.endsWith('/api') ? path : path.endsWith('/bigbluebutton') ? path + '/api' : path + '/bigbluebutton/api') + '/' + action
+  url.search = (qs ? qs + '&' : '') + 'checksum=' + cs
+  return url.toString()
 }
 
 async function callBBB(action: string, params: Record<string, string>) {
   const url = bbbUrl(action, params)
-  const res  = await fetch(url, { cache: 'no-store' })
+  const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000), redirect: 'error' })
+  if (!res.ok) throw new Error('Le serveur BigBlueButton a répondu HTTP ' + res.status + '.')
   const text = await res.text()
+  if (!/<returncode>\s*(SUCCESS|FAILED)\s*<\/returncode>/i.test(text)) throw new Error('Réponse BigBlueButton invalide.')
   return text
 }
 
@@ -98,12 +107,14 @@ export async function POST(req: NextRequest) {
 
     if (action === 'getMeetings') {
       const xml = await callBBB('getMeetings', {})
-      return NextResponse.json({ ok: true, raw: xml })
+      const parsed = parseXML(xml)
+      const ok = parsed.returncode === 'SUCCESS'
+      return NextResponse.json({ ok, ...(ok ? {} : { error: parsed.messageKey === 'checksumError' ? 'Signature BigBlueButton refusée. Vérifiez le secret et l’algorithme.' : 'Le serveur BigBlueButton a refusé la requête.' }) }, { status: ok ? 200 : 502 })
     }
 
     return NextResponse.json({ ok: false, error: 'Action inconnue' }, { status: 400 })
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e)
-    return NextResponse.json({ ok: false, error: msg }, { status: 500 })
+    return NextResponse.json({ ok: false, error: msg === 'fetch failed' || e instanceof DOMException ? 'Serveur BigBlueButton injoignable depuis ETAGIA.' : msg }, { status: 502 })
   }
 }
