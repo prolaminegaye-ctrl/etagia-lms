@@ -29,7 +29,7 @@ function chunk(text: string): string[] {
   return out
 }
 
-export function useSpeech() {
+export function useSpeech({ preferMale = false } = {}) {
   const [supported, setSupported] = useState(false)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [voiceURI, setVoiceURI] = useState<string>('')
@@ -43,7 +43,8 @@ export function useSpeech() {
     const load = () => {
       const fr = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('fr'))
       setVoices(fr)
-      setVoiceURI(prev => prev || (fr.find(v => v.lang === 'fr-FR')?.voiceURI ?? fr[0]?.voiceURI ?? ''))
+      const male = preferMale ? fr.find(v => /\b(thomas|nicolas|daniel|henri|paul|rémi|male|homme)\b/i.test(v.name)) : undefined
+      setVoiceURI(prev => prev || (male?.voiceURI ?? fr.find(v => v.lang === 'fr-FR')?.voiceURI ?? fr[0]?.voiceURI ?? ''))
     }
     load()
     window.speechSynthesis.addEventListener('voiceschanged', load)
@@ -51,7 +52,7 @@ export function useSpeech() {
       window.speechSynthesis.removeEventListener('voiceschanged', load)
       window.speechSynthesis.cancel()
     }
-  }, [])
+  }, [preferMale])
 
   const stop = useCallback(() => {
     token.current++

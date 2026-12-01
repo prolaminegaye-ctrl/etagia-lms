@@ -352,11 +352,10 @@ export default function HomePage() {
             <div className="foot-grid">
               <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement.</p></div>
               <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Kocc Barma</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
-              <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur/mes-cours">Mes cours</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
-              <div><h5>Académie</h5><ul><li><Link href="/catalogue-ia">Catalogue formation IA</Link>
-              <Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
+              <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
+              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
             </div>
-            <div className="foot-bot"><span>© 2026 EtagIA Académie</span><span>Afrique francophone</span></div>
+            <div className="foot-bot"><span>© 2026 EtagIA Académie</span></div>
           </div>
         </footer>
       </div>
