@@ -6,7 +6,7 @@ import {
   LayoutGrid, BookOpen, NotebookPen, MessagesSquare, GraduationCap, Brain, ClipboardCheck,
   Radio, Star, User, TreePine, CalendarDays, Users, Upload, Bot, NotebookText, LineChart,
   Building2, Receipt, Handshake, Store, CreditCard, TrendingUp, UserCog, Download, Plug, Palette, Presentation,
-  Flame, Blocks, type LucideIcon,
+  Flame, type LucideIcon,
 } from 'lucide-react'
 import { useGame, progress, fresh } from '@/lib/game/store'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
@@ -28,7 +28,6 @@ const navApprenant: NavItem[] = [
   { href: '/apprenant/adaptive',       icon: Brain,          label: 'Parcours adaptatif' },
   { href: '/apprenant/diagnostic',     icon: ClipboardCheck, label: 'Évaluation diagnostique' },
   { href: '/live',                     icon: Radio,          label: 'Classes en direct', tag: 'Live' },
-  { href: '/apprenant/modules',        icon: Blocks,         label: 'Catalogue IA' },
   { href: '/apprenant/satisfaction',   icon: Star,           label: 'Satisfaction' },
   { href: '/profil',                   icon: User,           label: 'Profil' },
 ]
@@ -40,7 +39,6 @@ const navFormateur: NavItem[] = [
   { href: '/formateur',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/formateur/outils-ia',      icon: TreePine,       label: 'Atelier Baobab',    tag: 'IA', featured: true },
   { href: '/formateur/mes-cours',      icon: BookOpen,       label: 'Mes cours' },
-  { href: '/formateur/modules',        icon: Blocks,         label: 'Catalogue IA' },
   { href: '/live',                     icon: Presentation,   label: 'Classe virtuelle',  tag: 'Live' },
   { href: '/formateur/calendrier',     icon: CalendarDays,   label: 'Calendrier' },
   { href: '/formateur/sessions',       icon: Users,          label: 'Sessions' },
@@ -64,7 +62,6 @@ const navAdmin: NavItem[] = [
   { href: '/admin/factures',     icon: Receipt,     label: 'Facturation' },
   { href: '/admin/team',         icon: UserCog,     label: 'Équipe' },
   { href: '/admin/export',       icon: Download,    label: 'Export CSV' },
-  { href: '/admin/modules',      icon: Blocks,      label: 'Modules IA' },
   { href: '/admin/plugins',      icon: Plug,        label: 'Plugins et LTI' },
   { href: '/admin/white-label',  icon: Palette,     label: 'Marque blanche' },
 ]

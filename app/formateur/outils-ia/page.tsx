@@ -12,7 +12,6 @@ type ToolId =
   | 'lesson-plan' | 'project' | 'reading-text'
   | 'quiz' | 'exam' | 'rubric' | 'feedback' | 'report-comment'
   | 'worksheet' | 'differentiation'
-  | 'parent-message'
   | 'sequence' | 'bloom' | 'kirkpatrick'
 
 type Tool = {
@@ -59,12 +58,6 @@ const CATEGORIES: { id: string; title: string; subtitle: string; color: string; 
     tools: [
       { id: 'worksheet', icon: PencilLine, label: "Fiche d'exercices", desc: '3 paliers de difficulté et corrigé, pour des niveaux hétérogènes.', classSize: true },
       { id: 'differentiation', icon: Shapes, label: 'Adapter un texte', desc: 'Simplifiez ou enrichissez un texte sans changer les notions clés.', noSubject: true, source: { label: 'Texte ou exercice à adapter *', placeholder: "Collez ici le texte, l'énoncé ou l'exercice à décliner en 3 niveaux…" }, classSize: true },
-    ],
-  },
-  {
-    id: 'communiquer', title: 'Communiquer', subtitle: 'Familles et partenaires éducatifs', color: '#2B4A7A', ink: '#fff',
-    tools: [
-      { id: 'parent-message', icon: Mail, label: 'Message aux parents', desc: 'Version courte (WhatsApp, SMS) et version complète.', subjectLabel: 'Objet du message', subjectPlaceholder: 'ex : réunion de rentrée, absences répétées, sortie scolaire…' },
     ],
   },
 ]

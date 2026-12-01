@@ -48,7 +48,7 @@ export const MODULES: IaModule[] = [
   { id: 'diagnostic', title: 'Évaluation diagnostique', desc: 'Situer son niveau et recevoir des pistes de formation.', category: 'apprendre', audience: ['apprenant'], status: 'disponible', href: '/apprenant/diagnostic', icon: 'ClipboardCheck' },
 
   // ── Enseigner ──
-  { id: 'atelier-baobab', title: 'Atelier Baobab', desc: '14 outils IA pour préparer, concevoir, évaluer et différencier, avec documents de référence et export PDF / Word.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/outils-ia', icon: 'TreePine' },
+  { id: 'atelier-baobab', title: 'Atelier Baobab', desc: '13 outils IA pour préparer, concevoir, évaluer et différencier, avec documents de référence et export PDF / Word.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/outils-ia', icon: 'TreePine' },
   { id: 'coach-formateur', title: 'Coach IA vocal', desc: 'Explique un cours à voix haute, prépare une présentation, donne des conseils pédagogiques.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/mes-cours', icon: 'Mic' },
   { id: 'classe-virtuelle', title: 'Classe virtuelle', desc: 'Visioconférence BigBlueButton : tableau blanc, sondages, salles de groupe, enregistrement.', category: 'enseigner', audience: ['apprenant', 'formateur'], status: 'disponible', href: '/live', icon: 'Presentation' },
 

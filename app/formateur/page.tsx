@@ -3,11 +3,10 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   TreePine, Presentation, Route, Target, Gauge, ListChecks, CalendarDays, MessageSquareText, ArrowRight, BookOpen, FileText, Library,
-  Blocks, Clock, Plus, type LucideIcon,
+  Clock, Plus, type LucideIcon,
 } from 'lucide-react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 import { lireListeCours, normaliserCours, type CarteCours } from '@/lib/cours/normaliser'
-import { countByStatus, forAudience } from '@/lib/modules/registry'
 
 const NAVY = '#0F2237', GOLD = '#D4A24C'
 
@@ -43,7 +42,6 @@ export default function FormateurPage() {
   }, [])
 
   const published = courses.filter(c => c.published).length
-  const mods = countByStatus(forAudience('formateur'))
   const stats = [
     { label: 'Cours enregistrés', value: courses.length },
     { label: 'Cours publiés', value: published },
@@ -83,7 +81,7 @@ export default function FormateurPage() {
       <section style={{ marginTop: 32 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, gap: 12, flexWrap: 'wrap' }}>
           <h2 style={{ fontSize: 22, fontWeight: 500 }}>Démarrer un outil</h2>
-          <Link href="/formateur/outils-ia" style={{ fontSize: 14, fontWeight: 600, color: '#8A6212', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>Les 14 outils <ArrowRight size={15} strokeWidth={2} /></Link>
+          <Link href="/formateur/outils-ia" style={{ fontSize: 14, fontWeight: 600, color: '#8A6212', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>Les 13 outils <ArrowRight size={15} strokeWidth={2} /></Link>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 14 }}>
           {QUICK.map(q => (
@@ -146,16 +144,6 @@ export default function FormateurPage() {
           )}
         </section>
       </div>
-
-      {/* Catalogue */}
-      <Link href="/formateur/modules" style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 20, padding: '22px 26px', borderRadius: 16, background: 'linear-gradient(120deg,#FBF1D6,#F3E2B2)', border: '1px solid #E4CF96', textDecoration: 'none', color: NAVY, flexWrap: 'wrap' }}>
-        <span style={{ width: 48, height: 48, borderRadius: 12, background: NAVY, color: GOLD, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Blocks size={24} strokeWidth={1.75} /></span>
-        <span style={{ flex: 1, minWidth: 220 }}>
-          <span style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500 }}>Catalogue de modules IA</span>
-          <span style={{ fontSize: 14, color: 'rgba(15,34,55,.8)' }}>{mods.disponible} module{mods.disponible > 1 ? 's' : ''} disponible{mods.disponible > 1 ? 's' : ''} pour les enseignants. D’autres arrivent.</span>
-        </span>
-        <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}>Explorer <ArrowRight size={16} strokeWidth={2} /></span>
-      </Link>
 
       <p style={{ marginTop: 20, fontSize: 13, color: 'var(--ink-soft)', display: 'flex', alignItems: 'center', gap: 8 }}><Library size={14} strokeWidth={1.5} /> Ces chiffres viennent de ce navigateur : cours enregistrés, productions de l’Atelier et documents de référence.</p>
 
