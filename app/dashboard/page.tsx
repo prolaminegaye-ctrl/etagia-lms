@@ -9,7 +9,7 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 const MISSIONS = [
   { href: '/apprenant/studio', icon: NotebookPen,    title: "Studio d'étude",    desc: 'Déposez un cours, faites un quiz',    xp: 'jusqu’à +60 XP', color: '#3FB5A4' },
-  { href: '/tutor',            icon: MessagesSquare, title: 'Tuteur socratique',  desc: 'Trouvez la réponse par vos questions', xp: '+5 XP par échange', color: '#D4A24C' },
+  { href: '/tutor',            icon: MessagesSquare, title: 'Kocc Barma',  desc: 'Trouvez la réponse par vos questions', xp: '+5 XP par échange', color: '#D4A24C' },
   { href: '/cours',            icon: BookOpen,       title: 'Mes cours',          desc: 'Avancez dans vos formations',          xp: 'Coach IA inclus', color: '#8FA9DB' },
   { href: '/live',             icon: Radio,          title: 'Classes en direct',  desc: 'Rejoignez une séance',                 xp: 'Séance en groupe', color: '#E5806A' },
 ]
