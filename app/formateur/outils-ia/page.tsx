@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays, Hammer, BookText, ListChecks, FileText, Table2, MessageSquareText, ReceiptText, PencilLine, Shapes, Mail,
-  Printer, Copy, Check, Download, RotateCcw, X, Search, Upload, FileType2, History, FileDown, Sparkles, Library, type LucideIcon,
+  Printer, Copy, Check, Download, RotateCcw, X, Search, Upload, FileType2, History, FileDown, Sparkles, Library, Route, Target, Gauge, type LucideIcon,
 } from 'lucide-react'
-import { printHtml, textToHtml, downloadText, slug } from '@/lib/ia/export'
+import { printHtml, textToHtml, downloadText, slug, parseTable } from '@/lib/ia/export'
 import { textToDocx, downloadBlob } from '@/lib/ia/docx'
 import { ACCEPT, MAX_SOURCES, readSource, type StudioSource } from '@/lib/ia/readers'
 
@@ -13,13 +13,14 @@ type ToolId =
   | 'quiz' | 'exam' | 'rubric' | 'feedback' | 'report-comment'
   | 'worksheet' | 'differentiation'
   | 'parent-message'
+  | 'sequence' | 'bloom' | 'kirkpatrick'
 
 type Tool = {
   id: ToolId; icon: LucideIcon; label: string; desc: string
   subjectLabel?: string; subjectPlaceholder?: string
   noSubject?: boolean
   source?: { label: string; placeholder: string }
-  duration?: string[]; count?: { label: string; options: string[]; def: string }
+  duration?: string[]; durationLabel?: string; count?: { label: string; options: string[]; def: string }
   points?: boolean; classSize?: boolean
   extra?: { label: string; placeholder: string }
 }
@@ -27,6 +28,13 @@ type Tool = {
 const GOLD = '#D4A24C', NAVY = '#0F2237'
 
 const CATEGORIES: { id: string; title: string; subtitle: string; color: string; ink: string; tools: Tool[] }[] = [
+  {
+    id: 'concevoir', title: 'Concevoir', subtitle: 'Ingénierie pédagogique : déroulé, objectifs et alignement', color: '#8A6212', ink: '#fff',
+    tools: [
+      { id: 'sequence', icon: Route, label: 'Déroulé pédagogique', desc: 'Scénario minuté en tableau : phases, activités, méthodes, supports et évaluation. Exportable.', duration: ['1h', '2h', '3h', '1 jour', '2 jours'], durationLabel: 'Durée totale', classSize: true, extra: { label: 'Objectif ou contenu à traiter', placeholder: 'ex : initier les apprenants à la gestion de stock, avec un jeu de rôle…' } },
+      { id: 'bloom', icon: Target, label: 'Objectifs et alignement (Bloom)', desc: 'Objectifs selon la taxonomie de Bloom, puis tableau d’alignement objectifs, activités et évaluation.', subjectLabel: 'Thème ou compétence visée', subjectPlaceholder: 'ex : calculer et comparer des fractions', extra: { label: 'Public, prérequis, contexte', placeholder: 'ex : 3e, classe de 60, sans photocopies…' } },
+    ],
+  },
   {
     id: 'preparer', title: 'Préparer', subtitle: 'Séances, projets et supports de lecture', color: GOLD, ink: NAVY,
     tools: [
@@ -40,6 +48,7 @@ const CATEGORIES: { id: string; title: string; subtitle: string; color: string; 
     tools: [
       { id: 'quiz', icon: ListChecks, label: 'Quiz / QCM express', desc: 'QCM ancrés dans des situations locales, avec corrigé.', count: { label: 'Nombre de questions', options: ['5', '8', '10', '15'], def: '8' } },
       { id: 'exam', icon: FileText, label: "Sujet d'évaluation", desc: 'Devoir ou composition avec barème détaillé et corrigé.', duration: ['1h', '2h', '3h', '4h'], points: true },
+      { id: 'kirkpatrick', icon: Gauge, label: 'Évaluation Kirkpatrick', desc: 'Dispositif d’évaluation d’une formation en 4 niveaux : réaction, apprentissage, comportement, résultats.', subjectLabel: 'Formation à évaluer', subjectPlaceholder: 'ex : formation des enseignants à la pédagogie active', duration: ['1 mois', '3 mois', '6 mois', '12 mois'], durationLabel: 'Horizon de suivi', extra: { label: 'Objectifs et contexte', placeholder: 'ex : 20 enseignants, 3 jours, résultats attendus en classe…' } },
       { id: 'rubric', icon: Table2, label: "Grille d'évaluation", desc: 'Critères, barème et niveaux de maîtrise observables.', points: true },
       { id: 'feedback', icon: MessageSquareText, label: 'Feedback sur une copie', desc: 'Réussites, pistes et prochaine étape à partir du travail d’un apprenant.', source: { label: "Travail de l'apprenant *", placeholder: "Collez ici la copie, le paragraphe ou la réponse de l'apprenant…" }, points: true },
       { id: 'report-comment', icon: ReceiptText, label: 'Appréciations de bulletin', desc: 'Des appréciations nuancées et jamais répétitives.', count: { label: "Nombre d'appréciations", options: ['1', '3', '5', '8'], def: '3' }, extra: { label: "Profil ou observations sur l'apprenant", placeholder: "ex : participe peu à l'oral mais très soigneux, progrès en calcul…" } },
@@ -78,17 +87,31 @@ const btnGhost: React.CSSProperties = { background: 'var(--surface)', border: '1
 function ResultView({ text }: { text: string }) {
   const inline = (s: string) => s.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
     p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : <span key={i}>{p}</span>)
-  return (
-    <div style={{ fontFamily: 'var(--sans)', color: 'var(--ink)', lineHeight: 1.75, fontSize: 15 }}>
-      {text.split('\n').map((line, i) => {
-        if (line.startsWith('# ')) return <h2 key={i} style={{ fontSize: 24, fontWeight: 500, margin: '24px 0 8px', color: NAVY }}>{inline(line.slice(2))}</h2>
-        if (line.startsWith('## ')) return <h3 key={i} style={{ fontSize: 17, fontWeight: 600, margin: '20px 0 6px', color: '#8A6212', fontFamily: 'var(--sans)', letterSpacing: 0 }}>{inline(line.slice(3))}</h3>
-        if (line.startsWith('- ')) return <div key={i} style={{ paddingLeft: 18, marginBottom: 4, position: 'relative' }}><span style={{ position: 'absolute', left: 4, color: GOLD }}>•</span>{inline(line.slice(2))}</div>
-        if (!line.trim()) return <div key={i} style={{ height: 6 }} />
-        return <p key={i} style={{ margin: '4px 0' }}>{inline(line)}</p>
-      })}
-    </div>
-  )
+  const lines = text.split('\n')
+  const nodes: React.ReactNode[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.trimStart().startsWith('|')) {
+      const block: string[] = []
+      while (i < lines.length && lines[i].trimStart().startsWith('|')) { block.push(lines[i]); i++ }
+      i--
+      const rows = parseTable(block)
+      if (rows.length) nodes.push(
+        <div key={i} style={{ overflowX: 'auto', margin: '12px 0 16px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 560 }}>
+            <thead><tr>{rows[0].map((c, k) => <th key={k} style={{ background: '#F3E7C8', color: NAVY, textAlign: 'left', padding: '8px 10px', border: '1px solid #E4D9BD', fontWeight: 600, whiteSpace: 'nowrap' }}>{inline(c)}</th>)}</tr></thead>
+            <tbody>{rows.slice(1).map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j} style={{ padding: '8px 10px', border: '1px solid #E4D9BD', verticalAlign: 'top', lineHeight: 1.5 }}>{inline(c)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>)
+      continue
+    }
+    if (line.startsWith('# ')) nodes.push(<h2 key={i} style={{ fontSize: 24, fontWeight: 500, margin: '24px 0 8px', color: NAVY }}>{inline(line.slice(2))}</h2>)
+    else if (line.startsWith('## ')) nodes.push(<h3 key={i} style={{ fontSize: 17, fontWeight: 600, margin: '20px 0 6px', color: '#8A6212', fontFamily: 'var(--sans)', letterSpacing: 0 }}>{inline(line.slice(3))}</h3>)
+    else if (line.startsWith('- ')) nodes.push(<div key={i} style={{ paddingLeft: 18, marginBottom: 4, position: 'relative' }}><span style={{ position: 'absolute', left: 4, color: GOLD }}>•</span>{inline(line.slice(2))}</div>)
+    else if (!line.trim()) nodes.push(<div key={i} style={{ height: 6 }} />)
+    else nodes.push(<p key={i} style={{ margin: '4px 0' }}>{inline(line)}</p>)
+  }
+  return <div style={{ fontFamily: 'var(--sans)', color: 'var(--ink)', lineHeight: 1.75, fontSize: 15 }}>{nodes}</div>
 }
 
 export default function AtelierBaobabPage() {
@@ -112,6 +135,13 @@ export default function AtelierBaobabPage() {
   const [history, setHistory] = useState<HistoryItem[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
   const resultRef = useRef<HTMLDivElement>(null)
+
+  // Lien direct : /formateur/outils-ia?tool=bloom ouvre l'outil correspondant.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('tool')
+    const t = ALL.find(x => x.id === id)
+    if (t) openTool(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bibliothèque et historique conservés dans ce navigateur (rien n'est envoyé au serveur avant « Générer »).
   useEffect(() => {
@@ -324,7 +354,7 @@ export default function AtelierBaobabPage() {
                     <div><label style={lbl} htmlFor="f-country">Pays ou programme</label>
                       <select id="f-country" className="bao-input" style={inp} value={country} onChange={e => setCountry(e.target.value)}>{PAYS.map(n => <option key={n}>{n}</option>)}</select></div>
                     {tool.classSize && <div><label style={lbl} htmlFor="f-size">Effectif de la classe</label><input id="f-size" className="bao-input" style={inp} value={classSize} onChange={e => setClassSize(e.target.value)} placeholder="ex : 65 apprenants" /></div>}
-                    {tool.duration && <div><label style={lbl} htmlFor="f-dur">Durée</label>
+                    {tool.duration && <div><label style={lbl} htmlFor="f-dur">{tool.durationLabel ?? 'Durée'}</label>
                       <select id="f-dur" className="bao-input" style={inp} value={duration} onChange={e => setDuration(e.target.value)}>{tool.duration.map(n => <option key={n}>{n}</option>)}</select></div>}
                     {tool.count && <div><label style={lbl} htmlFor="f-count">{tool.count.label}</label>
                       <select id="f-count" className="bao-input" style={inp} value={count} onChange={e => setCount(e.target.value)}>{tool.count.options.map(n => <option key={n}>{n}</option>)}</select></div>}
@@ -364,7 +394,7 @@ export default function AtelierBaobabPage() {
                     <button onClick={() => downloadText(`${slug(title)}.txt`, result)} style={btnGhost}><Download size={16} strokeWidth={1.75} /> Texte</button>
                     <button onClick={generate} disabled={loading} style={btnGhost}><RotateCcw size={16} strokeWidth={1.75} /> Régénérer</button>
                   </div>
-                  <article style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '40px 48px', boxShadow: '0 10px 30px rgba(15,34,55,.08)', maxWidth: 860 }}>
+                  <article style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: '40px 48px', boxShadow: '0 10px 30px rgba(15,34,55,.08)', maxWidth: 980 }}>
                     <ResultView text={result} />
                     <p style={{ marginTop: 28, paddingTop: 12, borderTop: '1px solid var(--line)', fontSize: 13, color: 'var(--ink-soft)' }}>Contenu généré par IA : relisez-le et adaptez-le à votre classe avant de l’utiliser.</p>
                   </article>

@@ -4,8 +4,9 @@ import { useEffect } from 'react'
 import { ArrowRight, Check, NotebookPen, TreePine, Landmark, Globe, ShieldCheck, Smartphone, Printer, MessagesSquare, Video } from 'lucide-react'
 
 const TOOL_GROUPS = [
+  { name: 'Concevoir', color: '#4A3207', items: ['Déroulé pédagogique', 'Objectifs et alignement (Bloom)'] },
   { name: 'Préparer', color: '#0F2237', items: ['Plan de séance', 'Projet pédagogique', 'Texte à 3 niveaux'] },
-  { name: 'Évaluer', color: '#14594F', items: ['Quiz et QCM', "Sujet d'évaluation", "Grille d'évaluation", 'Feedback sur copie', 'Appréciations de bulletin'] },
+  { name: 'Évaluer', color: '#14594F', items: ['Quiz et QCM', "Sujet d'évaluation", "Grille d'évaluation", 'Évaluation Kirkpatrick', 'Feedback sur copie', 'Appréciations de bulletin'] },
   { name: 'Différencier', color: '#8F3A28', items: ['Fiche différenciée', 'Adaptation de texte'] },
   { name: 'Communiquer', color: '#2B4A7A', items: ['Message aux parents'] },
 ]
@@ -116,7 +117,7 @@ export default function HomePage() {
         .dark{background:linear-gradient(150deg,#D4A24C 0%,#C29335 55%,#B07F2A 100%);color:var(--navy);position:relative;overflow:hidden;}
         .dark .eyebrow{color:#4A3207;} .dark .eyebrow::before{background:var(--navy);}
         .dark .head h2{color:var(--navy);} .dark .head p{color:rgba(15,34,55,.86);}
-        .groups{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px;}
+        .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:40px;}
         .group{border-top:3px solid var(--c);background:rgba(255,255,255,.42);border-radius:0 0 12px 12px;padding:20px;}
         .group h4{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--c);margin-bottom:12px;}
         .group div{display:flex;flex-wrap:wrap;gap:8px;} .group span{font-size:14px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.75);color:var(--navy);}
@@ -169,6 +170,7 @@ export default function HomePage() {
               <a href="#apprenants">Apprenants</a>
               <a href="#enseignants">Enseignants</a>
               <a href="#direct">Classes en direct</a>
+            <Link href="/modules">Catalogue IA</Link>
               <Link href="/blog">Blog</Link>
             </div>
             <div className="nav-cta">
@@ -244,7 +246,7 @@ export default function HomePage() {
               <article className="pillar rev">
                 <div className="pillar-top" style={{ background: 'linear-gradient(150deg,#D4A24C,#B07F2A)', color: '#0F2237' }}><div className="ic" style={{ background: 'rgba(15,34,55,.12)' }}><TreePine size={22} strokeWidth={1.75} /></div><h3>Enseignants</h3><span>Préparation et évaluation</span></div>
                 <ul>
-                  <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Atelier Baobab</b> : 11 outils IA pour préparer, évaluer, différencier.</span></li>
+                  <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Atelier Baobab</b> : 14 outils IA pour concevoir, préparer, évaluer, différencier.</span></li>
                   <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Coach IA vocal</b> pour répéter une présentation.</span></li>
                   <li><Check size={16} strokeWidth={2.25} color="#B07F2A" /><span><b>Classe virtuelle</b> intégrée.</span></li>
                 </ul>
@@ -258,6 +260,7 @@ export default function HomePage() {
                 </ul>
               </article>
             </div>
+            <div className="rev" style={{ marginTop: 32 }}><Link href="/modules" className="btn btn-line">Explorer le catalogue de modules IA <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
           </div>
         </section>
 
@@ -295,7 +298,7 @@ export default function HomePage() {
 
         <section className="sec dark" id="enseignants">
           <div className="wrap">
-            <div className="head rev"><span className="eyebrow">Atelier Baobab</span><h2>Onze outils pour préparer, évaluer et différencier.</h2><p>Calibrés pour les classes nombreuses et les ressources limitées. Vous relisez, vous adaptez, vous imprimez.</p></div>
+            <div className="head rev"><span className="eyebrow">Atelier Baobab</span><h2>Quatorze outils pour concevoir, évaluer et différencier.</h2><p>De l’ingénierie pédagogique (déroulé, taxonomie de Bloom, Kirkpatrick) à la préparation de classe, avec vos propres documents comme référence. Vous relisez, vous adaptez, vous exportez en PDF ou en Word.</p></div>
             <div className="groups rev">
               {TOOL_GROUPS.map(g => (
                 <div key={g.name} className="group" style={{ ['--c' as string]: g.color }}>
@@ -349,7 +352,7 @@ export default function HomePage() {
               <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement en Afrique francophone.</p></div>
               <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Tuteur socratique</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
               <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur/mes-cours">Mes cours</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
-              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
+              <div><h5>Académie</h5><ul><li><Link href="/modules">Catalogue de modules IA</Link></li><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
             </div>
             <div className="foot-bot"><span>© 2026 EtagIA Académie</span><span>Afrique francophone</span></div>
           </div>

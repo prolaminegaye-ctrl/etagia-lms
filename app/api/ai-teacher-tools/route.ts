@@ -14,6 +14,7 @@ import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 type ToolId =
   | 'lesson-plan' | 'quiz' | 'worksheet' | 'rubric' | 'differentiation'
   | 'reading-text' | 'feedback' | 'report-comment' | 'parent-message' | 'exam' | 'project'
+  | 'sequence' | 'bloom' | 'kirkpatrick'
 
 // Outils qui exigent un texte collé par l'enseignant.
 const NEEDS_SOURCE: ToolId[] = ['differentiation', 'feedback']
@@ -34,7 +35,7 @@ ANCRAGE LOCAL OBLIGATOIRE :
 
 STYLE :
 - Français clair, direct, actionnable. Zéro remplissage, zéro généralité creuse.
-- Format texte structuré avec titres "# ", sous-titres "## " et listes "- " (pas de tableaux markdown, pas de code).
+- Format texte structuré avec titres "# ", sous-titres "## " et listes "- " (pas de code ; les tableaux markdown à barres verticales ne sont autorisés que lorsque la consigne les demande explicitement).
 - Réponds UNIQUEMENT avec le contenu demandé, sans préambule ("Voici...", "Bien sûr...") ni conclusion méta.`
 
 function toolPrompt(tool: ToolId, p: Record<string, string>): string {
@@ -243,6 +244,80 @@ Ce que les élèves présentent (oral, affiche, démonstration), réalisable san
 ## Évaluation
 3 critères observables avec indicateurs.`
 
+    case 'sequence':
+      return `Conçois un déroulé pédagogique complet (scénario d'une séquence d'enseignement ou de formation), prêt à animer et à exporter.
+${ctx}
+Durée totale : ${p.duration || '3h'}
+
+Structure exacte :
+# Déroulé pédagogique : [titre]
+## Fiche d'identité
+- Public et niveau : ...
+- Effectif : ...
+- Durée totale : ...
+- Modalité : présentiel, distanciel ou mixte
+- Prérequis : ...
+## Objectifs pédagogiques
+3 à 5 objectifs de la forme « À la fin de la séquence, l'apprenant sera capable de [verbe d'action observable] ... ».
+## Déroulé minuté
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par temps de la séquence :
+| Horaire | Durée | Phase | Activité de l'enseignant | Activité des apprenants | Méthode | Supports |
+Phases attendues dans l'ordre : accueil et cadrage, activation des acquis, découverte, application, synthèse, évaluation. La somme des durées doit égaler la durée totale. Supports réalistes avec des moyens limités.
+## Évaluation
+- Évaluation formative pendant la séquence : ...
+- Évaluation finale : ...
+- Critères de réussite : ...
+## Matériel et préparation
+Liste courte et réaliste.
+## Variantes et points de vigilance
+2 à 3 pistes pour une classe nombreuse, hétérogène ou sans équipement numérique.`
+
+    case 'bloom':
+      return `Rédige des objectifs pédagogiques selon la taxonomie de Bloom révisée (Anderson et Krathwohl) et vérifie l'alignement pédagogique (Biggs : objectifs, activités d'apprentissage, évaluation).
+${ctx}
+
+Structure exacte :
+# Objectifs et alignement pédagogique : [titre]
+## Objectifs pédagogiques
+4 à 6 objectifs numérotés, chacun de la forme « L'apprenant sera capable de [verbe d'action observable] ... » suivi du niveau de Bloom en gras (**Mémoriser**, **Comprendre**, **Appliquer**, **Analyser**, **Évaluer** ou **Créer**). Répartis les niveaux de façon réaliste pour le niveau indiqué, sans tout placer en bas de la taxonomie.
+## Tableau d'alignement
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par objectif :
+| Objectif | Niveau de Bloom | Activité d'apprentissage | Modalité d'évaluation | Critère de réussite |
+L'activité et l'évaluation doivent mobiliser le même niveau cognitif que l'objectif.
+## Vérification de l'alignement
+- Points alignés : ...
+- Écarts repérés et correction proposée : ...
+## Verbes d'action utiles
+Un court paragraphe par niveau de Bloom avec 4 verbes d'action.`
+
+    case 'kirkpatrick':
+      return `Conçois un dispositif d'évaluation d'une formation selon les quatre niveaux de Kirkpatrick, réaliste avec des moyens limités (papier, téléphone, WhatsApp, observation).
+${ctx}
+Horizon de suivi après la formation : ${p.duration || '3 mois'}
+
+Structure exacte :
+# Plan d'évaluation Kirkpatrick : [titre]
+## Niveau 1 · Réaction
+- Ce que l'on mesure : ...
+- Outil : questionnaire à chaud de 5 à 7 questions, à écrire.
+- Moment et seuil attendu : ...
+## Niveau 2 · Apprentissage
+- Ce que l'on mesure : ...
+- Outil : pré-test et post-test, quiz ou mise en situation. Propose 4 exemples d'items.
+- Moment et seuil attendu : ...
+## Niveau 3 · Comportement
+- Ce que l'on mesure : ...
+- Outil : grille d'observation sur le terrain de 3 à 4 critères observables, et entretien de suivi.
+- Moment : ...
+## Niveau 4 · Résultats
+- Indicateurs d'impact mesurables (éducatifs ou organisationnels) : ...
+- Sources de données et délai : ...
+## Synthèse et calendrier
+Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par niveau :
+| Niveau | Indicateur | Outil | Moment | Responsable |
+## Conseils de mise en œuvre
+2 à 3 conseils pour collecter les données sans équipement numérique et pour attribuer les résultats à la formation avec prudence.`
+
     default:
       return ctx
   }
@@ -265,7 +340,7 @@ export async function POST(req: NextRequest) {
     const tool = body?.tool as ToolId
     const sources = sanitizeSources(body?.sources)
     if (typeof sources === 'string') return NextResponse.json({ error: sources }, { status: 400 })
-    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation', 'reading-text', 'feedback', 'report-comment', 'parent-message', 'exam', 'project']
+    const VALID: ToolId[] = ['lesson-plan', 'quiz', 'worksheet', 'rubric', 'differentiation', 'reading-text', 'feedback', 'report-comment', 'parent-message', 'exam', 'project', 'sequence', 'bloom', 'kirkpatrick']
     if (!VALID.includes(tool)) {
       return NextResponse.json({ error: 'Outil inconnu' }, { status: 400 })
     }

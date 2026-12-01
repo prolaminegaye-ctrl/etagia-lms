@@ -3,6 +3,7 @@
 // archive zip de fichiers XML, que JSZip (déjà présent) sait produire.
 
 import JSZip from 'jszip'
+import { parseTable } from './export'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -27,11 +28,33 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/></w:pPr><w:rPr><w:b/><w:color w:val="8A6212"/><w:sz w:val="26"/></w:rPr></w:style>
 </w:styles>`
 
+function tableXml(rows: string[][]): string {
+  const cols = Math.max(...rows.map(r => r.length))
+  const w = Math.floor(9638 / cols)
+  const border = '<w:top w:val="single" w:sz="4" w:color="D9CFB8"/><w:left w:val="single" w:sz="4" w:color="D9CFB8"/><w:bottom w:val="single" w:sz="4" w:color="D9CFB8"/><w:right w:val="single" w:sz="4" w:color="D9CFB8"/>'
+  const cell = (t: string, head: boolean) =>
+    `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="F3E7C8"/>' : ''}</w:tcPr><w:p><w:pPr><w:spacing w:after="40"/></w:pPr>${runs(t, `${head ? '<w:b/>' : ''}<w:sz w:val="19"/>`)}</w:p></w:tc>`
+  const body = rows.map((r, k) => {
+    const cells = Array.from({ length: cols }, (_, i) => r[i] ?? '')
+    return `<w:tr>${k === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${cells.map(c => cell(c, k === 0)).join('')}</w:tr>`
+  }).join('')
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${border}<w:insideH w:val="single" w:sz="4" w:color="D9CFB8"/><w:insideV w:val="single" w:sz="4" w:color="D9CFB8"/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${Array.from({ length: cols }, () => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${body}</w:tbl><w:p/>`
+}
+
 /** Construit un .docx à partir du texte structuré (# / ## / - / **gras**) produit par l'IA. */
 export async function textToDocx(title: string, text: string): Promise<Blob> {
   const body: string[] = [para('Title', runs(title))]
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd()
+  const src = text.split('\n')
+  for (let i = 0; i < src.length; i++) {
+    const line = src[i].trimEnd()
+    if (line.trimStart().startsWith('|')) {
+      const block: string[] = []
+      while (i < src.length && src[i].trimStart().startsWith('|')) { block.push(src[i]); i++ }
+      i--
+      const rows = parseTable(block)
+      if (rows.length) body.push(tableXml(rows))
+      continue
+    }
     if (line.startsWith('# ')) body.push(para('Heading1', runs(line.slice(2))))
     else if (line.startsWith('## ')) body.push(para('Heading2', runs(line.slice(3))))
     else if (line.startsWith('- ')) body.push(para(null, runs('•  ' + line.slice(2)), '<w:ind w:left="500" w:hanging="260"/>'))

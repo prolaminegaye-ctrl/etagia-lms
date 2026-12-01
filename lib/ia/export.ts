@@ -16,13 +16,32 @@ function inline(s: string): string {
   return escapeHtml(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 }
 
-/** Convertit le texte structuré (# / ## / - / **gras**) produit par l'IA en HTML sûr. */
+/** Lignes de tableau markdown : « | a | b | » (la ligne de séparation « |---| » est ignorée). */
+export function parseTable(lines: string[]): string[][] {
+  return lines
+    .map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
+    .filter(cells => !cells.every(c => /^:?-{2,}:?$/.test(c)))
+}
+
+/** Convertit le texte structuré (# / ## / - / **gras** / tableaux |) produit par l'IA en HTML sûr. */
 export function textToHtml(text: string): string {
   const out: string[] = []
   let inList = false
   const closeList = () => { if (inList) { out.push('</ul>'); inList = false } }
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd()
+  const lines = text.split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd()
+    if (line.trimStart().startsWith('|')) {
+      closeList()
+      const block: string[] = []
+      while (i < lines.length && lines[i].trimStart().startsWith('|')) { block.push(lines[i]); i++ }
+      i--
+      const rows = parseTable(block)
+      if (rows.length) {
+        out.push('<table>' + rows.map((r, k) => `<tr>${r.map(c => k === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`).join('')}</tr>`).join('') + '</table>')
+      }
+      continue
+    }
     if (line.startsWith('# ')) { closeList(); out.push(`<h2>${inline(line.slice(2))}</h2>`) }
     else if (line.startsWith('## ')) { closeList(); out.push(`<h3>${inline(line.slice(3))}</h3>`) }
     else if (line.startsWith('- ')) {
@@ -54,6 +73,10 @@ const PRINT_CSS = `
   .muted { color: #6E6155; font-size: 10pt; }
   .ok { color: #0A8797; font-weight: 700; }
   svg { max-width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 10.5pt; }
+  th, td { border: 1px solid #D9CFB8; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #F3E7C8; color: #0F2237; font-weight: 700; }
+  tr { break-inside: avoid; }
   .foot { margin-top: 24px; padding-top: 8px; border-top: 1px solid #E5DCC8; font-size: 8.5pt; color: #6E6155; }
 `
 
