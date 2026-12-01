@@ -182,7 +182,7 @@ export default function MesCours() {
       )}
 
       {/* Course grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.25rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '1.25rem' }}>
         {filtered.map(course => (
           <div key={course.id} style={{ ...S.card, overflow: 'hidden', transition: 'box-shadow .2s, transform .2s' }}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 32px rgba(232,101,26,0.12)'; (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)' }}
@@ -201,7 +201,7 @@ export default function MesCours() {
                   </span>
                 </div>
               </div>
-              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1C1917', margin: '0 0 6px', lineHeight: 1.3 }}>{course.title}</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1C1917', margin: '0 0 6px', lineHeight: 1.3, minWidth: 0, overflowWrap: 'anywhere' }}>{course.title}</h3>
               {course.description && <p style={{ fontSize: '12px', color: '#78716C', margin: 0, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{course.description}</p>}
             </div>
 

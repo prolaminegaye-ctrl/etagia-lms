@@ -101,7 +101,7 @@ export default function FormateurPage() {
 
       {/* Reprendre + cours */}
       <div className="fm-cols" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 20, marginTop: 32 }}>
-        <section style={{ ...card, padding: 24 }}>
+        <section style={{ ...card, padding: 24, minWidth: 0 }}>
           <h2 style={{ fontSize: 20, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}><Clock size={20} strokeWidth={1.75} /> Reprendre</h2>
           {hist.length === 0 ? (
             <Empty icon={FileText} text="Vos productions de l’Atelier apparaîtront ici." href="/formateur/outils-ia" cta="Créer une première production" />
@@ -111,7 +111,7 @@ export default function FormateurPage() {
                 <Link key={h.id} href={`/formateur/outils-ia?tool=${h.tool}`} className="fm-row" style={row}>
                   <FileText size={18} strokeWidth={1.5} color="#8A6212" aria-hidden />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 500, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.title}</span>
+                    <span style={{ display: 'block', fontWeight: 500, fontSize: 15, overflowWrap: 'anywhere', whiteSpace: 'normal', lineHeight: 1.4 }}>{h.title}</span>
                     <span style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{new Date(h.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>
                   </span>
                   <ArrowRight size={15} color="var(--ink-soft)" aria-hidden />
@@ -121,7 +121,7 @@ export default function FormateurPage() {
           )}
         </section>
 
-        <section style={{ ...card, padding: 24 }}>
+        <section style={{ ...card, padding: 24, minWidth: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
             <h2 style={{ fontSize: 20, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 8 }}><BookOpen size={20} strokeWidth={1.75} /> Mes cours</h2>
             <Link href="/formateur/mes-cours" style={{ fontSize: 14, fontWeight: 600, color: '#8A6212', textDecoration: 'none' }}>Tout voir</Link>
@@ -134,7 +134,7 @@ export default function FormateurPage() {
                 <Link key={c.id} href="/formateur/mes-cours" className="fm-row" style={row}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, background: c.published ? '#1E7F74' : '#D4A24C', flexShrink: 0 }} aria-hidden />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 500, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.title}</span>
+                    <span style={{ display: 'block', fontWeight: 500, fontSize: 15, overflowWrap: 'anywhere', whiteSpace: 'normal', lineHeight: 1.4 }}>{c.title}</span>
                     <span style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{c.published ? 'Publié' : 'Brouillon'} · {c.modules} module{c.modules > 1 ? 's' : ''}</span>
                   </span>
                   <ArrowRight size={15} color="var(--ink-soft)" aria-hidden />
@@ -151,14 +151,14 @@ export default function FormateurPage() {
         .fm-tile{transition:transform .18s ease,box-shadow .18s ease;}
         .fm-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,34,55,.12);}
         .fm-row:hover{background:var(--surface-2);}
-        @media (max-width: 980px){ .fm-cols{grid-template-columns:1fr !important;} }
+        @media (max-width: 980px){ .fm-cols{grid-template-columns:minmax(0,1fr) !important;} }
         @media (prefers-reduced-motion: reduce){ .fm-tile{transition:none;} }
       `}</style>
     </div>
   )
 }
 
-const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ink)' }
+const row: React.CSSProperties = { minWidth: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', color: 'var(--ink)' }
 
 function Empty({ icon: Icon, text, href, cta }: { icon: LucideIcon; text: string; href: string; cta: string }) {
   return (

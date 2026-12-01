@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
-import { callClaude, extractJson, type ClaudeBlock, type ClaudeMessage } from '@/lib/ia/claude'
+import { callOpenAI, extractJson, type AIBlock, type AIMessage } from '@/lib/ia/openai'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Studio d'étude — l'équivalent d'un « carnet de notes IA » : l'apprenant
@@ -95,8 +95,8 @@ function sanitizeSources(raw: unknown): Source[] | string {
   return out
 }
 
-function sourceBlocks(sources: Source[]): ClaudeBlock[] {
-  const blocks: ClaudeBlock[] = []
+function sourceBlocks(sources: Source[]): AIBlock[] {
+  const blocks: AIBlock[] = []
   for (const s of sources) {
     if (s.kind === 'pdf') {
       blocks.push({ type: 'document', title: s.name, source: { type: 'base64', media_type: 'application/pdf', data: s.data } })
@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Les documents sont rattachés au premier message utilisateur.
-      const messages: ClaudeMessage[] = []
+      const messages: AIMessage[] = []
       history.forEach((m: { role: 'user' | 'assistant'; text: string }, i: number) => {
         if (i === 0 && m.role === 'user') {
           messages.push({ role: 'user', content: [...docs, { type: 'text', text: m.text }] })
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
         messages.unshift({ role: 'user', content: [...docs, { type: 'text', text: 'Voici mes documents.' }] })
       }
 
-      const r = await callClaude({
+      const r = await callOpenAI({
         system: `${BASE_SYSTEM}\n\nRéponds à la question de l'apprenant de façon pédagogique et concise (texte simple, listes "- " autorisées, pas de tableaux).`,
         messages,
         maxTokens: 1500,
@@ -169,7 +169,7 @@ export async function POST(req: NextRequest) {
       focus: String(body?.focus ?? '').slice(0, 300),
     }
 
-    const r = await callClaude({
+    const r = await callOpenAI({
       system: BASE_SYSTEM,
       messages: [{ role: 'user', content: [...docs, { type: 'text', text: instruction(action, opts) }] }],
       maxTokens: 4000,

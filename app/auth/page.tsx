@@ -182,6 +182,7 @@ export default function AuthPage() {
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <InputField label="Adresse email"  type="email"    value={loginEmail}    onChange={setLoginEmail}    placeholder="vous@exemple.com" icon="📧" />
               <InputField label="Mot de passe"   type="password" value={loginPassword} onChange={setLoginPassword} placeholder="••••••••"         icon="🔒" />
+              <a href="/auth/reinitialiser" style={{ fontSize: 14, color: "#83530D" }}>Mot de passe oublié ?</a>
               <button type="submit" disabled={loading} style={btnStyle}>
                 {loading ? <Spinner /> : '🔑 Se connecter'}
               </button>

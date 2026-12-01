@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
-import { friendlyAnthropicError } from '@/lib/ia/claude'
+import { friendlyOpenAIError, requestOpenAI, readOpenAIText } from '@/lib/ia/openai'
 import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -330,7 +330,7 @@ export async function POST(req: NextRequest) {
   if (guard) return guard
 
   try {
-    const apiKey = process.env.ANTHROPIC_API_KEY
+    const apiKey = process.env.OPENAI_API_KEY
     if (!apiKey) return NextResponse.json({ error: "Le service d'IA n'est pas configuré (clé d'accès absente sur le serveur)." }, { status: 500 })
 
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
@@ -361,30 +361,17 @@ export async function POST(req: NextRequest) {
       sourceText: String(body?.sourceText || '').slice(0, 4000),
     })
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 4500,
+    const response = await requestOpenAI({
+      maxTokens: 4500,
         system: sources.length
           ? `${AFRICA_CONTEXT}\n\nDOCUMENTS DE RÉFÉRENCE : l'enseignant fournit ses propres documents (programme, manuel, polycopié). Appuie-toi en priorité sur leur contenu, reprends leur vocabulaire et leurs notions, et ne contredis pas ce qu'ils affirment. N'invente aucun fait absent des documents ; si une information manque, reste général. Indique entre crochets la source utilisée quand c'est utile, par exemple [manuel.pdf].`
           : AFRICA_CONTEXT,
         messages: [{ role: 'user', content: sources.length ? [...sourceBlocks(sources), { type: 'text', text: userPrompt }] : userPrompt }],
-      }),
     })
 
-    if (!response.ok) {
-      console.error('Anthropic', response.status, (await response.text()).slice(0, 300))
-      return NextResponse.json({ error: friendlyAnthropicError(response.status) }, { status: response.status })
-    }
+    if (!response.ok) return NextResponse.json({ error: friendlyOpenAIError(response.status) }, { status: response.status })
 
-    const data = await response.json()
-    const text = (data.content?.[0]?.text || '').trim()
+    const text = await readOpenAIText(response)
 
     if (!text) {
       return NextResponse.json({ error: "Réponse vide de l'IA — réessayez." }, { status: 500 })
