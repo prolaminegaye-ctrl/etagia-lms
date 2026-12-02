@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js'
 import type { NextRequest } from 'next/server'
 import { AI_FEATURES_DISABLED, aiDisabledResponse, rateLimit, sameOriginOnly } from '@/lib/security'
 
+export const maxDuration = 60
+
 export async function POST(request: NextRequest) {
   const guard = sameOriginOnly(request) ?? rateLimit(request, 8)
   if (guard) return guard
@@ -45,14 +47,23 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(options),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(wolof ? 50000 : 20000),
     })
 
     if (audio.ok && audio.body) {
-      return new Response(audio.body, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, no-store' } })
+      // Attendre le fichier complet avant d'envoyer un succès au lecteur.
+      const bytes = await audio.arrayBuffer()
+      if (bytes.byteLength > 0) {
+        return new Response(bytes, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, no-store' } })
+      }
     }
-  } catch {
-    // Le navigateur peut prendre le relais si le service vocal est indisponible.
+    console.warn('Kocc Barma : synthèse vocale indisponible', { provider: wolof ? 'soynade' : 'openai', status: audio.status })
+  } catch (error) {
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      console.warn('Kocc Barma : délai de synthèse dépassé')
+      return Response.json({ error: 'La préparation de l’audio a pris trop de temps. Réessaie.' }, { status: 504 })
+    }
+    console.warn('Kocc Barma : échec de la synthèse vocale')
   }
 
   return Response.json({ error: 'Voix indisponible.' }, { status: 502 })
