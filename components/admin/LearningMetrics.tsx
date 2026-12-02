@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ComparisonChart, PilotageMotion } from './PilotageVisuals'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 
 type Row = { module: string; title: string; opened: number; completed: number }
@@ -42,11 +43,13 @@ export function LearningMetrics({ overview = false }: { overview?: boolean }) {
     {error ? <div className="admin-notice" role="status">{error} <button type="button" onClick={() => setAttempt(value => value + 1)}>Réessayer</button></div>
       : !rows ? <p role="status">Chargement des indicateurs…</p>
         : <>
-          <div className="admin-cards">
+          <PilotageMotion className="admin-cards">
             <div className="admin-card"><strong className="admin-number">{opened}</strong> Ouvertures enregistrées</div>
             <div className="admin-card"><strong className="admin-number">{completed}</strong> Fins déclarées</div>
             <div className="admin-card"><strong className="admin-number">{opened ? rate(completed, opened) + ' %' : '—'}</strong> Taux de fin déclaré</div>
-          </div>
+          </PilotageMotion>
+          <ComparisonChart title="Parcours ouverts sur la période" firstLabel="Ouvertures" secondLabel="Fins déclarées"
+            points={visible.filter(row => row.opened > 0).slice(0, overview ? 5 : undefined).map(row => ({ label: row.title, first: row.opened, second: row.completed }))} />
           {!overview && <div className="admin-card admin-table">
             {visible.length > 0 ? <table>
               <caption>Indicateurs par formation</caption>

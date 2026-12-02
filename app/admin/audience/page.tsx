@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { ComparisonChart } from '@/components/admin/PilotageVisuals'
 import PageHero from '@/components/PageHero'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
@@ -87,7 +88,6 @@ export default function AudiencePage() {
     return () => { annule = true }
   }, [jours])
 
-  const maxVues = Math.max(1, ...(data?.courbe ?? []).map((p) => p.vues))
 
   return (
     <>
@@ -102,6 +102,7 @@ export default function AudiencePage() {
           <button
             key={p}
             type="button"
+            aria-pressed={jours === p}
             onClick={() => setJours(p)}
             style={{
               padding: '7px 16px', borderRadius: '999px', fontSize: '13px', fontWeight: 700, cursor: 'pointer',
@@ -142,30 +143,8 @@ export default function AudiencePage() {
             ))}
           </div>
 
-          {/* Courbe */}
-          <div style={carte}>
-            <h2 style={{ margin: '0 0 16px', fontSize: '15px', fontWeight: 800 }}>Fréquentation</h2>
-            {data.courbe.length === 0 ? (
-              <p style={{ fontSize: '14px', color: 'var(--ink-mut, #5B6070)', margin: 0 }}>
-                Aucune visite enregistrée sur la période. Les données apparaîtront dès les premières visites après la mise en ligne.
-              </p>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: '4px', height: '150px', overflowX: 'auto' }}>
-                {data.courbe.map((p) => (
-                  <div key={p.jour} style={{ flex: '1 0 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                    <div
-                      title={`${p.jour} — ${p.vues} pages vues, ${p.visiteurs} visiteurs`}
-                      style={{
-                        width: '100%', height: `${Math.round((p.vues / maxVues) * 110)}px`, minHeight: '3px',
-                        background: 'var(--orange-700, #E8651A)', borderRadius: '4px 4px 0 0',
-                      }}
-                    />
-                    <span style={{ fontSize: '10px', color: 'var(--ink-mut, #5B6070)', whiteSpace: 'nowrap' }}>{dateCourte(p.jour)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <ComparisonChart key={jours} title="Fréquentation par jour" firstLabel="Pages vues" secondLabel="Sessions"
+            points={data.courbe.map(point => ({ label: dateCourte(point.jour), first: point.vues, second: point.visiteurs }))} />
 
           {/* Répartitions */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>

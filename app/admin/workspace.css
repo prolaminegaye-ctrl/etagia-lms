@@ -35,3 +35,27 @@ a.admin-card:hover{border-color:var(--admin-accent)}
 .admin-table :is(td,th){border-bottom:1px solid var(--line);text-align:left;padding:10px}
 .admin-table progress{width:90px;accent-color:var(--admin-accent)}
 @media(max-width:850px){.admin-workspace{display:block}.admin-nav{display:none;position:static;height:auto}.admin-nav[data-open=true]{display:block}.admin-menu{display:inline-flex;background:none;border:0;color:var(--ink);padding:4px}.admin-content{padding-top:16px}}
+
+/* Pilotage */
+.pilot-hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,54px);border-radius:24px;color:#f4faf8;background:radial-gradient(ellipse at 100% 0%,#376c63,transparent 58%),linear-gradient(125deg,#142c39,#1c3e45);margin-bottom:24px;box-shadow:0 12px 30px #172c3718}
+.pilot-hero h1{color:inherit;margin:0 0 12px;font-size:clamp(32px,5vw,52px);line-height:1.04}
+.pilot-hero p{color:#d8eae6;max-width:42rem;margin:0 0 18px;font-size:16px}
+.pilot-hero a{display:inline-block;background:#fff2d6;color:#203842;border-radius:9px;padding:10px 14px;font-weight:650;text-decoration:none}
+.pilot-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px);margin-bottom:18px;box-shadow:var(--shadow-card)}
+.pilot-panel-head,.pilot-bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pilot-panel-head{align-items:center;flex-wrap:wrap}
+.pilot-panel-head h2{margin:0;font-size:22px}
+.pilot-toggle{border:1px solid #c7d9d4;background:#edf6f3;color:#214c46;border-radius:8px;padding:7px 10px;cursor:pointer;font-weight:650}
+.pilot-legend{display:flex;gap:16px;flex-wrap:wrap;margin:15px 0;font-size:13px;font-weight:600;color:var(--ink-mut)}
+.pilot-legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:#326e63;margin-right:6px}
+.pilot-legend span:nth-child(2):before{background:#ad7437}
+.pilot-bars{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-height:430px;overflow:auto}
+.pilot-bar-label{font-size:13px;color:var(--ink);font-weight:600}
+.pilot-bar-label span+span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pilot-track{display:grid;gap:3px;background:#f1f5f4;border-radius:5px;padding:3px;margin-top:3px}
+.pilot-track span{height:5px;border-radius:4px;background:#326e63}
+.pilot-track span:nth-child(2){background:#ad7437}
+.pilot-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pilot-heat{width:100%;border-spacing:4px;table-layout:fixed;font-size:12px;text-align:center}
+.pilot-heat td{border-radius:5px;padding:6px 1px;font-variant-numeric:tabular-nums}
+.pilot-heat th{text-align:center;font-size:10px}

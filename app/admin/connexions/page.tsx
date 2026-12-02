@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { PilotageMotion } from '@/components/admin/PilotageVisuals'
 import PageHero from '@/components/PageHero'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 
@@ -74,14 +75,6 @@ export default function ConnexionsPage() {
     heatmap[day][slot]++
   }
   const maxHeat = Math.max(1, ...heatmap.flat())
-  const heatColor = (v: number) => {
-    if (v === 0) return '#E7E5E4'
-    const ratio = v / maxHeat
-    if (ratio > 0.75) return '#EA580C'
-    if (ratio > 0.5) return '#F97316'
-    if (ratio > 0.25) return '#FB923C'
-    return '#FED7AA'
-  }
   const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
 
   return (
@@ -103,19 +96,17 @@ export default function ConnexionsPage() {
         </div>
       )}
 
-      {/* Heatmap réelle */}
-      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px', padding: '1.5rem', marginBottom: '1.5rem' }}>
-        <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--ink)', marginBottom: '4px' }}>Heatmap des connexions</div>
-        <div style={{ fontSize: '12px', color: 'var(--ink-mut)', marginBottom: '12px' }}>Basée sur le journal réel — tranches de 3h, 0h → 24h</div>
-        {heatmap.map((row, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '3px', marginBottom: '3px' }}>
-            <span style={{ fontSize: '10px', color: 'var(--ink-mut)', width: '26px', flexShrink: 0 }}>{JOURS[i]}</span>
-            {row.map((v, h) => (
-              <div key={h} title={`${v} connexion(s)`} style={{ flex: 1, height: '16px', borderRadius: '2px', background: heatColor(v) }} />
-            ))}
-          </div>
-        ))}
-      </div>
+      <PilotageMotion className="pilot-panel">
+        <h2>Fréquence des connexions</h2>
+        <p>Inscriptions et connexions par créneau horaire, dans le fuseau de votre navigateur.</p>
+        {loading ? <p role="status">Chargement…</p> : denied ? null : <div className="admin-table"><table className="pilot-heat">
+          <caption className="pilot-sr">Événements par jour et par créneau de trois heures</caption>
+          <thead><tr><th scope="col">Jour</th>{Array.from({ length: 8 }, (_, i) => <th scope="col" key={i}>{i * 3} h</th>)}</tr></thead>
+          <tbody>{heatmap.map((row, i) => <tr key={JOURS[i]}>
+            <th scope="row">{JOURS[i]}</th>{row.map((value, slot) => <td key={slot} style={{ background: value ? `rgba(46,111,99,${.16 + .40 * value / maxHeat})` : '#f1f5f4', color: '#172c37' }}>{value}</td>)}
+          </tr>)}</tbody>
+        </table></div>}
+      </PilotageMotion>
 
       {/* Journal */}
       <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px', overflow: 'hidden' }}>
