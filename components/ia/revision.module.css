@@ -1,0 +1,26 @@
+.panel{padding:clamp(16px,4vw,30px);margin-top:16px;border:1px solid #d5e6e3;border-radius:20px;background:#fff;color:#203a40}
+.panel h2,.panel h3{margin:0 0 12px;color:#213e44}
+.panel h2,.panel li,.heading,.actions,.secondary{display:flex;align-items:center;gap:8px}
+.panel form{display:grid;gap:12px}
+.panel label{display:grid;gap:6px;font-weight:650}
+.panel textarea,.drop input{max-width:100%;font:inherit}
+.panel textarea{width:100%;box-sizing:border-box;border:1px solid #aebfbe;border-radius:10px;padding:10px;background:#fff;color:#203a40}
+.panel small,.note{font-size:.84rem;color:#486268;font-weight:400}
+.drop{padding:14px;border:1px dashed #729591;border-radius:12px;background:#f1f8f6}
+.file{font-weight:650;overflow-wrap:anywhere;min-width:0}
+.heading,.actions{flex-wrap:wrap;justify-content:space-between}
+.primary,.secondary{width:fit-content;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:650}
+.primary{border:1px solid #255e59;background:#255e59;color:white}
+.secondary{border:1px solid #c5d9d5;background:#f5faf9;color:#244b48}
+.primary:disabled,.secondary:disabled{opacity:.55;cursor:default}
+.progress{padding:14px;margin:12px 0;background:#f4f8ef;border-radius:12px}
+.progress progress{width:min(100%,320px);accent-color:#386354}
+.progress ul{padding:0;display:grid;gap:8px}
+.progress li{flex-wrap:wrap}
+.progress li small{margin-left:auto}
+.dialogue{max-height:55vh;overflow:auto;display:grid;gap:12px;padding:4px;margin:12px 0}
+.dialogue p{white-space:pre-wrap;overflow-wrap:anywhere}
+.answer,.tutor{border-radius:11px;padding:11px 14px;margin:0 0 8px}
+.answer{background:#edf4fc}
+.tutor{background:#f5f4ed}
+.error{color:#8e3023}

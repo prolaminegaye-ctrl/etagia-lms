@@ -1,5 +1,6 @@
 'use client'
 
+import { RevisionDocument } from '@/components/ia/RevisionDocument'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { plainGeneratedText } from '@/lib/ia/export'
 import { useEffect, useRef, useState } from 'react'
@@ -85,6 +86,7 @@ function Typing() {
 
 export default function TutorPage() {
   const [msgs, setMsgs] = useState<Msg[]>([])
+  const [revisionMode, setRevisionMode] = useState(false)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [niveau, setNiveau] = useState(NIVEAUX[2])
@@ -239,6 +241,16 @@ export default function TutorPage() {
       </div>
 
       {speech.error && <p role="status">{speech.error}</p>}
+      <div role="group" aria-label="Mode de tutorat" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+        {[false, true].map(mode => <button key={String(mode)} type="button" aria-pressed={revisionMode === mode} disabled={loading}
+          onClick={() => { speech.stop(); setRevisionMode(mode) }}
+          style={{ padding: '9px 14px', borderRadius: 10, border: '1px solid var(--line)', background: revisionMode === mode ? '#255e59' : 'var(--surface)', color: revisionMode === mode ? '#fff' : 'var(--ink)', fontWeight: 650 }}>
+          {mode ? 'Réviser un document' : 'Tutorat libre'}
+        </button>)}
+      </div>
+      <div hidden={!revisionMode}><RevisionDocument level={niveau} language={language} active={revisionMode} /></div>
+
+      {!revisionMode && <>
 
       {/* Zone principale */}
       <div style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: 22, display: 'flex', flexDirection: 'column', gap: 14, minHeight: 360 }}>
@@ -310,6 +322,7 @@ export default function TutorPage() {
         </form>
         <p style={{ fontSize: 12, color: 'var(--ink-soft)', marginTop: 8, textAlign: 'center' }}>Chaque échange rapporte des points d’expérience. L’IA peut se tromper : vérifie avec ton enseignant ou dans tes cours.</p>
       </div>
+      </>}
     </div>
   )
 }
