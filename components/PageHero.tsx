@@ -11,7 +11,7 @@ interface PageHeroProps {
 
 export default function PageHero({ eyebrow, title, subtitle, actions, stats }: PageHeroProps) {
   return (
-    <div style={{ marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid var(--line)' }}>
+    <div data-page-hero style={{ marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid var(--line)' }}>
       {eyebrow && <div style={{ fontSize: 14, color: 'var(--orange-700)', fontWeight: 500, marginBottom: 8, fontFamily: 'var(--sans)' }}>{eyebrow}</div>}
       <h1 style={{ fontSize: 32, fontWeight: 500, color: 'var(--ink)', letterSpacing: '-0.02em', fontFamily: 'var(--serif)' }}>{title}</h1>
       {subtitle && <p style={{ color: 'var(--ink-mut)', fontSize: 16, marginTop: 8, maxWidth: 560, lineHeight: 1.6, fontFamily: 'var(--sans)' }}>{subtitle}</p>}
