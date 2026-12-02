@@ -1,5 +1,6 @@
 'use client'
 
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { plainGeneratedText } from '@/lib/ia/export'
 // Coach IA vocal : explique un cours à voix haute, aide à préparer une
 // présentation et donne des conseils pédagogiques. La voix est la synthèse
@@ -49,7 +50,7 @@ export default function CoachIA({ role, courseTitle, context }: { role: Role; co
     setLoading(true); setError(null); setInput('')
 
     try {
-      const res = await fetch('/api/ai-tutor', {
+      const res = await authenticatedFetch('/api/ai-tutor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,5 +1,6 @@
+import { aiQuotaGuard } from '@/lib/etagia-access'
 import { NextRequest, NextResponse } from 'next/server'
-import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { sameOriginOnly, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
 import { friendlyOpenAIError, requestOpenAI } from '@/lib/ia/openai'
 
 // ── Prompts serveur par mode ──────────────────────────────────────────────
@@ -79,7 +80,7 @@ function resolveSystem(body: { mode?: string; system?: string; context?: string;
 export async function POST(req: NextRequest) {
   if (AI_FEATURES_DISABLED) return aiDisabledResponse()
 
-  const guard = sameOriginOnly(req) ?? rateLimit(req, 20)
+  const guard = sameOriginOnly(req) ?? await aiQuotaGuard(req, 'tutor')
   if (guard) return guard
 
   try {

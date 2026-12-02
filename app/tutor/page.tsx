@@ -1,5 +1,6 @@
 'use client'
 
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { plainGeneratedText } from '@/lib/ia/export'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
@@ -130,7 +131,7 @@ export default function TutorPage() {
     setInput(''); setLoading(true); setError(null); speech.stop()
 
     try {
-      const res = await fetch('/api/ai-tutor', {
+      const res = await authenticatedFetch('/api/ai-tutor', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

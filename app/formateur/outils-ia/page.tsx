@@ -1,4 +1,5 @@
 'use client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays, Hammer, BookText, ListChecks, FileText, Table2, MessageSquareText, ReceiptText, PencilLine, Shapes, Mail,
@@ -187,7 +188,7 @@ export default function AtelierBaobabPage() {
     setLoading(true); setError(null); setResult(null)
     try {
       const sources = useDocs ? docs.map(d => d.kind === 'pdf' ? { name: d.name, kind: 'pdf' as const, data: d.data } : { name: d.name, kind: 'text' as const, text: d.text }) : []
-      const res = await fetch('/api/ai-teacher-tools', {
+      const res = await authenticatedFetch('/api/ai-teacher-tools', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tool: tool.id, subject, level, country, classSize, duration, count, points, extra, sourceText, sources }),
       })

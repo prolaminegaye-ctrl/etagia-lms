@@ -2,28 +2,21 @@
 
 import { ArrowLeft, ArrowUpRight, Clock3 } from 'lucide-react'
 import styles from './catalogue.module.css'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
+import type { modules as catalogueModules } from '@/lib/catalogue-modules'
 import { useEffect, useState } from 'react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 const origin = 'https://academie.edpedago.com'
-const modules = [
-  ['formations/comprendre-ia', 'Comprendre l’IA et savoir lui parler', '96 min · 7 étapes', 'Fondamentaux'],
-  ['formations/collaborer-ia', 'Collaborer avec l’IA', '90 min · 7 étapes', 'Fondamentaux'],
-  ['formations/ingenierie-pedagogique', 'Ingénierie pédagogique et supports', '96 min · 7 étapes', 'Pédagogie'],
-  ['formations/evaluer-ia', 'Évaluer à l’ère de l’IA', '85 min · 7 étapes', 'Pédagogie'],
-  ['formations/gouvernance-charte', 'Gouvernance et charte IA', '97 min · 7 étapes', 'Responsabilité et gouvernance'],
-  ['formations/ia-responsable-5h', 'IA responsable', '5 h · 6 séquences', 'Responsabilité et gouvernance'],
-  ['formations/ia-au-travail', 'L’IA au travail', '6 h 30 · 8 modules', 'Pratique professionnelle'],
-  ['formations/apprendre-avec-ia', 'Apprendre avec l’IA, sans perdre son jugement', '2 h · 5 étapes', 'Fondamentaux'],
-  ['formations/enseigner-avec-ia', 'Enseigner avec l’IA, en gardant la main', '2 h · 5 étapes', 'Pédagogie'],
-  ['parcours-ia-2h', 'Compétences IA UNESCO, le parcours complet', '2 h · 6 modules', 'Pédagogie'],
-  ['masterclass-ia', 'Masterclass IA en formation', '45 min · 15 modules', 'Pédagogie'],
-  ['defi-ia', 'Défi IA', '20 min · 15 questions', 'Fondamentaux'],
-] as const
-
 type Progress = { module: string; opened_at: string; completed_at: string | null }
 
 export default function CatalogueIA() {
+  const [moduleLinks, setModuleLinks] = useState<Record<string, string>>({})
+  const [modules, setModules] = useState<typeof catalogueModules | []>([])
+  const [access, setAccess] = useState('loading')
+  const [requests, setRequests] = useState<{ user_id: string; email: string; status: string }[]>([])
+  const [catalogueError, setCatalogueError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [account, setAccount] = useState('')
   const [progress, setProgress] = useState<Record<string, Progress>>({})
   const [message, setMessage] = useState('')
@@ -59,6 +52,41 @@ export default function CatalogueIA() {
     return () => { active = false; data.subscription.unsubscribe() }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    setAccess('loading')
+    setModules([])
+    setRequests([])
+    setCatalogueError('')
+    if (!account) { setAccess('anonymous'); return }
+    void authenticatedFetch('/api/catalogue-access', { cache: 'no-store' }).then(async response => {
+      if (!response.ok) throw new Error()
+      const result = await response.json()
+      if (!active) return
+      setAccess(result.status)
+      setModules(result.modules ?? [])
+      setModuleLinks(result.links ?? {})
+      setRequests(result.requests ?? [])
+      if (result.requestsUnavailable) setCatalogueError('Les demandes d’accès sont momentanément indisponibles.')
+    }).catch(() => { if (active) setAccess('unavailable') })
+    return () => { active = false }
+  }, [account])
+
+  async function updateAccess(userId?: string, status?: 'approved' | 'denied') {
+    setBusy(true)
+    setCatalogueError('')
+    try {
+      const response = await authenticatedFetch('/api/catalogue-access', userId
+        ? { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId, status }) }
+        : { method: 'POST' })
+      if (!response.ok) throw new Error()
+      const result = await response.json()
+      if (userId) setRequests(rows => rows.map(row => row.user_id === userId ? { ...row, status: result.status } : row))
+      else setAccess(result.status)
+    } catch { setCatalogueError('La mise à jour a échoué. Réessayez.') }
+    finally { setBusy(false) }
+  }
+
   async function save(module: string, complete: boolean) {
     if (!account || !available || pending) return
     setPending(module)
@@ -79,6 +107,22 @@ export default function CatalogueIA() {
     finally { setPending(null) }
   }
 
+  if (access !== 'approved' && access !== 'owner') {
+    return <main className={styles.page}>
+      <a href="/" className={styles.back}>Retour à ETAGIA</a>
+      <header className={styles.hero}><h1>Catalogue formation IA</h1>
+        <p className={styles.intro}>L’accès aux formations est accordé sur demande.</p>
+        {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter</a>}
+        {access === 'new' && <button className={styles.heroLink} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès</button>}
+        {access === 'loading' && <p className={styles.progress} role="status">Vérification de l’accès…</p>}
+        {access === 'pending' && <p className={styles.progress}>Votre demande est en attente de validation.</p>}
+        {access === 'denied' && <p className={styles.progress}>Votre demande d’accès a été refusée.</p>}
+        {access === 'unavailable' && <p className={styles.progress}>L’accès au catalogue n’a pas pu être vérifié.</p>}
+        {catalogueError && <p className={styles.progress} role="status">{catalogueError}</p>}
+      </header>
+    </main>
+  }
+
   const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '')
   const results = modules.filter(([, title, , theme]) =>
     (!category || theme === category) && normalize(title).includes(normalize(query.trim()))
@@ -94,6 +138,16 @@ export default function CatalogueIA() {
         {account && available ? <p className={styles.progress}>{Object.values(progress).filter(row => row.completed_at).length} / {modules.length} formations déclarées terminées</p>
           : !account && <a className={styles.heroLink} href="/auth">Se connecter pour suivre mes formations</a>}
       </header>
+      {access === 'owner' && <section aria-label="Demandes d’accès au catalogue">
+        <h2>Demandes d’accès</h2>
+        {catalogueError && <p role="status">{catalogueError}</p>}
+        {requests.length === 0 && <p>Aucune demande pour le moment.</p>}
+        {requests.map(row => <article className={styles.course} key={row.user_id}>
+          <p>{row.email} · {row.status === 'approved' ? 'Autorisé' : row.status === 'denied' ? 'Refusé' : 'En attente'}</p>
+          {row.status !== 'approved' && <button disabled={busy} className={styles.complete} onClick={() => void updateAccess(row.user_id, 'approved')}>Autoriser</button>}
+          {row.status !== 'denied' && <button disabled={busy} className={styles.complete} onClick={() => void updateAccess(row.user_id, 'denied')}>{row.status === 'approved' ? 'Retirer l’accès' : 'Refuser'}</button>}
+        </article>)}
+      </section>}
       <div className={styles.toolbar}>
         <label className={styles.field}>Rechercher une formation
           <input type="search" placeholder="Titre de la formation" value={query} onChange={event => setQuery(event.target.value)} />
@@ -117,7 +171,7 @@ export default function CatalogueIA() {
             <p className={styles.meta}><Clock3 size={16} aria-hidden /> {duration}</p>
             {account && available && <p className={styles.progress}>{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
             <div className={styles.actions}>
-              <a className={styles.open} href={origin + '/' + module + '/'} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir la formation ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir la formation <ArrowUpRight size={16} aria-hidden /></a>
+              <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir la formation ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir la formation <ArrowUpRight size={16} aria-hidden /></a>
               {available && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminée</button>}
             </div>
           </article>
