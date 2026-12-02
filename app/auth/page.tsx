@@ -224,7 +224,7 @@ export default function AuthPage() {
             En continuant, vous acceptez nos{' '}
             <span style={{ color: 'var(--gold-700)', cursor: 'pointer' }}>Conditions d&apos;utilisation</span>
             {' '}et notre{' '}
-            <span style={{ color: 'var(--gold-700)', cursor: 'pointer' }}>Politique de confidentialité</span>.
+            <span style={{ color: 'var(--gold-700)', cursor: 'pointer' }}>Politique de confidentialité</span>. Le pays approximatif de votre connexion peut être enregistré dans le journal d’activité.
           </p>
         </div>
       </div>

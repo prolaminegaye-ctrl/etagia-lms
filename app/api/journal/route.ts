@@ -79,11 +79,18 @@ export async function POST(req: NextRequest) {
     const ipReelle = ipDeLaRequete(req)
     const ip = EVENEMENTS_SECURITE.has(event) ? ipReelle : tronquerIp(ipReelle)
 
+    const metadata = { ...corps.metadata }
+    delete metadata.pays_estime
+    if (event === 'login' || event === 'signup') {
+      const country = req.headers.get('x-vercel-ip-country')
+      if (country && /^[A-Z]{2}$/.test(country)) metadata.pays_estime = country
+    }
+
     await clientService().from('activity_log').insert({
       user_id: userId,
       email,
       event,
-      metadata: corps.metadata ?? {},
+      metadata,
       ip,
       user_agent: req.headers.get('user-agent'),
     })

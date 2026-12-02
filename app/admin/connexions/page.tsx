@@ -1,17 +1,19 @@
 'use client'
 import { useEffect, useState } from 'react'
 import PageHero from '@/components/PageHero'
-import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 
 type ActivityRow = {
   id: string
-  user_id: string
+  user_id: string | null
   email: string | null
   event: string
-  metadata: Record<string, unknown> | null
+  country: string | null
   user_agent: string | null
   created_at: string
 }
+
+const countryNames = new Intl.DisplayNames(['fr'], { type: 'region' })
 
 const EVENT_LABEL: Record<string, { label: string; color: string }> = {
   login: { label: '🔑 Connexion', color: 'var(--turq-700)' },
@@ -41,24 +43,22 @@ export default function ConnexionsPage() {
   const [filtre, setFiltre] = useState('')
 
   useEffect(() => {
-    if (!isSupabaseConfigured) { setLoading(false); return }
-    const supabase = getSupabase()
-    ;(async () => {
-      const since = new Date(Date.now() - 5 * 60 * 1000).toISOString()
-      const [{ data: activity, error }, { count: online }] = await Promise.all([
-        supabase.from('activity_log').select('id, user_id, email, event, metadata, user_agent, created_at').order('created_at', { ascending: false }).limit(300),
-        supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('last_active', since),
-      ])
-      if (error) setDenied(true)
-      setRows(activity ?? [])
+    const controller = new AbortController()
+    void authenticatedFetch('/api/admin/connections', { signal: controller.signal }).then(async response => {
+      if (!response.ok) throw new Error()
+      const { rows, online } = await response.json()
+      if (controller.signal.aborted) return
+      setRows(rows)
       setOnlineCount(online ?? 0)
-      setLoading(false)
-    })()
+    }).catch(() => { if (!controller.signal.aborted) setDenied(true) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
   }, [])
 
   const filtered = rows.filter((r) =>
     (r.email ?? '').toLowerCase().includes(filtre.toLowerCase()) ||
-    r.event.toLowerCase().includes(filtre.toLowerCase())
+    r.event.toLowerCase().includes(filtre.toLowerCase()) ||
+    Boolean(r.country && countryNames.of(r.country)?.toLowerCase().includes(filtre.toLowerCase()))
   )
 
   const todayCount = rows.filter((r) => new Date(r.created_at).toDateString() === new Date().toDateString()).length
@@ -89,7 +89,7 @@ export default function ConnexionsPage() {
       <PageHero
         eyebrow="Administration"
         title="Connexions & Activité"
-        subtitle="Journal réel — qui s'est connecté, qui a fait quoi, quand."
+        subtitle="Journal des comptes et des événements. Le pays est estimé depuis la connexion pour les nouvelles inscriptions et connexions."
         stats={[
           { value: String(onlineCount), label: 'Connectés maintenant' },
           { value: String(todayCount), label: 'Événements aujourd\'hui' },
@@ -99,7 +99,7 @@ export default function ConnexionsPage() {
 
       {denied && (
         <div style={{ padding: '1rem 1.25rem', borderRadius: '12px', background: 'var(--orange-50)', color: 'var(--orange-700)', fontSize: '13px', marginBottom: '1.5rem' }}>
-          ⚠️ Ce compte n&apos;a pas le rôle admin ou n&apos;est pas connecté : le journal complet est réservé aux administrateurs.
+          Impossible de charger le journal. Vérifiez votre session administrateur et réessayez.
         </div>
       )}
 
@@ -135,7 +135,7 @@ export default function ConnexionsPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  {['Utilisateur', 'Événement', 'Appareil', 'Date'].map(h => (
+                  {['Utilisateur', 'Événement', 'Pays estimé', 'Appareil', 'Date'].map(h => (
                     <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: '10px', fontWeight: 700, color: 'var(--ink-mut)', textTransform: 'uppercase', letterSpacing: '.06em', background: '#FAFAF9', borderBottom: '1px solid var(--line)' }}>{h}</th>
                   ))}
                 </tr>
@@ -150,10 +150,11 @@ export default function ConnexionsPage() {
                           <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--orange-50)', color: 'var(--orange-700)', fontWeight: 800, fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             {(r.email || '?')[0].toUpperCase()}
                           </div>
-                          <span style={{ fontSize: '12px', color: 'var(--ink)' }}>{r.email || r.user_id.slice(0, 8)}</span>
+                          <span style={{ fontSize: '12px', color: 'var(--ink)' }}>{r.email || r.user_id?.slice(0, 8) || 'Compte non associé'}</span>
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', fontSize: '12px', fontWeight: 600, color: meta.color }}>{meta.label}</td>
+                      <td style={{ padding: '12px 14px', fontSize: '12px' }}>{r.country ? countryNames.of(r.country) : 'Non disponible'}</td>
                       <td style={{ padding: '12px 14px', fontSize: '14px' }}>{deviceOf(r.user_agent)}</td>
                       <td style={{ padding: '12px 14px', fontSize: '12px', color: 'var(--ink)' }}>{new Date(r.created_at).toLocaleString('fr-FR')}</td>
                     </tr>
