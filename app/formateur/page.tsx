@@ -6,6 +6,7 @@ import {
   Clock, type LucideIcon,
 } from 'lucide-react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
+import PedagogieBandeau from '@/components/formateur/PedagogieBandeau'
 import { lireListeCours, normaliserCours, type CarteCours } from '@/lib/cours/normaliser'
 
 const NAVY = '#0F2237', GOLD = '#D4A24C'
@@ -76,6 +77,8 @@ export default function FormateurPage() {
           </dl>
         </div>
       </section>
+
+      <PedagogieBandeau />
 
       {/* Démarrer un outil */}
       <section style={{ marginTop: 32 }}>
