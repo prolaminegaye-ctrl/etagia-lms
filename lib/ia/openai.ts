@@ -13,7 +13,7 @@ export type AIBlock =
 
 export type AIMessage = { role: 'user' | 'assistant'; content: string | AIBlock[] }
 
-export function requestOpenAI(opts: { system: string; messages: AIMessage[]; maxTokens: number; stream?: boolean; json?: boolean }) {
+export function requestOpenAI(opts: { system: string; messages: AIMessage[]; maxTokens: number; stream?: boolean; json?: boolean; language?: 'fr' | 'wo' }) {
   const apiKey = process.env.OPENAI_API_KEY?.trim()
   if (!apiKey) return Promise.resolve(new Response(null, { status: 503 }))
   const input = opts.messages.map(message => ({
@@ -31,7 +31,8 @@ export function requestOpenAI(opts: { system: string; messages: AIMessage[]; max
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
     body: JSON.stringify({
       model: process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna',
-      instructions: opts.system + "\nÉcris dans un français direct et naturel, avec des exemples concrets quand ils aident. Évite les introductions de remplissage, les formules répétitives, les émojis décoratifs et toute mention de l’outil générateur. Conserve les sources utiles et respecte le format demandé.", input, max_output_tokens: opts.maxTokens,
+      instructions: opts.system + (opts.language === 'wo' ? '\nÉcris dans un wolof naturel et direct.' : '\nÉcris dans un français direct et naturel.') + ' Utilise des exemples concrets quand ils aident. Évite les introductions de remplissage, les formules répétitives, les émojis décoratifs et toute mention de l’outil générateur. Conserve les sources utiles et respecte le format demandé.',
+      input, max_output_tokens: opts.maxTokens,
       stream: opts.stream ?? false, store: false,
       ...(opts.json && { text: { format: { type: 'json_object' } } }),
     }),
