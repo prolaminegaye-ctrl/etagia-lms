@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import PageHero from '@/components/PageHero'
+import { PilotageMotion } from '@/components/admin/PilotageVisuals'
 import { LearningMetrics } from '@/components/admin/LearningMetrics'
 
 const shortcuts = [
@@ -13,13 +13,12 @@ const shortcuts = [
 
 export default function AdminDashboard() {
   return <>
-    <PageHero title="Vue d’ensemble" subtitle="Pilotez les accès, l’activité pédagogique et les paiements d’ETAGIA." />
+    <PilotageMotion className="pilot-hero"><h1>Vue d’ensemble</h1><p>Suivez l’activité pédagogique, les accès et les paiements d’ETAGIA.</p><Link href="/admin/analytics">Ouvrir le suivi des apprentissages →</Link></PilotageMotion>
     <h2>Activité pédagogique sur 30 jours</h2>
     <LearningMetrics overview />
-    <p><Link href="/admin/analytics">Analyser la progression par formation →</Link></p>
     <h2>Accès rapides</h2>
-    <div className="admin-cards">{shortcuts.map(([href, label, description]) =>
+    <PilotageMotion className="admin-cards">{shortcuts.map(([href, label, description]) =>
       <Link href={href} className="admin-card" key={href}><h3>{label} →</h3><p>{description}</p></Link>
-    )}</div>
+     )}</PilotageMotion>
   </>
 }
