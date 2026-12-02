@@ -26,7 +26,9 @@ export async function POST(request: NextRequest) {
     const wolof = body?.language === 'wo'
     if (!input || input.length > (wolof ? 300 : 2000)) return Response.json({ error: 'Texte invalide.' }, { status: 400 })
 
-    const apiKey = wolof ? process.env.SOYNADE_API_KEY : process.env.OPENAI_API_KEY
+    const apiKey = wolof
+      ? process.env.SOYNADE_API_KEY?.trim() || process.env.SOYNADE_API?.trim()
+      : process.env.OPENAI_API_KEY?.trim()
     if (!apiKey) return Response.json({ error: 'Voix indisponible.' }, { status: 503 })
 
     const endpoint = wolof ? 'https://api.soynade.ai/v1/text-to-speech' : 'https://api.openai.com/v1/audio/speech'
