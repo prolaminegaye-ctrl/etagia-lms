@@ -103,7 +103,7 @@ export default function ConnexionsPage() {
           <caption className="pilot-sr">Événements par jour et par créneau de trois heures</caption>
           <thead><tr><th scope="col">Jour</th>{Array.from({ length: 8 }, (_, i) => <th scope="col" key={i}>{i * 3} h</th>)}</tr></thead>
           <tbody>{heatmap.map((row, i) => <tr key={JOURS[i]}>
-            <th scope="row">{JOURS[i]}</th>{row.map((value, slot) => <td key={slot} style={{ background: value ? `rgba(46,111,99,${.16 + .40 * value / maxHeat})` : '#f1f5f4', color: '#172c37' }}>{value}</td>)}
+            <th scope="row">{JOURS[i]}</th>{row.map((value, slot) => <td key={slot} style={{ background: value ? `rgba(180,86,67,${.16 + .40 * value / maxHeat})` : '#f8f0ea', color: '#382635' }}>{value}</td>)}
           </tr>)}</tbody>
         </table></div>}
       </PilotageMotion>
