@@ -1,3 +1,4 @@
+import { isVerifiedOwner } from '@/lib/owner-account'
 import { NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { safeEqual } from '@/lib/security'
@@ -33,7 +34,7 @@ export async function estRequeteAdmin(req: NextRequest): Promise<boolean> {
       const user = data?.user
       if (!error && user) {
         const email = (user.email ?? '').toLowerCase()
-        if (ADMIN_EMAILS.includes(email)) return true
+        if (isVerifiedOwner(user) || ADMIN_EMAILS.includes(email)) return true
         const { data: profile } = await admin
           .from('profiles')
           .select('role')

@@ -1,3 +1,4 @@
+import { isVerifiedOwner } from '@/lib/owner-account'
 import { clientService } from '@/lib/serverAuth'
 
 export async function verifiedAccount(request: Request) {
@@ -9,9 +10,7 @@ export async function verifiedAccount(request: Request) {
   const email = data.user?.email?.trim().toLowerCase()
   if (error || !data.user?.email_confirmed_at || !email) return null
 
-  const ownerEmails = (process.env.ETAGIA_OWNER_EMAILS ?? '').split(',').map(value => value.trim().toLowerCase())
-  const owner = email === 'prolaminegaye@gmail.com' || ownerEmails.includes(email)
-  return { id: data.user.id, email, owner, db }
+  return { id: data.user.id, email, owner: isVerifiedOwner(data.user), db }
 }
 
 const limits = { studio: 1, atelier: 1, course: 1, tutor: 3, market: 2, voice: 8 } as const

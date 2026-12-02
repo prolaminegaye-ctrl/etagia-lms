@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 
 type Etat = 'verification' | 'autorise' | 'non_connecte' | 'refuse'
 
@@ -30,31 +30,13 @@ type Etat = 'verification' | 'autorise' | 'non_connecte' | 'refuse'
  */
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  // Sans configuration Supabase (développement local), on ne bloque personne :
-  // l'état de départ est calculé plutôt que posé depuis l'effet.
-  const [etat, setEtat] = useState<Etat>(() => (isSupabaseConfigured ? 'verification' : 'autorise'))
+  const [etat, setEtat] = useState<Etat>('verification')
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return
-
     let annule = false
-    const supabase = getSupabase()
-
-    ;(async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (annule) return
-      if (!user) { setEtat('non_connecte'); return }
-
-      const { data: profil } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .maybeSingle()
-      if (annule) return
-
-      setEtat(profil?.role === 'admin' ? 'autorise' : 'refuse')
-    })()
-
+    void authenticatedFetch('/api/admin/access', { cache: 'no-store' }).then(response => {
+      if (!annule) setEtat(response.ok ? 'autorise' : response.status === 401 ? 'non_connecte' : 'refuse')
+    }).catch(() => { if (!annule) setEtat('refuse') })
     return () => { annule = true }
   }, [])
 

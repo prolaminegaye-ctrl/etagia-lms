@@ -7,6 +7,7 @@
 //
 // Toute route qui lit ou modifie des données doit passer par ici.
 
+import { isVerifiedOwner } from '@/lib/owner-account'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
@@ -14,6 +15,7 @@ export type Identite = {
   id: string
   email: string | null
   role: string
+  owner: boolean
   client: SupabaseClient
 }
 
@@ -48,6 +50,7 @@ export async function identiteDeLaRequete(req: NextRequest): Promise<Identite | 
     id: data.user.id,
     email: data.user.email ?? null,
     role: profil?.role ?? 'apprenant',
+    owner: isVerifiedOwner(data.user),
     client,
   }
 }
@@ -79,7 +82,7 @@ export async function exigerAdmin(
 ): Promise<{ identite: Identite } | { erreur: NextResponse }> {
   const identite = await identiteDeLaRequete(req)
   if (!identite) return { erreur: refusNonConnecte() }
-  if (identite.role !== 'admin') return { erreur: refusNonAutorise() }
+  if (identite.role !== 'admin' && !identite.owner) return { erreur: refusNonAutorise() }
   return { identite }
 }
 
