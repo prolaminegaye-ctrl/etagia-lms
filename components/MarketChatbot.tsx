@@ -1,4 +1,5 @@
 'use client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { useState, useRef, useEffect } from 'react'
 
 interface Message { role: 'user' | 'assistant'; content: string; mentionedIds?: string[] }
@@ -47,7 +48,7 @@ export default function MarketChatbot({ products, userProfile, onProductClick }:
     setLoading(true)
 
     try {
-      const res = await fetch('/api/market-chat', {
+      const res = await authenticatedFetch('/api/market-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

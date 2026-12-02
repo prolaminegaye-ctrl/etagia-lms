@@ -1,26 +1,15 @@
-import { createClient } from '@supabase/supabase-js'
+import { aiQuotaGuard } from '@/lib/etagia-access'
 import type { NextRequest } from 'next/server'
-import { AI_FEATURES_DISABLED, aiDisabledResponse, rateLimit, sameOriginOnly } from '@/lib/security'
+import { AI_FEATURES_DISABLED, aiDisabledResponse, sameOriginOnly } from '@/lib/security'
 
 export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
-  const guard = sameOriginOnly(request) ?? rateLimit(request, 8)
+  const guard = sameOriginOnly(request) ?? await aiQuotaGuard(request, 'voice')
   if (guard) return guard
   if (AI_FEATURES_DISABLED) return aiDisabledResponse()
 
-  const authorization = request.headers.get('authorization')
-  if (!authorization?.startsWith('Bearer ')) return Response.json({ error: 'Connexion requise.' }, { status: 401 })
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if (!url || !publicKey) return Response.json({ error: 'Voix indisponible.' }, { status: 503 })
-
   try {
-    const supabase = createClient(url, publicKey, { auth: { persistSession: false, autoRefreshToken: false } })
-    const { data, error } = await supabase.auth.getUser(authorization.slice(7))
-    if (error || !data.user) return Response.json({ error: 'Connexion requise.' }, { status: 401 })
-
     const body = await request.json().catch(() => null)
     const input = typeof body?.text === 'string' ? body.text.trim() : ''
     const wolof = body?.language === 'wo'

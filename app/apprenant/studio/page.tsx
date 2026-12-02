@@ -1,5 +1,6 @@
 'use client'
 
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { plainGeneratedText } from '@/lib/ia/export'
 import { useEffect, useRef, useState } from 'react'
 import { award } from '@/lib/game/store'
@@ -100,7 +101,7 @@ export default function StudioPage() {
   }
 
   async function call(body: Record<string, unknown>) {
-    const res = await fetch('/api/study-studio', {
+    const res = await authenticatedFetch('/api/study-studio', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...body, sources: payloadSources() }),

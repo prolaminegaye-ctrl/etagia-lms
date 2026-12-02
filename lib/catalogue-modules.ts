@@ -1,0 +1,14 @@
+export const modules = [
+  ['formations/comprendre-ia', 'Comprendre l’IA et savoir lui parler', '96 min · 7 étapes', 'Fondamentaux'],
+  ['formations/collaborer-ia', 'Collaborer avec l’IA', '90 min · 7 étapes', 'Fondamentaux'],
+  ['formations/ingenierie-pedagogique', 'Ingénierie pédagogique et supports', '96 min · 7 étapes', 'Pédagogie'],
+  ['formations/evaluer-ia', 'Évaluer à l’ère de l’IA', '85 min · 7 étapes', 'Pédagogie'],
+  ['formations/gouvernance-charte', 'Gouvernance et charte IA', '97 min · 7 étapes', 'Responsabilité et gouvernance'],
+  ['formations/ia-responsable-5h', 'IA responsable', '5 h · 6 séquences', 'Responsabilité et gouvernance'],
+  ['formations/ia-au-travail', 'L’IA au travail', '6 h 30 · 8 modules', 'Pratique professionnelle'],
+  ['formations/apprendre-avec-ia', 'Apprendre avec l’IA, sans perdre son jugement', '2 h · 5 étapes', 'Fondamentaux'],
+  ['formations/enseigner-avec-ia', 'Enseigner avec l’IA, en gardant la main', '2 h · 5 étapes', 'Pédagogie'],
+  ['parcours-ia-2h', 'Compétences IA UNESCO, le parcours complet', '2 h · 6 modules', 'Pédagogie'],
+  ['masterclass-ia', 'Masterclass IA en formation', '45 min · 15 modules', 'Pédagogie'],
+  ['defi-ia', 'Défi IA', '20 min · 15 questions', 'Fondamentaux'],
+] as const

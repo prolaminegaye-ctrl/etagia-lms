@@ -1,5 +1,6 @@
+import { aiQuotaGuard } from '@/lib/etagia-access'
 import { NextRequest, NextResponse } from 'next/server'
-import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { sameOriginOnly, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
 import { callOpenAI, extractJson, type AIBlock, type AIMessage } from '@/lib/ia/openai'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -110,7 +111,7 @@ function sourceBlocks(sources: Source[]): AIBlock[] {
 export async function POST(req: NextRequest) {
   if (AI_FEATURES_DISABLED) return aiDisabledResponse()
 
-  const guard = sameOriginOnly(req) ?? rateLimit(req, 12)
+  const guard = sameOriginOnly(req) ?? await aiQuotaGuard(req, 'studio')
   if (guard) return guard
 
   const len = Number(req.headers.get('content-length') ?? 0)

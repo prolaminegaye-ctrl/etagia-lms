@@ -1,4 +1,5 @@
 'use client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -246,7 +247,7 @@ export default function CreerCours() {
     if (!info.title) return
     setBusy(true); setAiError(''); setAiBlocked(false); setAiLog('Génération de la structure pédagogique…')
     try {
-      const res = await fetch('/api/generate-course', {
+      const res = await authenticatedFetch('/api/generate-course', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: info.title, level: info.level, duration: info.duration, audience: info.audience, category: info.category })
       })

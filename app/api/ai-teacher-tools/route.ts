@@ -1,5 +1,6 @@
+import { aiQuotaGuard } from '@/lib/etagia-access'
 import { NextRequest, NextResponse } from 'next/server'
-import { sameOriginOnly, rateLimit, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
+import { sameOriginOnly, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
 import { friendlyOpenAIError, requestOpenAI, readOpenAIText } from '@/lib/ia/openai'
 import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 
@@ -326,7 +327,7 @@ Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par niveau :
 export async function POST(req: NextRequest) {
   if (AI_FEATURES_DISABLED) return aiDisabledResponse()
 
-  const guard = sameOriginOnly(req) ?? rateLimit(req, 15)
+  const guard = sameOriginOnly(req) ?? await aiQuotaGuard(req, 'atelier')
   if (guard) return guard
 
   try {
