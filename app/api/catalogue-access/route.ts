@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { verifiedAccount } from '@/lib/etagia-access'
-import { modules } from '@/lib/catalogue-modules'
+import { modules, externalLinks } from '@/lib/catalogue-modules'
 import { sameOriginOnly } from '@/lib/security'
 
 function reply(body: unknown, status = 200) {
@@ -11,7 +11,7 @@ const denied = () => reply({ error: 'Accès non autorisé.' }, 403)
 const unavailable = () => reply({ error: 'Service indisponible.' }, 503)
 
 function catalogue() {
-  const links = Object.fromEntries(modules.map(([path]) => [path, 'https://academie.edpedago.com/' + path + '/']))
+  const links = Object.fromEntries(modules.map(([path]) => [path, externalLinks[path] ?? 'https://academie.edpedago.com/' + path + '/']))
   return { modules, links }
 }
 
