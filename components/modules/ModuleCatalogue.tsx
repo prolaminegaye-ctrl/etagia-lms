@@ -5,14 +5,14 @@ import Link from 'next/link'
 import {
   NotebookPen, MessagesSquare, Mic, Brain, ClipboardCheck, TreePine, Presentation, Route, Target, Gauge, ListChecks, Sparkles,
   FileStack, Bot, LayoutDashboard, FolderKanban, Search, ClipboardList, Layout, PlayCircle, GaugeCircle, BookMarked, ShieldCheck,
-  FolderOpen, Store, ArrowUpRight, ArrowRight, Blocks, type LucideIcon,
+  FolderOpen, Store, ArrowUpRight, ArrowRight, Blocks, PenTool, type LucideIcon,
 } from 'lucide-react'
 import { CATEGORIES, STATUS_LABEL, countByStatus, forAudience, type Audience, type Category, type IaModule } from '@/lib/modules/registry'
 
 const ICONS: Record<string, LucideIcon> = {
   NotebookPen, MessagesSquare, Mic, Brain, ClipboardCheck, TreePine, Presentation, Route, Target, Gauge, ListChecks, Sparkles,
   FileStack, Bot, LayoutDashboard, FolderKanban, Search, ClipboardList, Layout, PlayCircle, GaugeCircle, BookMarked, ShieldCheck,
-  FolderOpen, Store,
+  FolderOpen, Store, PenTool,
 }
 
 const CAT_COLOR: Record<Category, { bg: string; ink: string }> = {

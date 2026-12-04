@@ -49,6 +49,7 @@ export const MODULES: IaModule[] = [
 
   // ── Enseigner ──
   { id: 'atelier-baobab', title: 'Atelier Baobab', desc: '13 outils IA pour préparer, concevoir, évaluer et différencier, avec documents de référence et export PDF / Word.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/outils-ia', icon: 'TreePine' },
+  { id: 'tableau-blanc', title: 'Tableau blanc collaboratif', desc: 'Un tableau infini pour animer une classe à distance ou préparer un cours : notes, formes, flèches, modèles pédagogiques, salle partagée en direct.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/tableau-blanc', icon: 'PenTool' },
   { id: 'coach-formateur', title: 'Coach IA vocal', desc: 'Explique un cours à voix haute, prépare une présentation, donne des conseils pédagogiques.', category: 'enseigner', audience: ['formateur'], status: 'disponible', href: '/formateur/mes-cours', icon: 'Mic' },
   { id: 'classe-virtuelle', title: 'Classe virtuelle', desc: 'Visioconférence BigBlueButton : tableau blanc, sondages, salles de groupe, enregistrement.', category: 'enseigner', audience: ['apprenant', 'formateur'], status: 'disponible', href: '/live', icon: 'Presentation' },
 

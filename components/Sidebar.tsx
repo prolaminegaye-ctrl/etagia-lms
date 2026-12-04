@@ -6,7 +6,7 @@ import {
   LayoutGrid, BookOpen, NotebookPen, MessagesSquare, GraduationCap, Brain, ClipboardCheck,
   Radio, Star, User, TreePine, CalendarDays, Users, Upload, Bot, NotebookText, LineChart,
   Building2, Receipt, Handshake, Store, CreditCard, TrendingUp, UserCog, Download, Plug, Palette, Presentation,
-  Flame, Images, type LucideIcon,
+  Flame, Images, PenTool, type LucideIcon,
 } from 'lucide-react'
 import { useGame, progress, fresh } from '@/lib/game/store'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
@@ -37,6 +37,7 @@ const navFormateur: NavItem[] = [
   { href: '/formateur',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/formateur/outils-ia',      icon: TreePine,       label: 'Atelier Baobab',    tag: 'IA', featured: true },
   { href: '/formateur/pedagogie-illustree', icon: Images,    label: 'Pédagogie illustrée', tag: 'Nouveau', featured: true },
+  { href: '/formateur/tableau-blanc',  icon: PenTool,        label: 'Tableau blanc',     tag: 'Nouveau', featured: true },
   { href: '/live',                     icon: Presentation,   label: 'Classe virtuelle',  tag: 'Live' },
   { href: '/formateur/calendrier',     icon: CalendarDays,   label: 'Calendrier' },
   { href: '/formateur/sessions',       icon: Users,          label: 'Sessions' },

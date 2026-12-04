@@ -107,76 +107,101 @@ export default function CatalogueIA() {
     finally { setPending(null) }
   }
 
+  const shell = (children: React.ReactNode) => <main className={styles.page}>
+    <div className={styles.topbar}><div className={`${styles.inner}`}>
+      <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden /> Retour à ETAGIA</a>
+      <span className={styles.org}>ETAGIA Académie</span>
+    </div></div>
+    {children}
+  </main>
+
   if (access !== 'approved' && access !== 'owner') {
-    return <main className={styles.page}>
-      <a href="/" className={styles.back}>Retour à ETAGIA</a>
-      <header className={styles.hero}><h1>Catalogue formation IA</h1>
-        <p className={styles.intro}>L’accès aux formations est accordé sur demande.</p>
-        {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter</a>}
-        {access === 'new' && <button className={styles.heroLink} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès</button>}
-        {access === 'loading' && <p className={styles.progress} role="status">Vérification de l’accès…</p>}
-        {access === 'pending' && <p className={styles.progress}>Votre demande est en attente de validation.</p>}
-        {access === 'denied' && <p className={styles.progress}>Votre demande d’accès a été refusée.</p>}
-        {access === 'unavailable' && <p className={styles.progress}>L’accès au catalogue n’a pas pu être vérifié.</p>}
-        {catalogueError && <p className={styles.progress} role="status">{catalogueError}</p>}
-      </header>
-    </main>
+    return shell(<header className={styles.hero}><div className={styles.inner}>
+      <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
+      <h1>Catalogue des enseignements</h1>
+      <p className={styles.intro}>L’accès aux enseignements est accordé sur demande.</p>
+      {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter</a>}
+      {access === 'new' && <button className={styles.heroLink} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès</button>}
+      {access === 'loading' && <p className={styles.progress} role="status">Vérification de l’accès…</p>}
+      {access === 'pending' && <p className={styles.progress}>Votre demande est en attente de validation.</p>}
+      {access === 'denied' && <p className={styles.progress}>Votre demande d’accès a été refusée.</p>}
+      {access === 'unavailable' && <p className={styles.progress}>L’accès au catalogue n’a pas pu être vérifié.</p>}
+      {catalogueError && <p className={styles.progress} role="status">{catalogueError}</p>}
+    </div></header>)
   }
 
   const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '')
+  const themes = [...new Set(modules.map(entry => entry[3]))]
   const results = modules.filter(([, title, , theme]) =>
     (!category || theme === category) && normalize(title).includes(normalize(query.trim()))
   )
+  const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+  const departments = themes
+    .map(theme => ({ theme, entries: results.filter(entry => entry[3] === theme) }))
+    .filter(department => department.entries.length > 0)
 
-  return (
-    <main className={styles.page}>
-      <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden /> Retour à ETAGIA</a>
-      <header className={styles.hero}>
+  return shell(<>
+    <header className={styles.hero}><div className={`${styles.inner} ${styles.grid2}`}>
+      <div>
         <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
-        <h1>Catalogue formation IA</h1>
-        <p className={styles.intro}>Explorez les formations de l’Académie EdPedago pour apprendre, enseigner et travailler avec l’IA. Selon le parcours, retrouvez des exercices, des vidéos et des quiz.</p>
-        {account && available ? <p className={styles.progress}>{Object.values(progress).filter(row => row.completed_at).length} / {modules.length} formations déclarées terminées</p>
-          : !account && <a className={styles.heroLink} href="/auth">Se connecter pour suivre mes formations</a>}
-      </header>
-      {access === 'owner' && <section aria-label="Demandes d’accès au catalogue">
+        <h1>Catalogue des enseignements</h1>
+        <p className={styles.intro}>Intelligence artificielle et éducation : des enseignements pour comprendre, concevoir, évaluer et gouverner. Selon l’enseignement, des exercices, des vidéos et des quiz accompagnent la progression.</p>
+        {account && available ? <p className={styles.progress}>{Object.values(progress).filter(row => row.completed_at).length} sur {modules.length} enseignements déclarés terminés</p>
+          : !account && <a className={styles.heroLink} href="/auth">Se connecter pour suivre ma progression</a>}
+      </div>
+      <dl className={styles.facts} aria-label="L’offre en chiffres">
+        <div><dt>Enseignements</dt><dd>{modules.length}</dd></div>
+        <div><dt>Disciplines</dt><dd>{themes.length}</dd></div>
+      </dl>
+    </div></header>
+    <div className={styles.inner}>
+      {access === 'owner' && <section className={styles.requests} aria-label="Demandes d’accès au catalogue">
         <h2>Demandes d’accès</h2>
         {catalogueError && <p role="status">{catalogueError}</p>}
         {requests.length === 0 && <p>Aucune demande pour le moment.</p>}
-        {requests.map(row => <article className={styles.course} key={row.user_id}>
+        {requests.map(row => <article className={styles.request} key={row.user_id}>
           <p>{row.email} · {row.status === 'approved' ? 'Autorisé' : row.status === 'denied' ? 'Refusé' : 'En attente'}</p>
           {row.status !== 'approved' && <button disabled={busy} className={styles.complete} onClick={() => void updateAccess(row.user_id, 'approved')}>Autoriser</button>}
           {row.status !== 'denied' && <button disabled={busy} className={styles.complete} onClick={() => void updateAccess(row.user_id, 'denied')}>{row.status === 'approved' ? 'Retirer l’accès' : 'Refuser'}</button>}
         </article>)}
       </section>}
       <div className={styles.toolbar}>
-        <label className={styles.field}>Rechercher une formation
-          <input type="search" placeholder="Titre de la formation" value={query} onChange={event => setQuery(event.target.value)} />
+        <label className={styles.field}>Rechercher un enseignement
+          <input type="search" placeholder="Intitulé de l’enseignement" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
-        <label className={styles.field}>Thématique
-          <select value={category} onChange={event => setCategory(event.target.value)}>
-            <option value="">Toutes les thématiques</option>
-            {[...new Set(modules.map(entry => entry[3]))].map(theme => <option key={theme}>{theme}</option>)}
-          </select>
-        </label>
+        <ul className={styles.themes} aria-label="Disciplines">
+          <li><button type="button" aria-pressed={category === ''} onClick={() => setCategory('')}>Toutes</button></li>
+          {themes.map(theme => <li key={theme}><button type="button" aria-pressed={category === theme} onClick={() => setCategory(theme)}>{theme}</button></li>)}
+        </ul>
       </div>
-      {account && available && <p className={styles.status}>Les modules s’ouvrent chez EdPedago. Revenez ici pour déclarer une formation terminée.</p>}
+      {account && available && <p className={styles.status}>Les enseignements s’ouvrent chez EdPedago. Revenez ici pour déclarer un enseignement terminé.</p>}
       {message && <p className={styles.status} role="status">{message}</p>}
-      <p className={styles.count} aria-live="polite">{results.length === 0 ? 'Aucune formation ne correspond à votre recherche.' : `${results.length} formation${results.length > 1 ? 's' : ''}`}</p>
-      <div className={styles.grid}>
-        {results.map(([module, title, duration, theme]) => {
-          const row = progress[module]
-          return <article className={styles.course} key={module}>
-            <span className={styles.tag}>{theme}</span>
-            <h2>{title}</h2>
-            <p className={styles.meta}><Clock3 size={16} aria-hidden /> {duration}</p>
-            {account && available && <p className={styles.progress}>{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
-            <div className={styles.actions}>
-              <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir la formation ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir la formation <ArrowUpRight size={16} aria-hidden /></a>
-              {available && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminée</button>}
-            </div>
-          </article>
-        })}
-      </div>
-    </main>
-  )
+      <p className={styles.count} aria-live="polite">{results.length === 0 ? 'Aucun enseignement ne correspond à votre recherche.' : `${results.length} enseignement${results.length > 1 ? 's' : ''}`}</p>
+      {departments.map(({ theme, entries }) => <section className={styles.dept} key={theme} aria-labelledby={`dept-${themes.indexOf(theme)}`}>
+        <div className={styles.deptHead}>
+          <span className={styles.roman} aria-hidden>{roman[themes.indexOf(theme)] ?? themes.indexOf(theme) + 1}.</span>
+          <h2 id={`dept-${themes.indexOf(theme)}`}>{theme}</h2>
+          <span className={styles.deptCount}>{entries.length}</span>
+        </div>
+        <ol className={styles.list}>
+          {entries.map(([module, title, duration]) => {
+            const row = progress[module]
+            const ref = String(modules.findIndex(entry => entry[0] === module) + 1).padStart(2, '0')
+            return <li className={styles.course} key={module}>
+              <span className={styles.ref} aria-hidden>{ref}</span>
+              <div>
+                <h3>{title}</h3>
+                <p className={styles.meta}><Clock3 size={16} aria-hidden /> {duration}</p>
+                {account && available && <p className={styles.progress}><span className={styles.state} data-on={row?.completed_at ? 'done' : row ? 'open' : 'none'} aria-hidden />{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
+              </div>
+              <div className={styles.actions}>
+                <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir l’enseignement ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir l’enseignement <ArrowUpRight size={16} aria-hidden /></a>
+                {available && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminé</button>}
+              </div>
+            </li>
+          })}
+        </ol>
+      </section>)}
+    </div>
+  </>)
 }
