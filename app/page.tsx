@@ -168,8 +168,8 @@ export default function HomePage() {
             <Link href="/" className="brand" aria-label="EtagIA Académie, accueil">EtagIA<i>.</i></Link>
             <div className="nav-links">
               <a href="#plateforme">Plateforme</a>
-              <a href="#apprenants">Apprenants</a>
-              <a href="#enseignants">Enseignants</a>
+              <Link href="/revision-eleves-etudiants">Apprenants</Link>
+              <Link href="/outils-ia-formateurs">Enseignants</Link>
               <a href="#direct">Classes en direct</a>
               <Link href="/catalogue-ia">Catalogue formation IA</Link>
               <Link href="/blog">Blog</Link>
@@ -186,13 +186,13 @@ export default function HomePage() {
           <div className="wrap hero-grid">
             <div>
               <span className="tagline">L’académie numérique</span>
-              <h1>Moins de préparation pour les enseignants, plus de <span className="mark">compréhension</span> pour les apprenants.</h1>
-              <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. Tout est en français, avec des exemples d’ici.</p>
+              <h1>L’IA pour <span className="mark">l’éducation</span>, avec EtagIA Académie</h1>
+              <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. En français, avec des exemples du Sénégal et d’Afrique francophone.</p>
               <div className="cta-row">
                 <Link href="/auth" className="btn btn-gold">Créer un compte <ArrowRight size={18} strokeWidth={1.75} /></Link>
                 <a href="#enseignants" className="btn btn-outline">Découvrir l’atelier des enseignants</a>
               </div>
-              <p className="note">Gratuit pour commencer, sans carte bancaire.</p>
+              <p className="note">Découverte libre. Créez un compte pour utiliser les outils. Le catalogue IA est sur demande.</p>
             </div>
 
             <div className="win" aria-hidden="true">
@@ -269,7 +269,7 @@ export default function HomePage() {
           <div className="wrap split">
             <div className="rev"><span className="eyebrow">Kocc Barma</span><h2>Un tuteur qui pose la bonne question au bon moment.</h2>
               <p>Il ne donne pas la réponse : il demande à l’apprenant ce qu’il remarque, donne un indice s’il bloque, puis la solution détaillée quand il a essayé. Les exemples viennent du marché, du FCFA, du champ, du transport.</p>
-              <Link href="/auth" className="btn btn-navy">Essayer le tuteur <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
+              <Link href="/tutor" className="btn btn-navy">Essayer le tuteur <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
             <div className="panel teal rev" aria-hidden="true">
               <div className="chat">
                 <div className="bub me">Je ne comprends pas les pourcentages.</div>
@@ -286,7 +286,7 @@ export default function HomePage() {
             <div className="rev"><span className="eyebrow">Studio d’étude</span><h2>Déposez vos documents, révisez à partir d’eux.</h2>
               <p>Un PDF, un polycopié Word ou vos notes. Le Studio répond à vos questions en s’appuyant sur ces documents, et prépare ce qu’il faut pour réviser.</p>
               <ul className="list"><li><Check size={16} strokeWidth={2.25} /><span>Questions-réponses fondées sur vos sources</span></li><li><Check size={16} strokeWidth={2.25} /><span>Quiz corrigé, carte mentale, cartes mémo, fiche, FAQ</span></li><li><Check size={16} strokeWidth={2.25} /><span>Export en PDF ou impression</span></li></ul>
-              <Link href="/auth" className="btn btn-navy">Ouvrir le Studio <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
+              <Link href="/apprenant/studio" className="btn btn-navy">Ouvrir le Studio <ArrowRight size={18} strokeWidth={1.75} /></Link></div>
             <div className="panel indigo rev" aria-hidden="true">
               <div style={{ position: 'relative', zIndex: 1 }}>
                 <div className="doc">cours-svt-terminale.pdf<span>analysé</span></div>
@@ -308,7 +308,7 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-            <Link href="/auth" className="btn btn-gold">Découvrir l’atelier <ArrowRight size={18} strokeWidth={1.75} /></Link>
+            <Link href="/formateur/outils-ia" className="btn btn-gold">Découvrir l’atelier <ArrowRight size={18} strokeWidth={1.75} /></Link>
           </div>
         </section>
 
@@ -351,8 +351,8 @@ export default function HomePage() {
           <div className="wrap">
             <div className="foot-grid">
               <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement.</p></div>
-              <div><h5>Apprenants</h5><ul><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Kocc Barma</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
-              <div><h5>Enseignants</h5><ul><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur">Espace formateur</Link></li></ul></div>
+              <div><h5>Apprenants</h5><ul><li><Link href="/revision-eleves-etudiants">Réviser avec EtagIA</Link></li><li><Link href="/apprenant/khan-academy">Ressources gratuites de Khan Academy</Link></li><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Kocc Barma</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
+              <div><h5>Enseignants</h5><ul><li><Link href="/outils-ia-formateurs">Outils IA pour formateurs</Link></li><li><Link href="/formateur/tableau-blanc">Tableau blanc</Link></li><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur">Espace formateur</Link></li><li><Link href="/formation-ia-enseignants-senegal">Formation IA pour enseignants au Sénégal</Link></li></ul></div>
               <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
             </div>
             <div className="foot-bot"><span>© 2026 EtagIA Académie</span></div>

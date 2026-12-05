@@ -28,7 +28,7 @@ const SITE_DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'EtagIA — LMS Intelligent pour l\'Afrique francophone | Tuteur IA socratique',
+    default: 'EtagIA Académie : IA pour l’éducation et la formation',
     template: '%s | EtagIA Académie',
   },
   description: SITE_DESCRIPTION,

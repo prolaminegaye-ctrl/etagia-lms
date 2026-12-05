@@ -119,8 +119,8 @@ export default function CatalogueIA() {
     return shell(<header className={styles.hero}><div className={styles.inner}>
       <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
       <h1>Catalogue des enseignements</h1>
-      <p className={styles.intro}>L’accès aux enseignements est accordé sur demande.</p>
-      {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter</a>}
+      <p className={styles.intro}>Un compte ne donne pas accès aux cours. L’accès aux enseignements est accordé après validation de votre demande.</p>
+      {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter ou créer un compte</a>}
       {access === 'new' && <button className={styles.heroLink} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès</button>}
       {access === 'loading' && <p className={styles.progress} role="status">Vérification de l’accès…</p>}
       {access === 'pending' && <p className={styles.progress}>Votre demande est en attente de validation.</p>}
