@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const features = [
   {
     title: 'Catalogue de formations IA',
-    description: 'Explorez les parcours consacrés à l’IA éducative, à la conception pédagogique et à l’évaluation. Vérifiez les modalités d’accès dans le catalogue.',
+    description: 'Explorez les parcours consacrés à l’IA éducative, à la conception pédagogique et à l’évaluation. Créez un compte et déposez une demande : l’accès aux formations est accordé après validation.',
     href: '/catalogue-ia',
     label: 'Consulter le catalogue',
   },

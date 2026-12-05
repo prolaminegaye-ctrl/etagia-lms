@@ -5,8 +5,7 @@ const BASE_URL = 'https://etagia-academie.com'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const publicRoutes = [
-    '/', '/landing', '/blog', '/guide', '/market', '/cours',
-    '/tutor', '/catalogue-ia', '/formation-ia-enseignants-senegal',
+    '/', '/landing', '/blog', '/guide', '/formation-ia-enseignants-senegal',
     '/revision-eleves-etudiants', '/outils-ia-formateurs',
   ]
 

@@ -186,13 +186,13 @@ export default function HomePage() {
           <div className="wrap hero-grid">
             <div>
               <span className="tagline">L’académie numérique</span>
-              <h1>Moins de préparation pour les enseignants, plus de <span className="mark">compréhension</span> pour les apprenants.</h1>
-              <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. Tout est en français, avec des exemples d’ici.</p>
+              <h1>L’IA pour <span className="mark">l’éducation</span>, avec EtagIA Académie</h1>
+              <p className="lead">EtagIA réunit un atelier d’outils IA pour les enseignants, un studio de révision à partir de vos propres documents et un tuteur qui pose des questions au lieu de donner les réponses. En français, avec des exemples du Sénégal et d’Afrique francophone.</p>
               <div className="cta-row">
                 <Link href="/auth" className="btn btn-gold">Créer un compte <ArrowRight size={18} strokeWidth={1.75} /></Link>
                 <a href="#enseignants" className="btn btn-outline">Découvrir l’atelier des enseignants</a>
               </div>
-              <p className="note">Gratuit pour commencer, sans carte bancaire.</p>
+              <p className="note">Découverte libre. Créez un compte pour utiliser les outils. Le catalogue IA est sur demande.</p>
             </div>
 
             <div className="win" aria-hidden="true">

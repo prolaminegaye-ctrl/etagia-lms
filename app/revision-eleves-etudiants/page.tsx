@@ -45,7 +45,7 @@ export default function RevisionElevesEtudiants() {
           <li>Demande à Kocc Barma de te poser une seule question à la fois. Puis ferme l’outil et explique la photosynthèse avec tes propres mots.</li>
         </ol>
       </section>
-      <p className="leading-relaxed">Les ressources Khan Academy présentées sont gratuites. Certains outils d’EtagIA peuvent nécessiter un compte. Ne téléverse pas de document contenant des données personnelles ou confidentielles.</p>
+      <p className="leading-relaxed">Les ressources Khan Academy présentées sont gratuites. Pour utiliser les outils d’EtagIA, crée un compte et vérifie ton adresse e-mail. Ne téléverse pas de document contenant des données personnelles ou confidentielles.</p>
     </SeoAudiencePage>
   )
 }
