@@ -38,7 +38,7 @@ function WidgetPanel() {
           <header className="flex shrink-0 items-center justify-between gap-3 bg-[#163A35] px-4 py-2 text-white">
             <div>
               <h2 id="sitoe-widget-title" className="text-base font-semibold">Sitoë</h2>
-              <p className="text-xs text-[#EFF8EF]">Assistante pédagogique IA · Pilote</p>
+              <p className="text-xs text-[#EFF8EF]">Guide de révision EtagIA</p>
             </div>
             <button type="button" ref={closeButton} onClick={() => close(true)} aria-label="Replier Sitoë"
               className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white">

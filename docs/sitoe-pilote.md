@@ -19,3 +19,7 @@ Sitoë reformule les consignes, propose un plan de révision et oriente vers les
 6. Sur téléphone et sur ordinateur, vérifier la bulle fermée par défaut, l’ouverture au clavier, le repli avec Échap et sans perte de la discussion, le retour du focus, le défilement indépendant et l’absence de bulle hors espace apprenant.
 
 Retour arrière : annuler le commit de la PR ; aucune migration ni suppression de données n’est nécessaire.
+
+## Ouverture en production
+
+Les conseils guidés (consignes, planning, fiche, exercices) fonctionnent en local dans la page, sans saisie libre ni appel à un fournisseur. Ils sont proposés à tous les apprenants connectés. Le chat libre reste désactivé pour tout compte dépourvu de l’indicateur strictement booléen `app_metadata.sitoe_adult_verified`, assignable uniquement par l’administration après vérification de la majorité. Un compte propriétaire ou une déclaration du membre ne suffit pas. Ne pas attribuer automatiquement cet indicateur ni collecter de date de naissance dans la bulle.

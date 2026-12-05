@@ -8,7 +8,7 @@ import { countUp, reduced } from '@/components/game/fx'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 const MISSIONS = [
-  { href: '/apprenant/sitoe', icon: Compass, title: 'Sitoë', desc: 'Comprenez une consigne et organisez vos révisions', xp: 'Pilote IA', color: '#A8C6AE' },
+  { href: '/apprenant/sitoe', icon: Compass, title: 'Sitoë', desc: 'Comprenez une consigne et organisez vos révisions', xp: 'Guide de révision', color: '#A8C6AE' },
   { href: '/apprenant/studio', icon: NotebookPen,    title: "Studio d'étude",    desc: 'Déposez un cours, faites un quiz',    xp: 'jusqu’à +60 XP', color: '#3FB5A4' },
   { href: '/tutor',            icon: MessagesSquare, title: 'Kocc Barma',  desc: 'Trouvez la réponse par vos questions', xp: '+5 XP par échange', color: '#D4A24C' },
   { href: '/cours',            icon: BookOpen,       title: 'Mes cours',          desc: 'Avancez dans vos formations',          xp: 'Coach IA inclus', color: '#8FA9DB' },

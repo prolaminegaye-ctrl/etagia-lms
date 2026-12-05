@@ -1,3 +1,4 @@
+import { hasSitoeAdultAccess } from '@/lib/ia/sitoe-access'
 import { isVerifiedOwner } from '@/lib/owner-account'
 import { clientService } from '@/lib/serverAuth'
 
@@ -10,7 +11,7 @@ export async function verifiedAccount(request: Request) {
   const email = data.user?.email?.trim().toLowerCase()
   if (error || !data.user?.email_confirmed_at || !email) return null
 
-  return { id: data.user.id, email, owner: isVerifiedOwner(data.user), db }
+  return { id: data.user.id, email, owner: isVerifiedOwner(data.user), sitoeAdult: hasSitoeAdultAccess(data.user.app_metadata), db }
 }
 
 const limits = { studio: 1, atelier: 1, course: 1, tutor: 3, market: 2, voice: 8, sitoe: 5 } as const
@@ -19,6 +20,7 @@ export async function aiQuotaGuard(request: Request, feature: keyof typeof limit
   try {
     const account = await verifiedAccount(request)
     if (!account) return Response.json({ error: 'Connectez-vous avec une adresse vérifiée pour utiliser cet outil.' }, { status: 401 })
+    if (feature === 'sitoe' && !account.sitoeAdult) return Response.json({ error: "Le chat libre est réservé au pilote avec des adultes dont le compte a été vérifié." }, { status: 403 })
     if (account.owner) return null
 
     const { data, error } = await account.db.rpc('etagia_consume_ai_quota', {

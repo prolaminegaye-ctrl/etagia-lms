@@ -10,7 +10,7 @@ export default function SitoePage() {
       </Link>
       <header className="mt-4 rounded-3xl bg-[#163A35] p-6 text-white sm:p-8">
         <div className="flex items-center gap-3 text-sm font-medium text-[#EED7AB]">
-          <Compass size={22} aria-hidden /> Espace apprenant · Pilote IA
+          <Compass size={22} aria-hidden /> Espace apprenant · Guide de révision
         </div>
         <h1 className="mt-3 text-4xl font-semibold">Sitoë</h1>
         <p className="mt-3 max-w-xl leading-relaxed text-[#EFF8EF]">
