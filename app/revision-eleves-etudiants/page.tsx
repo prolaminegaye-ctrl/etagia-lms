@@ -36,16 +36,19 @@ const features = [
 
 export default function RevisionElevesEtudiants() {
   return (
-    <SeoAudiencePage audience="Élèves et étudiants" heading="Réviser tes cours en ligne, à ton rythme" intro="Revois une notion avec des ressources gratuites, transforme ton propre cours en fiches et vérifie que tu sais refaire l’exercice sans aide." features={features}>
-      <section aria-labelledby="revision-exemple">
-        <h2 id="revision-exemple" className="mb-3 text-2xl font-semibold">Exemple : revoir la photosynthèse avant un contrôle</h2>
-        <ol className="list-decimal space-y-2 pl-6 leading-relaxed">
-          <li>Choisis une notion ou un chapitre dans les ressources de révision.</li>
-          <li>Ajoute tes notes de cours au Studio et génère une carte mentale. Vérifie les termes avec ton cours d’origine.</li>
-          <li>Demande à Kocc Barma de te poser une seule question à la fois. Puis ferme l’outil et explique la photosynthèse avec tes propres mots.</li>
-        </ol>
-      </section>
-      <p className="leading-relaxed">Les ressources Khan Academy présentées sont gratuites. Pour utiliser les outils d’EtagIA, crée un compte et vérifie ton adresse e-mail. Ne téléverse pas de document contenant des données personnelles ou confidentielles.</p>
+    <SeoAudiencePage
+      audience="Élèves et étudiants"
+      heading="Réviser tes cours en ligne, à ton rythme"
+      intro="Revois une notion avec des ressources gratuites, transforme ton propre cours en fiches et vérifie que tu sais refaire l’exercice sans aide."
+      features={features}
+      exampleTitle="Exemple : revoir la photosynthèse avant un contrôle"
+      steps={[
+        'Choisis une notion ou un chapitre dans les ressources de révision.',
+        'Ajoute tes notes de cours au Studio et génère une carte mentale. Vérifie les termes avec ton cours d’origine.',
+        'Demande à Kocc Barma de te poser une seule question à la fois. Puis ferme l’outil et explique la photosynthèse avec tes propres mots.',
+      ]}
+    >
+      <p>Les ressources Khan Academy présentées sont gratuites. Pour utiliser les outils d’EtagIA, crée un compte et vérifie ton adresse e-mail. Ne téléverse pas de document contenant des données personnelles ou confidentielles.</p>
     </SeoAudiencePage>
   )
 }

@@ -37,16 +37,19 @@ const features = [
 
 export default function OutilsIaFormateurs() {
   return (
-    <SeoAudiencePage audience="Enseignants et formateurs" heading="Outils IA pour préparer, animer et évaluer vos formations" intro="Des outils pour construire une séance, préparer un quiz et expliquer une notion au tableau. L’IA propose des brouillons ; vous gardez la main sur les objectifs, le contenu et l’évaluation." features={features}>
-      <section aria-labelledby="formateurs-exemple">
-        <h2 id="formateurs-exemple" className="mb-3 text-2xl font-semibold">Exemple : préparer une séance de 45 minutes</h2>
-        <ol className="list-decimal space-y-2 pl-6 leading-relaxed">
-          <li>Dans Atelier Baobab, précisez le public, la durée et ce que les apprenants devront savoir faire.</li>
-          <li>Préparez une activité et un quiz court. Vérifiez les questions, les réponses et leur adéquation avec l’objectif.</li>
-          <li>Au tableau blanc, faites expliquer une réponse par le groupe, puis proposez une application individuelle sans assistance.</li>
-        </ol>
-      </section>
-      <p className="leading-relaxed">Pour un exemple ancré dans un contexte sénégalais, consultez la <Link className="font-semibold text-[#145E63] underline underline-offset-4" href="/formation-ia-enseignants-senegal">page de formation IA pour enseignants au Sénégal</Link>.</p>
+    <SeoAudiencePage
+      audience="Enseignants et formateurs"
+      heading="Outils IA pour préparer, animer et évaluer vos formations"
+      intro="Des outils pour construire une séance, préparer un quiz et expliquer une notion au tableau. L’IA propose des brouillons ; vous gardez la main sur les objectifs, le contenu et l’évaluation."
+      features={features}
+      exampleTitle="Exemple : préparer une séance de 45 minutes"
+      steps={[
+        'Dans Atelier Baobab, précisez le public, la durée et ce que les apprenants devront savoir faire.',
+        'Préparez une activité et un quiz court. Vérifiez les questions, les réponses et leur adéquation avec l’objectif.',
+        'Au tableau blanc, faites expliquer une réponse par le groupe, puis proposez une application individuelle sans assistance.',
+      ]}
+    >
+      <p>Pour un exemple ancré dans un contexte sénégalais, consultez la <Link href="/formation-ia-enseignants-senegal">page de formation IA pour enseignants au Sénégal</Link>.</p>
     </SeoAudiencePage>
   )
 }
