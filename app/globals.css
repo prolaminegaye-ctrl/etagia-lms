@@ -146,7 +146,11 @@
 
 .etg-spin-ring { animation: etgSpin 1s linear infinite; transform-origin: center; }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Tailwind 4 : les utilitaires vivent dans @layer utilities. Un reset non « layered »
+   les écrase (padding, marges, couleurs, soulignement). On le place donc dans @layer base. */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
 
 html { font-size: 16px; -webkit-font-smoothing: antialiased; }
 
@@ -166,16 +170,18 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--ink-soft); }
 
 /* ── Typographie ── */
-h1, h2, h3, h4 {
-  font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  line-height: 1.15;
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  h1 { font-size: 2.5rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.2rem; }
 }
-h1 { font-size: 2.5rem; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.2rem; }
 
 /* ── Eyebrow label (caps) ── */
 .eyebrow {
@@ -199,8 +205,10 @@ h3 { font-size: 1.2rem; }
 button { font-family: var(--sans); cursor: pointer; }
 
 /* ── Links ── */
-a { color: var(--orange-700); text-decoration: none; }
-a:hover { text-decoration: underline; }
+@layer base {
+  a { color: var(--orange-700); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+}
 
 /* ── Input base ── */
 input, textarea, select {
