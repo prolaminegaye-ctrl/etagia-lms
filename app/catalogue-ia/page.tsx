@@ -141,9 +141,9 @@ export default function CatalogueIA() {
         <div>
           <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
           <h1>Maîtrisez l’intelligence artificielle au service de l’éducation</h1>
-          <p className={styles.intro}>Un catalogue d’enseignements rigoureux, conçu pour les enseignants, les formateurs et les établissements.</p>
+          <p className={styles.intro}>Un catalogue d’enseignements rigoureux, conçu pour les enseignants, les formateurs et les établissements. Un compte ne donne pas accès aux cours : l’accès est accordé après validation de votre demande.</p>
           <div className={styles.heroActions}>
-            {access === 'anonymous' && <a className={styles.primary} href="/auth">Se connecter pour accéder <ArrowRight size={18} aria-hidden /></a>}
+            {access === 'anonymous' && <a className={styles.primary} href="/auth">Se connecter ou créer un compte <ArrowRight size={18} aria-hidden /></a>}
             {access === 'new' && <button className={styles.primary} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès <ArrowRight size={18} aria-hidden /></button>}
             <a className={styles.ghost} href="#fonctionnement">Comment ça marche</a>
           </div>

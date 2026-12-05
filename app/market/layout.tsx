@@ -3,6 +3,7 @@ import Sidebar from '@/components/Sidebar'
 import { MarketplaceGuard } from '@/components/access/MarketplaceGuard'
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
   title: 'Marketplace de formations certifiantes — EtagIA',
   description:
     "Explorez le catalogue de formations certifiantes EtagIA : Data Science, Marketing Digital, Leadership et bien plus, pensées pour l'Afrique francophone.",
