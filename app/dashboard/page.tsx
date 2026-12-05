@@ -2,12 +2,13 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import gsap from 'gsap'
-import { Flame, Zap, Trophy, Target, NotebookPen, MessagesSquare, BookOpen, Radio, Lock, Award, ChevronRight, CheckCircle2 } from 'lucide-react'
+import { Flame, Zap, Trophy, Target, NotebookPen, MessagesSquare, Compass, BookOpen, Radio, Lock, Award, ChevronRight, CheckCircle2 } from 'lucide-react'
 import { useGame, progress, fresh, award, todayKey, QUESTS, BADGES } from '@/lib/game/store'
 import { countUp, reduced } from '@/components/game/fx'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 const MISSIONS = [
+  { href: '/apprenant/sitoe', icon: Compass, title: 'Sitoë', desc: 'Comprenez une consigne et organisez vos révisions', xp: 'Pilote IA', color: '#A8C6AE' },
   { href: '/apprenant/studio', icon: NotebookPen,    title: "Studio d'étude",    desc: 'Déposez un cours, faites un quiz',    xp: 'jusqu’à +60 XP', color: '#3FB5A4' },
   { href: '/tutor',            icon: MessagesSquare, title: 'Kocc Barma',  desc: 'Trouvez la réponse par vos questions', xp: '+5 XP par échange', color: '#D4A24C' },
   { href: '/cours',            icon: BookOpen,       title: 'Mes cours',          desc: 'Avancez dans vos formations',          xp: 'Coach IA inclus', color: '#8FA9DB' },

@@ -13,7 +13,7 @@ export async function verifiedAccount(request: Request) {
   return { id: data.user.id, email, owner: isVerifiedOwner(data.user), db }
 }
 
-const limits = { studio: 1, atelier: 1, course: 1, tutor: 3, market: 2, voice: 8 } as const
+const limits = { studio: 1, atelier: 1, course: 1, tutor: 3, market: 2, voice: 8, sitoe: 5 } as const
 
 export async function aiQuotaGuard(request: Request, feature: keyof typeof limits) {
   try {
