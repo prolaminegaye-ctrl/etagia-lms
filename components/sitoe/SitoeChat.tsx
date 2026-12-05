@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronRight, FileText, Lightbulb, PencilRuler, Send, Sparkles, type LucideIcon } from 'lucide-react'
 import { getSupabase } from '@/lib/supabase/client'
 import { hasSitoeAdultAccess } from '@/lib/ia/sitoe-access'
 import { SITOE_HISTORY_MAX, SITOE_MESSAGE_MAX } from '@/lib/ia/sitoe-limits'
@@ -32,6 +32,8 @@ const suggestions: Turn[] = [
     resources: [{ title: 'Khan Academy', href: '/apprenant/khan-academy' }],
   },
 ]
+
+const suggestionIcons: LucideIcon[] = [CalendarDays, Lightbulb, FileText, PencilRuler]
 
 export default function SitoeChat({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const [adultAccess, setAdultAccess] = useState(false)
@@ -117,61 +119,76 @@ export default function SitoeChat({ compact = false, onNavigate }: { compact?: b
   }
 
   return (
-      <section ref={scrollBox} aria-label="Conversation avec Sitoë" className={compact ? "min-h-0 overflow-y-auto overscroll-contain p-4" : "mt-5 rounded-3xl border border-[#DFE4DA] bg-white p-4 sm:p-6"}>
-          <div className="mb-5">
-            <h2 className="text-lg font-semibold">Conseils de révision</h2>
-            <p className="mt-1 text-sm text-[#465B54]">Choisissez une question. Les réponses guidées ne sont pas envoyées à une IA.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {suggestions.map(tip => (
-                <button key={tip.question} type="button" disabled={pending} onClick={() => { setTurns(items => [...items.slice(-9), tip]); setError('') }}
-                  className="rounded-xl border border-[#C7D8CB] bg-[#F3F8F1] px-3 py-2 text-left text-sm text-[#163A35] hover:bg-[#E6F0E7]">
-                  {tip.question}
-                </button>
-              ))}
+      <section ref={scrollBox} aria-label="Conversation avec Sitoë" className={compact ? "min-h-0 overflow-y-auto overscroll-contain bg-[#FFFBF2] p-5" : "mt-5 rounded-3xl border border-[#EBD9B8] bg-[#FFFBF2] p-5 sm:p-7"}>
+          <div className="mb-6">
+            <div className="flex items-start gap-3">
+              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#9C4608] to-[#C2610C] text-white shadow-md"><Sparkles size={18} /></span>
+              <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 shadow-sm ring-1 ring-[#EBDDC3]">
+                <h2 className="text-base font-semibold text-[#2A1F14]">Bonjour, je suis Sitoë</h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#5B4630]">Votre guide pour mieux réviser. Choisissez une question pour commencer : ces réponses guidées ne sont pas envoyées à une IA.</p>
+              </div>
             </div>
+            <ul className="mt-4 space-y-2">
+              {suggestions.map((tip, index) => {
+                const Icon = suggestionIcons[index % suggestionIcons.length]
+                return (
+                  <li key={tip.question}>
+                    <button type="button" disabled={pending} onClick={() => { setTurns(items => [...items.slice(-9), tip]); setError('') }}
+                      className="group flex w-full items-center gap-3 rounded-2xl border border-[#EBDDC3] bg-white px-3.5 py-3 text-left text-sm font-medium text-[#2A1F14] shadow-sm transition hover:-translate-y-px hover:border-[#D9A15E] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9C4608] disabled:opacity-60">
+                      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FBEBCB] text-[#9C4608] transition group-hover:bg-[#9C4608] group-hover:text-white"><Icon size={17} /></span>
+                      <span className="flex-1 leading-snug">{tip.question}</span>
+                      <ChevronRight size={16} aria-hidden className="shrink-0 text-[#B98A55] transition group-hover:translate-x-0.5 group-hover:text-[#9C4608]" />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
-        <div role="log" aria-live="polite" className="space-y-4">
+        <div role="log" aria-live="polite" className="space-y-5">
           {turns.map((turn, index) => (
-            <article key={index} className="space-y-2 break-words">
-              <p className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl bg-[#F5E9D1] px-4 py-3"><strong>Vous</strong><br />{turn.question}</p>
-              <div className="max-w-[96%] rounded-2xl bg-[#F0F6EF] px-4 py-3">
-                <strong>Sitoë</strong>
-                <p className="mt-1 whitespace-pre-wrap">{turn.reply}</p>
-                {turn.resources.length > 0 && (
-                  <ul className="mt-3 flex flex-wrap gap-3">
-                    {turn.resources.map(r => <li key={r.href}><Link className="inline-flex items-center gap-1 font-semibold text-[#145A53] underline underline-offset-4" href={r.href} onNavigate={onNavigate}>{r.title}<ArrowUpRight size={14} aria-hidden /></Link></li>)}
-                  </ul>
-                )}
+            <article key={index} className="space-y-3 break-words">
+              <p className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-[#9C4608] px-4 py-3 text-sm leading-relaxed text-white shadow-sm">{turn.question}</p>
+              <div className="flex items-start gap-3">
+                <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#9C4608] to-[#C2610C] text-white"><Sparkles size={14} /></span>
+                <div className="max-w-[92%] rounded-2xl rounded-tl-md bg-white px-4 py-3 text-sm leading-relaxed text-[#2A1F14] shadow-sm ring-1 ring-[#EBDDC3]">
+                  <strong className="text-[#7F3905]">Sitoë</strong>
+                  <p className="mt-1 whitespace-pre-wrap">{turn.reply}</p>
+                  {turn.resources.length > 0 && (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {turn.resources.map(r => <li key={r.href}><Link className="inline-flex items-center gap-1 rounded-full bg-[#FBEBCB] px-3 py-1.5 text-xs font-semibold text-[#7F3905] no-underline hover:bg-[#F6D9A8] hover:no-underline" href={r.href} onNavigate={onNavigate}>{r.title}<ArrowUpRight size={13} aria-hidden /></Link></li>)}
+                    </ul>
+                  )}
+                </div>
               </div>
             </article>
           ))}
         </div>
-        {pending && <p role="status" className="mt-4 text-sm">Sitoë prépare sa réponse…</p>}
-        {error && <p role="alert" className="mt-4 text-sm text-[#8D332B]">{error}</p>}
-        {adultAccess ? <form onSubmit={submit} className="mt-5">
-          <label htmlFor="sitoe-message" className="block font-semibold">Votre question</label>
-          <textarea ref={input} id="sitoe-message" rows={compact ? 2 : 3} maxLength={SITOE_MESSAGE_MAX}
-            value={question} disabled={pending} onChange={event => setQuestion(event.target.value)} aria-describedby="sitoe-note"
-            className="mt-2 w-full resize-y rounded-xl border border-[#9BB5A5] px-3 py-2 focus:outline-2 focus:outline-[#145A53]"
-            placeholder="Exemple : comment réviser un chapitre en 30 minutes ?" />
-          <p id="sitoe-note" className="mt-2 text-sm text-[#465B54]">
+        {pending && <p role="status" className="mt-4 text-sm text-[#7F3905]">Sitoë prépare sa réponse…</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-[#FBE9E5] px-3 py-2 text-sm text-[#8D332B]">{error}</p>}
+        {adultAccess ? <form onSubmit={submit} className="mt-6">
+          <label htmlFor="sitoe-message" className="block text-sm font-semibold text-[#2A1F14]">Votre question</label>
+          <div className="mt-2 flex items-end gap-2 rounded-2xl border border-[#E0CBA6] bg-white p-2 shadow-sm focus-within:border-[#9C4608] focus-within:ring-2 focus-within:ring-[#9C4608]/20">
+            <textarea ref={input} id="sitoe-message" rows={compact ? 2 : 3} maxLength={SITOE_MESSAGE_MAX}
+              value={question} disabled={pending} onChange={event => setQuestion(event.target.value)} aria-describedby="sitoe-note"
+              className="min-h-11 w-full resize-none bg-transparent px-2 py-1.5 text-sm text-[#2A1F14] placeholder:text-[#9A8468] focus:outline-none"
+              placeholder="Exemple : comment réviser un chapitre en 30 minutes ?" />
+            <button type="submit" disabled={!question.trim() || pending} aria-label="Envoyer"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#9C4608] text-white transition hover:bg-[#7F3905] disabled:opacity-40">
+              <Send size={18} aria-hidden />
+            </button>
+          </div>
+          <p id="sitoe-note" className="mt-2 text-xs leading-relaxed text-[#6B5640]">
             Les messages sont traités par OpenAI. Ne partagez pas de données personnelles.
             EtagIA ne sauvegarde pas cette discussion.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="submit" disabled={!question.trim() || pending}
-              className="rounded-xl bg-[#145A53] px-4 py-2.5 font-semibold text-white hover:bg-[#163A35] disabled:opacity-50">
-              Envoyer
+          {(turns.length > 0 || pending) && (
+            <button type="button" onClick={reset} className="mt-3 rounded-full border border-[#E0CBA6] bg-white px-4 py-2 text-sm font-semibold text-[#7F3905] hover:bg-[#FBEBCB]">
+              Nouvelle discussion
             </button>
-            {(turns.length > 0 || pending) && (
-              <button type="button" onClick={reset} className="rounded-xl border border-[#9BB5A5] px-4 py-2.5 font-semibold">
-                Nouvelle discussion
-              </button>
-            )}
-          </div>
-        </form> : <div className="mt-4 space-y-3">
-          <p className="text-sm text-[#465B54]">Le chat libre avec Sitoë est en test auprès d’adultes dont le compte a été vérifié.</p>
-          {turns.length > 0 && <button type="button" onClick={reset} className="rounded-xl border border-[#9BB5A5] px-4 py-2 font-semibold">Recommencer</button>}
+          )}
+        </form> : <div className="mt-5 space-y-3">
+          <p className="rounded-xl bg-[#F7EBD2]/70 px-3 py-2.5 text-xs leading-relaxed text-[#5B4630]">Le chat libre avec Sitoë est en test auprès d’adultes dont le compte a été vérifié.</p>
+          {turns.length > 0 && <button type="button" onClick={reset} className="rounded-full border border-[#E0CBA6] bg-white px-4 py-2 text-sm font-semibold text-[#7F3905] hover:bg-[#FBEBCB]">Recommencer</button>}
         </div>}
       </section>
   )
