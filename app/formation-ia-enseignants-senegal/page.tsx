@@ -1,0 +1,56 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+
+const path = '/formation-ia-enseignants-senegal'
+const title = 'Formation IA pour enseignants au Sénégal'
+const description = 'Apprenez à préparer un cours, adapter une activité et évaluer les acquis sans déléguer votre jugement. Ressources et exemple pratique en français.'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { type: 'website', url: path, title, description, images: ['/logo.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/logo.png'] },
+}
+
+export default function FormationEnseignantsSenegal() {
+  return (
+    <main className="min-h-screen bg-[#FAF7F0] px-5 py-8 text-[#14202E] sm:px-8 sm:py-12">
+      <article className="mx-auto max-w-3xl">
+        <nav aria-label="Navigation principale" className="mb-10 flex flex-wrap gap-5 text-sm font-semibold">
+          <Link className="text-[#145E63] underline underline-offset-4" href="/">EtagIA Académie</Link>
+          <Link className="text-[#145E63] underline underline-offset-4" href="/catalogue-ia">Catalogue IA</Link>
+        </nav>
+        <header className="mb-10">
+          <p className="mb-4 text-sm font-bold uppercase tracking-wider text-[#145E63]">Pédagogie et IA responsable</p>
+          <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
+          <p className="mt-5 text-lg leading-relaxed">Préparer un cours, proposer plusieurs niveaux d’exercice et aider un apprenant à raisonner : l’IA peut te faire gagner du temps sur la préparation. Toi, tu gardes la main sur ce qui est enseigné et évalué.</p>
+        </header>
+        <div className="space-y-10">
+          <section aria-labelledby="pratique">
+            <h2 id="pratique" className="mb-3 text-2xl font-semibold">Un exercice prêt à adapter : les pourcentages en FCFA</h2>
+            <ol className="list-decimal space-y-3 pl-6 leading-relaxed marker:font-bold">
+              <li><strong>Préparer.</strong> Demande à l’IA deux variantes d’un même objectif : calculer une réduction et expliquer la méthode. Vérifie les montants, la correction et le niveau de langue avant de distribuer les consignes.</li>
+              <li><strong>S’entraîner.</strong> Propose une réduction de 20 % sur un article à 5 000 FCFA. Avec <Link className="font-semibold text-[#145E63] underline underline-offset-4" href="/tutor">Kocc Barma, le tuteur IA d’EtagIA</Link>, l’apprenant explique sa démarche et demande un indice s’il bloque.</li>
+              <li><strong>Vérifier sans IA.</strong> Donne un exercice comparable sur un prix de 8 000 FCFA avec 15 % de remise. Demande le montant économisé et une justification écrite. Vérifie la méthode, pas seulement la réponse.</li>
+            </ol>
+          </section>
+          <section aria-labelledby="garde-fous">
+            <h2 id="garde-fous" className="mb-3 text-2xl font-semibold">Trois réflexes avant d’utiliser l’IA en classe</h2>
+            <ul className="list-disc space-y-2 pl-6 leading-relaxed">
+              <li>Choisis d’abord l’objectif d’apprentissage, puis l’outil.</li>
+              <li>Appuie-toi sur des exemples adaptés à ton groupe et vérifie les contenus avant de les utiliser.</li>
+              <li>Ne transmets pas de noms d’élèves, de copies identifiables ou d’informations confidentielles à un outil d’IA.</li>
+            </ul>
+            <p className="mt-4 leading-relaxed">Si la connexion est limitée, prépare la fiche et le corrigé en amont : l’exercice final peut se faire sur papier, sans compte ni connexion en salle.</p>
+          </section>
+          <section aria-labelledby="aller-plus-loin" className="rounded-2xl bg-[#E3F0EB] p-5 sm:p-7">
+            <h2 id="aller-plus-loin" className="mb-3 text-2xl font-semibold">Aller plus loin avec EtagIA</h2>
+            <p className="mb-4 leading-relaxed">Le catalogue couvre notamment la conception de cours, l’évaluation et l’usage responsable de l’IA. Consulte les modalités d’accès dans le catalogue.</p>
+            <Link className="inline-block rounded-xl bg-[#145E63] px-4 py-3 font-semibold text-white hover:bg-[#0F2237] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#145E63]" href="/catalogue-ia">Voir le catalogue de formations IA</Link>
+          </section>
+        </div>
+      </article>
+    </main>
+  )
+}

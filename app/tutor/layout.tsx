@@ -1,4 +1,16 @@
+import type { Metadata } from 'next'
 import Sidebar from '@/components/Sidebar'
+
+const title = 'Kocc Barma : tuteur IA pour réviser et comprendre'
+const description = 'Révisez un cours ou travaillez un exercice en français avec Kocc Barma. Le tuteur vous guide par des questions et des indices, étape par étape.'
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/tutor' },
+  openGraph: { type: 'website', url: '/tutor', title, description, images: ['/logo.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/logo.png'] },
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (

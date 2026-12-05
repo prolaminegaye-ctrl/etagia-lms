@@ -16,7 +16,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const post = getPostBySlug(slug)
   if (!post) return {}
-  return { title: `${post.title} — Blog EtagIA`, description: post.excerpt }
+  const url = '/blog/' + post.slug
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article', url, title: post.title, description: post.excerpt,
+      publishedTime: post.date, images: ['/logo.png'],
+    },
+    twitter: { card: 'summary_large_image', title: post.title, description: post.excerpt, images: ['/logo.png'] },
+  }
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
