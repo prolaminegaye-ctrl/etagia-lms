@@ -8,6 +8,7 @@ vi.mock('@/lib/ia/openai', async importOriginal => ({
 }))
 import { POST } from '@/app/api/sitoe/route'
 import { trustedSitoeResources } from '@/lib/ia/sitoe'
+import { showSitoeOnPath } from '@/lib/ia/sitoe-widget'
 
 const host = 'etagia-academie.com'
 const example = { question: 'Où préparer une fiche ?', history: [] }
@@ -94,5 +95,15 @@ describe('Sitoë : accès et réponses', () => {
   it('rejette une réponse IA incomplète', async () => {
     completion({ reply: '', resources: [] })
     expect((await POST(request())).status).toBe(502)
+  })
+})
+
+describe('Sitoë : emplacement de la bulle', () => {
+  it.each(['/dashboard', '/cours', '/cours/maths', '/tutor', '/apprenant/studio'])('prévoit la bulle sur %s', path => {
+    expect(showSitoeOnPath(path)).toBe(true)
+  })
+
+  it.each([null, '/', '/auth', '/catalogue-ia', '/admin', '/formateur', '/apprenant/sitoe', '/apprenant/sitoe/', '/cours-externe'])('écarte %s', path => {
+    expect(showSitoeOnPath(path)).toBe(false)
   })
 })

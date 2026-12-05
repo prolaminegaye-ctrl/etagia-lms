@@ -3,6 +3,7 @@ import { Newsreader, Hanken_Grotesk } from 'next/font/google'
 import PresenceHeartbeat from '@/components/PresenceHeartbeat'
 import SuiviAudience from '@/components/SuiviAudience'
 import GameLayer from '@/components/game/GameLayer'
+import SitoeWidget from '@/components/sitoe/SitoeWidget'
 import './globals.css'
 
 const newsreader = Newsreader({
@@ -128,6 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PresenceHeartbeat />
         <SuiviAudience />
         <GameLayer />
+        <SitoeWidget />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
