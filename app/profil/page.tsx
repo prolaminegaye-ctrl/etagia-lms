@@ -52,7 +52,7 @@ export default function ProfilPage() {
 
   return (
     <div className="min-h-screen bg-[var(--canvas)]">
-      {profile && <div className="hidden lg:block"><Sidebar key={profile.id} role={profile.space} showAdminSwitch={false} /></div>}
+      {profile && <div className="hidden lg:block"><Sidebar key={profile.id} role={profile.space} profileMode /></div>}
       <main className={`min-w-0 max-w-5xl px-4 py-6 sm:px-8 lg:py-10 ${profile ? 'lg:ml-[240px]' : 'mx-auto'}`}>
         <Link className="mb-4 inline-block text-sm font-semibold text-[var(--ink)] underline underline-offset-4 lg:hidden"
           href={profile?.space === 'formateur' ? '/formateur' : '/dashboard'}>Retour à mon espace</Link>
