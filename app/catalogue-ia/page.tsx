@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpenCheck, CheckCircle2, Clock
 import styles from './catalogue.module.css'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import type { modules as catalogueModules } from '@/lib/catalogue-modules'
+import type { CataloguePilot } from '@/lib/catalogue-pilot'
 import { useEffect, useState } from 'react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
@@ -13,6 +14,7 @@ type Progress = { module: string; opened_at: string; completed_at: string | null
 export default function CatalogueIA() {
   const [moduleLinks, setModuleLinks] = useState<Record<string, string>>({})
   const [modules, setModules] = useState<typeof catalogueModules | []>([])
+  const [pilot, setPilot] = useState<{ account: string; content: CataloguePilot } | null>(null)
   const [access, setAccess] = useState('loading')
   const [requests, setRequests] = useState<{ user_id: string; email: string; status: string }[]>([])
   const [catalogueError, setCatalogueError] = useState('')
@@ -55,6 +57,7 @@ export default function CatalogueIA() {
   useEffect(() => {
     let active = true
     setAccess('loading')
+    setPilot(null)
     setModules([])
     setRequests([])
     setCatalogueError('')
@@ -64,6 +67,7 @@ export default function CatalogueIA() {
       const result = await response.json()
       if (!active) return
       setAccess(result.status)
+      setPilot(result.preview ? { account, content: result.preview } : null)
       setModules(result.modules ?? [])
       setModuleLinks(result.links ?? {})
       setRequests(result.requests ?? [])
@@ -71,6 +75,19 @@ export default function CatalogueIA() {
     }).catch(() => { if (active) setAccess('unavailable') })
     return () => { active = false }
   }, [account])
+
+  useEffect(() => {
+    if (!pilot) return
+    const hideExpired = () => {
+      if (Date.now() >= pilot.content.closesAt) setPilot(null)
+    }
+    const timer = window.setTimeout(hideExpired, Math.max(0, pilot.content.closesAt - Date.now()))
+    document.addEventListener('visibilitychange', hideExpired)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', hideExpired)
+    }
+  }, [pilot])
 
   async function updateAccess(userId?: string, status?: 'approved' | 'denied') {
     setBusy(true)
@@ -114,6 +131,8 @@ export default function CatalogueIA() {
     </div></div>
     {children}
   </main>
+
+  const preview = pilot?.account === account ? pilot.content : null
 
   const contact = <section className={styles.cta} aria-labelledby="cta-title"><div className={`${styles.inner} ${styles.ctaInner}`}>
     <div>
@@ -160,6 +179,7 @@ export default function CatalogueIA() {
           </li>)}
         </ul>
       </div></header>
+      {preview && <CataloguePreview preview={preview} />}
       <section className={styles.how} id="fonctionnement" aria-labelledby="how-title"><div className={styles.inner}>
         <h2 id="how-title">Trois étapes pour commencer</h2>
         <ol className={styles.steps}>
@@ -226,6 +246,7 @@ export default function CatalogueIA() {
         </dl>
       </div>
     </div></header>
+    {preview && <CataloguePreview preview={preview} />}
     <div className={styles.inner}>
       {access === 'owner' && <section className={styles.requests} aria-label="Demandes d’accès au catalogue">
         <h2>Demandes d’accès</h2>
@@ -283,4 +304,36 @@ export default function CatalogueIA() {
     </div>
     {contact}
   </>)
+}
+
+function CataloguePreview({ preview }: { preview: CataloguePilot }) {
+  return (
+    <section className={styles.inner} aria-labelledby="aperçu-catalogue">
+      <div className={styles.dept}>
+        <div className={styles.deptHead}><h2 id="aperçu-catalogue">Aperçu temporaire du catalogue</h2></div>
+        <p className={styles.status}>Les fiches et l’extrait ci-dessous sont consultables jusqu’au{' '}
+          <time dateTime={new Date(preview.closesAt).toISOString()}>
+            {new Intl.DateTimeFormat('fr', { dateStyle: 'long', timeStyle: 'short' }).format(preview.closesAt)}
+          </time>. Les formations complètes restent sur demande.</p>
+        <article className={styles.pilotSample} aria-labelledby="extrait-catalogue">
+          <p>Extrait de la formation « {preview.sample.formation} »</p>
+          <h3 id="extrait-catalogue">{preview.sample.title}</h3>
+          <p><strong>Objectif :</strong> {preview.sample.objective}</p>
+          <h4>Deux repères pour aborder le cas</h4>
+          <dl>{preview.sample.concepts.map(({ term, lesson }) => <div key={term}><dt>{term}</dt><dd>{lesson}</dd></div>)}</dl>
+          <h4>À vous de jouer</h4>
+          <p>{preview.sample.case}</p>
+          <p><strong>{preview.sample.question}</strong></p>
+          <details><summary>Voir le corrigé</summary><p>{preview.sample.solution}</p></details>
+        </article>
+        <ul className={styles.pilotCards} aria-label="Fiches du catalogue">
+          {preview.cards.map(card => <li key={card.title}>
+            <h3>{card.title}</h3>
+            <p>{card.theme} · {card.duration}</p>
+            {card.objective && <p className={styles.pilotObjective}>{card.objective}</p>}
+          </li>)}
+        </ul>
+      </div>
+    </section>
+  )
 }

@@ -24,6 +24,7 @@ const navApprenant: NavItem[] = [
   { href: '/cours',                    icon: BookOpen,       label: 'Mes cours' },
   { href: '/apprenant/studio',         icon: NotebookPen,    label: "Studio d'étude",    tag: 'IA' },
   { href: '/tutor',                    icon: MessagesSquare, label: 'Kocc Barma', tag: 'IA' },
+  { href: '/apprenant/sitoe',           icon: Bot,            label: 'Sitoë', tag: 'Pilote' },
   { href: '/apprenant/khan-academy',   icon: GraduationCap,  label: 'Khan Academy',      tag: 'Gratuit' },
   { href: '/apprenant/adaptive',       icon: Brain,          label: 'Parcours adaptatif' },
   { href: '/apprenant/diagnostic',     icon: ClipboardCheck, label: 'Évaluation diagnostique' },
