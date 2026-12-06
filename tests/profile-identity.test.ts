@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { NextRequest } from 'next/server'
+import { estRequeteAdmin } from '@/lib/adminAuth'
 import { verifiedProfileIdentity } from '@/app/profil/identity'
 
 describe('Identité dans le profil EtagIA', () => {
@@ -26,5 +28,29 @@ describe('Identité dans le profil EtagIA', () => {
     expect(verifiedProfileIdentity(null)).toBeNull()
     expect(verifiedProfileIdentity({ ...account, email_confirmed_at: null })).toBeNull()
     expect(verifiedProfileIdentity({ ...account, email: '' })).toBeNull()
+  })
+})
+
+const sessionFixture = vi.hoisted(() => ({ getUser: vi.fn(), memberById: vi.fn() }))
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: () => ({
+    auth: { getUser: sessionFixture.getUser },
+    from: () => ({ select: () => ({ eq: sessionFixture.memberById }) }),
+  }),
+}))
+
+describe('Autorisation administrative indépendante du profil affiché', () => {
+  const request = new NextRequest('https://etagia.example.test/api/admin/users', {
+    headers: { authorization: 'Bearer session-de-test' },
+  })
+
+  it('refuse la session d’un membre ordinaire même si un rôle admin est affiché dans ses métadonnées', async () => {
+    sessionFixture.getUser.mockResolvedValue({
+      data: { user: { id: 'membre-fictif', email: 'membre@example.test', email_confirmed_at: '2026-01-01', user_metadata: { statut: 'admin' } } },
+      error: null,
+    })
+    sessionFixture.memberById.mockReturnValue({ maybeSingle: async () => ({ data: { role: 'learner' } }) })
+    expect(await estRequeteAdmin(request)).toBe(false)
+    expect(sessionFixture.memberById).toHaveBeenCalledWith('id', 'membre-fictif')
   })
 })
