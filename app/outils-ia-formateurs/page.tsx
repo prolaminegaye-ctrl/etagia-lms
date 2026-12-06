@@ -16,16 +16,16 @@ export const metadata: Metadata = {
 
 const features = [
   {
-    title: 'Catalogue de formations IA',
-    description: 'Explorez les parcours consacrés à l’IA éducative, à la conception pédagogique et à l’évaluation. Créez un compte et déposez une demande : l’accès aux formations est accordé après validation.',
-    href: '/catalogue-ia',
-    label: 'Consulter le catalogue',
-  },
-  {
     title: 'Atelier Baobab',
     description: 'Essayez une démonstration sans compte : partez d’un exemple de séance, examinez l’alignement pédagogique et testez le quiz.',
     href: '/demo-atelier-baobab',
     label: 'Tester Atelier Baobab sans compte',
+  },
+  {
+    title: 'Catalogue de formations IA',
+    description: 'Explorez les parcours consacrés à l’IA éducative, à la conception pédagogique et à l’évaluation. Créez un compte et déposez une demande : l’accès aux formations est accordé après validation.',
+    href: '/catalogue-ia',
+    label: 'Consulter le catalogue',
   },
   {
     title: 'Tableau blanc numérique',
