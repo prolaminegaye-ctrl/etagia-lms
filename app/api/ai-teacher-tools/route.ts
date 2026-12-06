@@ -1,13 +1,15 @@
-import { aiQuotaGuard } from '@/lib/etagia-access'
+import { reserveAtelierQuota } from '@/lib/ia/atelier-quota'
 import { NextRequest, NextResponse } from 'next/server'
 import { sameOriginOnly, AI_FEATURES_DISABLED, aiDisabledResponse } from '@/lib/security'
 import { friendlyOpenAIError, requestOpenAI, readOpenAIText } from '@/lib/ia/openai'
 import { MAX_BODY_BYTES, sanitizeSources, sourceBlocks } from '@/lib/ia/sources'
 
 // ─────────────────────────────────────────────────────────────────────────
+export const maxDuration = 120
+
 // Outils IA pour enseignants — contextualisés Afrique francophone
 // Même pattern que /api/generate-course et /api/ai-tutor : appel direct
-// Anthropic, pas de dépendance à une plateforme tierce (ex. MagicSchool,
+// à OpenAI, pas de dépendance à une plateforme tierce (ex. MagicSchool,
 // qui n'expose aucune API/embed publique pour des LMS partenaires — voir
 // discussion produit). Tout reste natif, sous contrôle d'ETAGIA.
 // ────────────────────────────────────────────────────────────────────────
@@ -327,7 +329,7 @@ Un tableau markdown avec EXACTEMENT ces colonnes, une ligne par niveau :
 export async function POST(req: NextRequest) {
   if (AI_FEATURES_DISABLED) return aiDisabledResponse()
 
-  const guard = sameOriginOnly(req) ?? await aiQuotaGuard(req, 'atelier')
+  const guard = sameOriginOnly(req)
   if (guard) return guard
 
   try {
@@ -337,7 +339,8 @@ export async function POST(req: NextRequest) {
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
       return NextResponse.json({ error: 'Documents trop lourds (4 Mo maximum au total).' }, { status: 413 })
     }
-    const body = await req.json()
+    const body = await req.json().catch(() => undefined)
+    if (body === undefined) return NextResponse.json({ error: 'Demande invalide.' }, { status: 400 })
     const tool = body?.tool as ToolId
     const sources = sanitizeSources(body?.sources)
     if (typeof sources === 'string') return NextResponse.json({ error: sources }, { status: 400 })
@@ -362,25 +365,32 @@ export async function POST(req: NextRequest) {
       sourceText: String(body?.sourceText || '').slice(0, 4000),
     })
 
-    const response = await requestOpenAI({
-      maxTokens: 4500,
+    const reservation = await reserveAtelierQuota(req)
+    if (reservation instanceof Response) return reservation
+
+    let settled = false
+    try {
+      const response = await requestOpenAI({
+        maxTokens: 4500,
         system: sources.length
           ? `${AFRICA_CONTEXT}\n\nDOCUMENTS DE RÉFÉRENCE : l'enseignant fournit ses propres documents (programme, manuel, polycopié). Appuie-toi en priorité sur leur contenu, reprends leur vocabulaire et leurs notions, et ne contredis pas ce qu'ils affirment. N'invente aucun fait absent des documents ; si une information manque, reste général. Indique entre crochets la source utilisée quand c'est utile, par exemple [manuel.pdf].`
           : AFRICA_CONTEXT,
         messages: [{ role: 'user', content: sources.length ? [...sourceBlocks(sources), { type: 'text', text: userPrompt }] : userPrompt }],
-    })
+      })
 
-    if (!response.ok) return NextResponse.json({ error: friendlyOpenAIError(response.status) }, { status: response.status })
+      if (!response.ok) return NextResponse.json({ error: friendlyOpenAIError(response.status) }, { status: response.status })
+      const text = (await readOpenAIText(response)).trim()
+      if (!text) {
+        return NextResponse.json({ error: "Réponse vide de l’IA. Réessayez." }, { status: 502 })
+      }
 
-    const text = await readOpenAIText(response)
-
-    if (!text) {
-      return NextResponse.json({ error: "Réponse vide de l'IA — réessayez." }, { status: 500 })
+      settled = await reservation.finish(true)
+      if (!settled) return NextResponse.json({ error: 'Le quota n’a pas pu être finalisé. Réessayez dans quelques instants.' }, { status: 503 })
+      return NextResponse.json({ result: text })
+    } finally {
+      if (!settled) await reservation.finish(false)
     }
-
-    return NextResponse.json({ result: text })
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
+  } catch {
+    return NextResponse.json({ error: 'La génération a échoué. Réessayez dans quelques instants.' }, { status: 500 })
   }
 }
-
