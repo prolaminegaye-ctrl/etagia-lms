@@ -28,7 +28,12 @@ export async function GET(request: NextRequest) {
     const { data, error } = await account.db.from('etagia_catalogue_access').select('status').eq('user_id', account.id).maybeSingle()
     if (error) return unavailable()
     if (data?.status === 'approved') return reply({ status: 'approved', ...catalogue() })
-    const preview = activeCataloguePilot()
+    const preview = await activeCataloguePilot(async () => {
+      const { data, error } = await account.db.functions.invoke('etagia-catalogue-pilote', {
+        method: 'GET', signal: AbortSignal.timeout(2200),
+      })
+      return error ? null : data
+    })
     return reply({ status: data?.status ?? 'new', ...(preview ? { preview } : {}) })
   } catch { return unavailable() }
 }

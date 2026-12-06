@@ -17,10 +17,7 @@ export type CataloguePilot = {
   sample: Omit<z.infer<typeof config>, 'opensAt'>
 }
 
-/** Uniquement côté serveur, une fois que le compte et ses droits ont été vérifiés. */
-export function activeCataloguePilot(now = Date.now()): CataloguePilot | null {
-  let parsed: unknown
-  try { parsed = JSON.parse(process.env.ETAGIA_CATALOGUE_PILOT_EXCERPT_202612 ?? '') } catch { return null }
+function formatPilot(parsed: unknown, now: number): CataloguePilot | null {
   const validated = config.safeParse(parsed)
   if (!validated.success) return null
   const { opensAt, ...sample } = validated.data
@@ -32,4 +29,13 @@ export function activeCataloguePilot(now = Date.now()): CataloguePilot | null {
     cards: modules.map(([, title, duration, theme]) => ({ title, duration, theme })),
     sample,
   }
+}
+
+/** Uniquement côté serveur, une fois que le compte et ses droits ont été vérifiés. */
+export async function activeCataloguePilot(loadPrivate: () => Promise<unknown>, now = Date.now()): Promise<CataloguePilot | null> {
+  const local = process.env.ETAGIA_CATALOGUE_PILOT_EXCERPT_202612
+  if (local) {
+    try { return formatPilot(JSON.parse(local), now) } catch { return null }
+  }
+  try { return formatPilot(await loadPrivate(), Math.max(now, Date.now())) } catch { return null }
 }

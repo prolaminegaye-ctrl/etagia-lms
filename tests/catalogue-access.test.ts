@@ -107,6 +107,20 @@ describe('catalogue IA : extrait temporaire sans droit supplémentaire', () => {
     member()
     expect(await (await GET(request())).json()).toEqual({ status: 'new' })
   })
+  it('charge l’extrait du service privé sans transmettre l’identité du membre', async () => {
+    const sample = JSON.parse(process.env.ETAGIA_CATALOGUE_PILOT_EXCERPT_202612 ?? '')
+    vi.stubEnv('ETAGIA_CATALOGUE_PILOT_EXCERPT_202612', '')
+    vi.spyOn(Date, 'now').mockReturnValue(startMs)
+    const account = member()
+    const invoke = vi.fn().mockResolvedValue({ data: sample, error: null })
+    verifiedAccount.mockResolvedValue({ ...account, db: { ...account.db, functions: { invoke } } })
+    const body = await (await GET(request())).json()
+    expect(body.preview.sample.solution).toBe('Un corrigé')
+    expect(body).not.toHaveProperty('links')
+    expect(invoke).toHaveBeenCalledWith('etagia-catalogue-pilote', {
+      method: 'GET', signal: expect.any(AbortSignal),
+    })
+  })
   it('garde le catalogue fermé en cas de configuration absente', async () => {
     vi.stubEnv('ETAGIA_CATALOGUE_PILOT_EXCERPT_202612', '')
     member()
