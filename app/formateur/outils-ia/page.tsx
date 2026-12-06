@@ -67,7 +67,7 @@ const ALL = CATEGORIES.flatMap(c => c.tools.map(t => ({ ...t, color: c.color, in
 type FullTool = (typeof ALL)[number]
 
 const NIVEAUX = ['Primaire (CP-CM2)', 'Collège (6e-3e)', 'Lycée (2nde-Term.)', 'Formation professionnelle', 'Université']
-const PAYS = ['Sénégal', "Côte d'Ivoire", 'Cameroun', 'Bénin', 'Mali', 'Burkina Faso', 'Togo', 'RD Congo', 'Congo', 'Gabon', 'Niger', 'Guinée', 'Autre / non précisé']
+const PAYS = ['Sénégal', "Côte d'Ivoire", 'Cameroun', 'Bénin', 'Mali', 'Mauritanie', 'Burkina Faso', 'Togo', 'RD Congo', 'Congo', 'Gabon', 'Niger', 'Guinée', 'Autre / non précisé']
 
 type HistoryItem = { id: string; tool: ToolId; title: string; date: string; text: string }
 const HKEY = 'etagia_atelier_history_v1'
@@ -114,7 +114,7 @@ export default function AtelierBaobabPage() {
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState('')
   const [level, setLevel] = useState(NIVEAUX[0])
-  const [country, setCountry] = useState(PAYS[0])
+  const [country, setCountry] = useState('Autre / non précisé')
   const [classSize, setClassSize] = useState('')
   const [duration, setDuration] = useState('')
   const [count, setCount] = useState('')
@@ -190,7 +190,7 @@ export default function AtelierBaobabPage() {
       const sources = useDocs ? docs.map(d => d.kind === 'pdf' ? { name: d.name, kind: 'pdf' as const, data: d.data } : { name: d.name, kind: 'text' as const, text: d.text }) : []
       const res = await authenticatedFetch('/api/ai-teacher-tools', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tool: tool.id, subject, level, country, classSize, duration, count, points, extra, sourceText, sources }),
+        body: JSON.stringify({ tool: tool.id, subject, level, country: country === 'Autre / non précisé' ? '' : country, classSize, duration, count, points, extra, sourceText, sources }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data?.error || 'Erreur inconnue')

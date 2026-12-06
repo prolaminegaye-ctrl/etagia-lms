@@ -1,11 +1,11 @@
-import Sidebar from '@/components/Sidebar'
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--canvas)' }}>
-      <Sidebar />
-      <main style={{ marginLeft: "240px", flex: 1, padding: '2rem 2.5rem', minHeight: '100vh' }}>
-        {children}
-      </main>
-    </div>
-  )
+import type { Metadata } from 'next'
+import { AccountGate } from '@/components/access/AccountGate'
+
+export const metadata: Metadata = {
+  title: 'Mon profil',
+  robots: { index: false, follow: true },
+}
+
+export default function ProfileLayout({ children }: { children: React.ReactNode }) {
+  return <AccountGate>{children}</AccountGate>
 }

@@ -105,7 +105,7 @@ export default function CatalogueIA() {
   }
 
   async function save(module: string, complete: boolean) {
-    if (!account || !available || pending) return
+    if (!account || !available || pending || access === 'team_reader') return
     setPending(module)
     const db = getSupabase()
     try {
@@ -144,7 +144,7 @@ export default function CatalogueIA() {
     </a>
   </div></section>
 
-  if (access !== 'approved' && access !== 'owner') {
+  if (access !== 'approved' && access !== 'owner' && access !== 'team_reader') {
     const steps = [
       { icon: KeyRound, title: 'Connectez-vous', text: 'Créez votre compte ou connectez-vous avec le vôtre.' },
       { icon: UserCheck, title: 'Demandez l’accès', text: 'L’accès aux enseignements est accordé sur demande, après validation.' },
@@ -195,6 +195,7 @@ export default function CatalogueIA() {
     </>)
   }
 
+  const canTrack = access !== 'team_reader' && account && available
   const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '')
   const themes = [...new Set(modules.map(entry => entry[3]))]
   const results = modules.filter(([, title, , theme]) =>
@@ -221,6 +222,7 @@ export default function CatalogueIA() {
       <div>
         <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
         <h1>Catalogue des enseignements</h1>
+        {access === 'team_reader' && <p className={styles.notice}>Accès équipe · lecture seule</p>}
         <p className={styles.intro}>Intelligence artificielle et éducation : des enseignements pour comprendre, concevoir, évaluer et gouverner. Selon l’enseignement, des exercices, des vidéos et des quiz accompagnent la progression.</p>
         <div className={styles.heroActions}>
           {resume && <a className={styles.primary} href={moduleLinks[resume[0]]} target="_blank" rel="noopener noreferrer" onClick={() => { void save(resume[0], false) }}>Reprendre : {resume[1]} <ArrowUpRight size={18} aria-hidden /></a>}
@@ -230,7 +232,7 @@ export default function CatalogueIA() {
         {!account && <p className={styles.notice}><a href="/auth">Connectez-vous</a> pour suivre votre progression.</p>}
       </div>
       <div className={styles.summary}>
-        {account && available ? <>
+        {canTrack ? <>
           <div className={styles.ring} role="img" aria-label={`${done} enseignements terminés sur ${total}`}>
             <svg viewBox="0 0 100 100" aria-hidden>
               <circle cx="50" cy="50" r="44" className={styles.ringTrack} />
@@ -268,7 +270,7 @@ export default function CatalogueIA() {
           {themes.map(theme => <li key={theme}><button type="button" aria-pressed={category === theme} onClick={() => setCategory(theme)}>{theme} <span>{modules.filter(entry => entry[3] === theme).length}</span></button></li>)}
         </ul>
       </div>
-      {account && available && <p className={styles.status}>Les enseignements s’ouvrent chez EdPedago. Revenez ici pour déclarer un enseignement terminé.</p>}
+      {canTrack && <p className={styles.status}>Les enseignements s’ouvrent chez EdPedago. Revenez ici pour déclarer un enseignement terminé.</p>}
       {message && <p className={styles.status} role="status">{message}</p>}
       <p className={styles.count} aria-live="polite">{results.length === 0 ? 'Aucun enseignement ne correspond à votre recherche.' : `${results.length} enseignement${results.length > 1 ? 's' : ''}`}</p>
       {departments.map(({ theme, entries }) => {
@@ -288,13 +290,13 @@ export default function CatalogueIA() {
                 <div className={styles.courseTop}>
                   <span className={styles.ref} aria-hidden>{ref}</span>
                   {module === 'sciences-education-ia' && <span className={styles.badge}>Parcours phare</span>}
-                  {account && available && <span className={styles.stateTag} data-on={row?.completed_at ? 'done' : row ? 'open' : 'none'}>{row?.completed_at ? 'Terminé' : row ? 'En cours' : 'À découvrir'}</span>}
+                  {canTrack && <span className={styles.stateTag} data-on={row?.completed_at ? 'done' : row ? 'open' : 'none'}>{row?.completed_at ? 'Terminé' : row ? 'En cours' : 'À découvrir'}</span>}
                 </div>
                 <h3>{title}</h3>
                 <p className={styles.meta}><span><Clock3 size={15} aria-hidden /> {length}</span>{content && <span>{content}</span>}</p>
                 <div className={styles.actions}>
                   <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`${cardLabel(row)} l’enseignement ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>{cardLabel(row)} <ArrowUpRight size={16} aria-hidden /></a>
-                  {available && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminé</button>}
+                  {canTrack && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminé</button>}
                 </div>
               </li>
             })}

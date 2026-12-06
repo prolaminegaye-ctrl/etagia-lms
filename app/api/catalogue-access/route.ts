@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { verifiedAccount } from '@/lib/etagia-access'
 import { modules, externalLinks } from '@/lib/catalogue-modules'
 import { activeCataloguePilot } from '@/lib/catalogue-pilot'
+import { isTeamReader } from '@/lib/equipe/access'
 import { sameOriginOnly } from '@/lib/security'
 
 function reply(body: unknown, status = 200) {
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
         .select('user_id,email,status').order('requested_at', { ascending: false }).limit(200)
       return reply({ status: 'owner', ...catalogue(), requests: data ?? [], requestsUnavailable: Boolean(error), ...extra })
     }
+    if (await isTeamReader(account)) return reply({ status: 'team_reader', ...catalogue(), ...extra })
     const { data, error } = await account.db.from('etagia_catalogue_access').select('status').eq('user_id', account.id).maybeSingle()
     if (error) return unavailable()
     if (data?.status === 'approved') return reply({ status: 'approved', ...catalogue(), ...extra })
@@ -46,6 +48,7 @@ export async function POST(request: NextRequest) {
     const account = await verifiedAccount(request)
     if (!account) return denied()
     if (account.owner) return reply({ status: 'owner' })
+    if (await isTeamReader(account)) return reply({ status: 'team_reader' })
     const { error } = await account.db.from('etagia_catalogue_access')
       .upsert({ user_id: account.id, email: account.email }, { onConflict: 'user_id', ignoreDuplicates: true })
     if (error) return unavailable()
