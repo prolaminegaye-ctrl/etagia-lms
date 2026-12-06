@@ -77,7 +77,7 @@ const ROLES: { id: string; label: string; href: string }[] = [
 
 const ROLE_LABEL: Record<string, string> = { apprenant: 'Apprenant', formateur: 'Formateur', admin: 'Administrateur' }
 
-export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
+export default function Sidebar({ role = 'apprenant', profileMode = false }: { role?: string; profileMode?: boolean }) {
   const path = usePathname()
   const nav = role === 'formateur' ? navFormateur : role === 'admin' ? navAdmin : navApprenant
   const [who, setWho] = useState<string | null>(null)
@@ -119,7 +119,7 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
       {/* Sélecteur de rôle */}
       <div style={{ padding: '0 12px 12px' }}>
         <div style={{ display: 'flex', gap: 2, background: 'var(--surface-2)', borderRadius: 10, padding: 2 }}>
-          {ROLES.map(r => {
+          {ROLES.filter(r => !profileMode || r.id !== 'admin').map(r => {
             const on = role === r.id
             return (
               <Link key={r.id} href={r.href} aria-current={on ? 'page' : undefined} style={{
@@ -133,7 +133,7 @@ export default function Sidebar({ role = 'apprenant' }: { role?: string }) {
       </div>
 
       {/* Progression de l'apprenant (jeu) */}
-      {role === 'apprenant' && (
+      {role === 'apprenant' && !profileMode && (
         <Link href="/dashboard" aria-label={`Niveau ${lv.level}, ${game.xp} XP, série de ${game.streak} jours`} style={{ display: 'block', margin: '0 12px 12px', padding: '12px 14px', borderRadius: 12, textDecoration: 'none', background: 'linear-gradient(135deg,#E6BB66,#D4A24C)', color: '#0F2237' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13 }}>
             <span style={{ fontWeight: 600 }}>Niv. {lv.level} · {lv.title}</span>
