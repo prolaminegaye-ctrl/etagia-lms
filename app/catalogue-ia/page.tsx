@@ -251,6 +251,7 @@ function CataloguePreview({ preview }: { preview: CataloguePilot }) {
           {preview.cards.map(card => <li key={card.title}>
             <h3>{card.title}</h3>
             <p>{card.theme} · {card.duration}</p>
+            {card.objective && <p className={styles.pilotObjective}>{card.objective}</p>}
           </li>)}
         </ul>
       </div>

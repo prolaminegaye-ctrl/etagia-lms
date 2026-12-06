@@ -110,3 +110,4 @@
 .pilotCards li { padding: 14px; border: 1px solid var(--rule-soft); }
 .pilotCards h3 { overflow-wrap: anywhere; }
 .pilotCards p { margin: 0; color: var(--ink-2); font-size: .9375rem; }
+.pilotCards p.pilotObjective { margin-top: .5rem; line-height: 1.55; }
