@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useGame, progress, fresh } from '@/lib/game/store'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
+import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 
 /* ─────────────────────────────────────────────
    Navigation latérale
@@ -81,6 +82,7 @@ export default function Sidebar({ role = 'apprenant', profileMode = false }: { r
   const path = usePathname()
   const nav = role === 'formateur' ? navFormateur : role === 'admin' ? navAdmin : navApprenant
   const [who, setWho] = useState<string | null>(null)
+  const [adminAllowed, setAdminAllowed] = useState(false)
   const game = fresh(useGame())
   const lv = progress(game.xp)
 
@@ -97,6 +99,24 @@ export default function Sidebar({ role = 'apprenant', profileMode = false }: { r
       setWho(name || null)
     }).catch(() => { /* hors connexion : on affiche « Mon compte » */ })
   }, [])
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || profileMode || role === 'admin') return
+    let disposed = false
+    let revision = 0
+    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
+      const current = ++revision
+      setAdminAllowed(false)
+      if (!session) return
+      window.setTimeout(() => {
+        if (disposed || current !== revision) return
+        void authenticatedFetch('/api/admin/access', { cache: 'no-store' }).then(response => {
+          if (!disposed && current === revision) setAdminAllowed(response.ok)
+        }).catch(() => { /* Keep the link hidden. */ })
+      }, 0)
+    })
+    return () => { disposed = true; data.subscription.unsubscribe() }
+  }, [profileMode, role])
 
   const initials = (who ?? 'EA').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 
@@ -119,7 +139,7 @@ export default function Sidebar({ role = 'apprenant', profileMode = false }: { r
       {/* Sélecteur de rôle */}
       <div style={{ padding: '0 12px 12px' }}>
         <div style={{ display: 'flex', gap: 2, background: 'var(--surface-2)', borderRadius: 10, padding: 2 }}>
-          {ROLES.filter(r => !profileMode || r.id !== 'admin').map(r => {
+          {ROLES.filter(r => r.id !== 'admin' || (!profileMode && (role === 'admin' || adminAllowed))).map(r => {
             const on = role === r.id
             return (
               <Link key={r.id} href={r.href} aria-current={on ? 'page' : undefined} style={{

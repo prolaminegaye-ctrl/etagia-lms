@@ -91,4 +91,15 @@ describe('Atelier Baobab : quota de génération', () => {
     expect(rpc.mock.calls).toEqual([reserve, finalize(true)])
     expect(JSON.stringify(mocks.requestOpenAI.mock.calls[0])).toContain('Mauritanie')
   })
+
+  it('ne réserve ni ne débite une génération pour un lecteur vérifié actif', async () => {
+    const member = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: { id: 'membre-équipe' }, error: null }) }
+    const from = vi.fn().mockReturnValue(member)
+    mocks.verifiedAccount.mockResolvedValue({ id: 'test-user', email: 'member@example.test', owner: false, db: { from, rpc } })
+    const res = await POST(request(valid))
+    expect(res.status).toBe(200)
+    expect(from).toHaveBeenCalledWith('etagia_team_readers')
+    expect(rpc).not.toHaveBeenCalled()
+    expect(mocks.requestOpenAI).toHaveBeenCalledOnce()
+  })
 })

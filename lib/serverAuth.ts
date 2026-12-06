@@ -32,19 +32,22 @@ export function clientService(): SupabaseClient {
  * Renvoie `null` si le jeton est absent, expiré ou invalide — on ne fait
  * jamais confiance à ce que le client déclare être.
  */
-export async function identiteDeLaRequete(req: NextRequest): Promise<Identite | null> {
+export async function identiteDeLaRequete(req: NextRequest, verificationEmailRequise = false): Promise<Identite | null> {
   const entete = req.headers.get('authorization') ?? ''
   if (!entete.startsWith('Bearer ')) return null
 
   const client = clientService()
   const { data, error } = await client.auth.getUser(entete.slice(7))
   if (error || !data?.user) return null
+  if (verificationEmailRequise && (!data.user.email_confirmed_at || !data.user.email?.trim())) return null
 
   const { data: profil } = await client
     .from('profiles')
-    .select('role')
+    .select('role,deleted_at')
     .eq('id', data.user.id)
     .maybeSingle()
+
+  if (verificationEmailRequise && profil?.deleted_at) return null
 
   return {
     id: data.user.id,
@@ -76,13 +79,13 @@ export async function exigerUtilisateur(
   return identite ? { identite } : { erreur: refusNonConnecte() }
 }
 
-/** Exige une session valide dont le profil porte le rôle administrateur. */
+/** Le rôle vient de la base, jamais de métadonnées modifiables par le navigateur. */
 export async function exigerAdmin(
   req: NextRequest,
 ): Promise<{ identite: Identite } | { erreur: NextResponse }> {
-  const identite = await identiteDeLaRequete(req)
+  const identite = await identiteDeLaRequete(req, true).catch(() => null)
   if (!identite) return { erreur: refusNonConnecte() }
-  if (identite.role !== 'admin' && !identite.owner) return { erreur: refusNonAutorise() }
+  if (!identite.owner && identite.role !== 'admin') return { erreur: refusNonAutorise() }
   return { identite }
 }
 
