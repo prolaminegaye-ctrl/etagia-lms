@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
+import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 
 type Etat = 'verification' | 'autorise' | 'non_connecte' | 'refuse'
 
@@ -33,11 +34,28 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   const [etat, setEtat] = useState<Etat>('verification')
 
   useEffect(() => {
-    let annule = false
-    void authenticatedFetch('/api/admin/access', { cache: 'no-store' }).then(response => {
-      if (!annule) setEtat(response.ok ? 'autorise' : response.status === 401 ? 'non_connecte' : 'refuse')
-    }).catch(() => { if (!annule) setEtat('refuse') })
-    return () => { annule = true }
+    if (!isSupabaseConfigured) {
+      const timer = window.setTimeout(() => setEtat('non_connecte'), 0)
+      return () => window.clearTimeout(timer)
+    }
+    let disposed = false
+    let revision = 0
+    let identity: string | null | undefined
+    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
+      const id = session?.user.id ?? null
+      if (identity === id) return
+      identity = id
+      const current = ++revision
+      if (!id) { setEtat('non_connecte'); return }
+      setEtat('verification')
+      window.setTimeout(() => {
+        if (disposed || current !== revision) return
+        void authenticatedFetch('/api/admin/access', { cache: 'no-store' }).then(response => {
+          if (!disposed && current === revision) setEtat(response.ok ? 'autorise' : response.status === 401 ? 'non_connecte' : 'refuse')
+        }).catch(() => { if (!disposed && current === revision) setEtat('refuse') })
+      }, 0)
+    })
+    return () => { disposed = true; data.subscription.unsubscribe() }
   }, [])
 
   if (etat === 'verification') {
@@ -62,7 +80,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       <p style={{ marginTop: '12px', fontSize: '15px', lineHeight: 1.6, color: 'var(--ink-mut, #5B6070)' }}>
         {etat === 'non_connecte'
           ? "Cette zone est réservée à l'administration de la plateforme. Connectez-vous pour continuer."
-          : "Votre compte n'a pas les droits d'administration. Si vous en avez besoin, vous pouvez en faire la demande : elle sera examinée avant toute attribution."}
+          : "La zone Admin est réservée aux administrateurs et super-administrateurs. Le rôle Lecteur utilise l’espace Équipe."}
       </p>
       <div style={{ display: 'flex', gap: '10px', marginTop: '20px', flexWrap: 'wrap' }}>
         <button
@@ -78,14 +96,14 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         {etat === 'refuse' ? (
           <button
             type="button"
-            onClick={() => router.push('/profil?demande=admin')}
+            onClick={() => router.push('/equipe')}
             style={{
               padding: '10px 18px', borderRadius: '8px', cursor: 'pointer',
               border: '1px solid var(--line, #ECEEF5)', background: 'transparent',
               color: 'var(--ink, #16181D)', fontWeight: 600, fontSize: '14px',
             }}
           >
-            Demander un accès administrateur
+            Ouvrir l’espace Équipe
           </button>
         ) : null}
       </div>

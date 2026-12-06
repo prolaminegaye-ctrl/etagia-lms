@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
+import { exigerAdmin } from '@/lib/serverAuth'
 import { estRequeteAdmin } from '@/lib/adminAuth'
 import { verifiedProfileIdentity } from '@/app/profil/identity'
 
@@ -52,5 +53,42 @@ describe('Autorisation administrative indépendante du profil affiché', () => {
     sessionFixture.memberById.mockReturnValue({ maybeSingle: async () => ({ data: { role: 'learner' } }) })
     expect(await estRequeteAdmin(request)).toBe(false)
     expect(sessionFixture.memberById).toHaveBeenCalledWith('id', 'membre-fictif')
+  })
+
+  afterEach(() => vi.unstubAllEnvs())
+  function roleFixture(role: string, verified = true, email = 'personne@example.test') {
+    sessionFixture.getUser.mockResolvedValue({
+      data: { user: { id: 'membre-fictif', email, email_confirmed_at: verified ? '2026-01-01' : null } }, error: null,
+    })
+    sessionFixture.memberById.mockReturnValue({ maybeSingle: async () => ({ data: { role } }) })
+  }
+
+  it('autorise un administrateur confirmé par le serveur', async () => {
+    roleFixture('admin')
+    expect(await estRequeteAdmin(request)).toBe(true)
+    expect(await exigerAdmin(request)).toHaveProperty('identite')
+  })
+
+  it('ne reconnaît pas un libellé super_admin non attribué comme propriétaire', async () => {
+    roleFixture('super_admin')
+    expect(await estRequeteAdmin(request)).toBe(false)
+  })
+
+  it('conserve le propriétaire vérifié et ne reconnaît pas un ancien e-mail de secours seul', async () => {
+    vi.stubEnv('ETAGIA_OWNER_EMAILS', 'owner@example.test')
+    roleFixture('apprenant', true, 'owner@example.test')
+    expect(await estRequeteAdmin(request)).toBe(true)
+    roleFixture('lecteur', true, 'admin@etagia-academie.com')
+    expect(await estRequeteAdmin(request)).toBe(false)
+  })
+
+  it('refuse un rôle admin non vérifié et les anciennes clés hors session', async () => {
+    roleFixture('admin', false)
+    expect(await estRequeteAdmin(request)).toBe(false)
+    vi.stubEnv('ADMIN_TOKEN', 'cle-de-recette')
+    const legacy = new NextRequest('https://etagia.example.test/api/admin/factures', {
+      headers: { 'x-admin-token': 'cle-de-recette' },
+    })
+    expect(await estRequeteAdmin(legacy)).toBe(false)
   })
 })

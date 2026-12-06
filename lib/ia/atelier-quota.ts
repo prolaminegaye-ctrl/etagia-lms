@@ -1,3 +1,4 @@
+import { isTeamReader } from '@/lib/equipe/access'
 import { verifiedAccount } from '@/lib/etagia-access'
 
 type Hold = { finish(success: boolean): Promise<boolean> }
@@ -7,7 +8,7 @@ export async function reserveAtelierQuota(request: Request): Promise<Response | 
   try {
     const account = await verifiedAccount(request)
     if (!account) return Response.json({ error: 'Connectez-vous avec une adresse vérifiée pour utiliser cet outil.' }, { status: 401 })
-    if (account.owner) return { finish: async () => true }
+    if (account.owner || await isTeamReader(account)) return { finish: async () => true }
 
     const { data: token, error } = await account.db.rpc('etagia_reserve_atelier_quota', { p_user: account.id })
     if (error) return unavailable()

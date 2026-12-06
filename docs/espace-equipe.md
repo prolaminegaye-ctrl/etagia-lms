@@ -18,3 +18,5 @@
 ## Déploiement et recette
 
 La création de la table `etagia_team_readers` doit être autorisée pour la production et appliquée avant le code. En l’absence de la table, la consultation équipe échoue sans ouvrir un accès. Un test de production nécessite deux comptes de test autorisés : un propriétaire et un membre invité. Contrôler aussi avec un compte non invité : données refusées ; une fois le membre accepté, une demande de mutation en tant que lecteur reste refusée. Retirer le membre et vérifier qu’une nouvelle lecture ne passe plus.
+
+Les membres actifs de l’équipe n’ont pas de quota journalier EtagIA sur les outils IA. Les vérifications de compte, les protections contre les abus, les limites techniques et la condition spécifique du pilote adulte Sitoë restent en place. En quittant l’équipe, le compte retrouve les règles ordinaires, à moins d’être propriétaire. L’accès à l’administration requiert une session vérifiée et le rôle Admin attribué côté serveur ou la qualité de propriétaire vérifié de la plateforme (Super admin) : le rôle Lecteur ne suffit jamais.
