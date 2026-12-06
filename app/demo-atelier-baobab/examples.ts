@@ -1,0 +1,36 @@
+export const baobabExamples = [
+  {
+    id: 'verifier-une-affirmation',
+    label: 'Vérifier une affirmation générée par l’IA',
+    context: 'Lycée ou formation d’adultes · 30 min',
+    objective: 'À partir d’une affirmation et de deux documents, identifier la preuve la plus pertinente et justifier son choix par un élément précis.',
+    level: 'Analyser : distinguer une preuve d’un simple avis.',
+    activity: 'En binôme, comparez deux documents sur le gaspillage alimentaire à la cantine. Pour chaque document, notez qui l’a produit, ce qu’il mesure et ce qu’il ne permet pas de conclure.',
+    criterion: 'La justification identifie la source et cite au moins un élément mesurable qui répond à la question.',
+    prompt: 'Un texte assisté par IA affirme que la cantine jette « la moitié des repas ». Quel document permet le mieux de vérifier cette affirmation, et pourquoi ?',
+    answers: [
+      'Un sondage où les élèves disent que les portions sont grandes, parce que les élèves mangent à la cantine.',
+      'Un relevé des masses servies et jetées sur dix jours, parce qu’il permet de calculer la part effectivement jetée sur cette période.',
+      'Une publication qui répète « la moitié des repas », parce que plusieurs personnes l’ont partagée.',
+    ],
+    answerIndex: 1,
+    correction: 'Le relevé fournit un numérateur (les masses jetées) et un dénominateur (les masses servies). La conclusion vaut pour ces dix jours, pas automatiquement pour toute l’année.',
+  },
+  {
+    id: 'calculer-une-remise',
+    label: 'Calculer une remise en FCFA',
+    context: 'Collège ou formation commerciale · 25 min',
+    objective: 'Calculer le prix après remise et montrer comment le pourcentage est appliqué au prix de départ.',
+    level: 'Appliquer : mobiliser le calcul dans une situation nouvelle.',
+    activity: 'En binôme, estimez puis calculez le prix de deux produits en promotion. Expliquez à votre partenaire la différence entre le montant de la remise et le prix à payer.',
+    criterion: 'L’apprenant calcule la remise, la soustrait au prix de départ et indique l’unité.',
+    prompt: 'Un cahier coûte 2 000 F CFA. Une remise de 15 % est affichée. Quel calcul donne le prix à payer ?',
+    answers: [
+      '2 000 − 15 = 1 985 F CFA.',
+      '2 000 × 0,15 = 300 F CFA, prix à payer.',
+      '2 000 − (2 000 × 0,15) = 1 700 F CFA.',
+    ],
+    answerIndex: 2,
+    correction: '15 % de 2 000 F CFA valent 300 F CFA : c’est la remise. Le prix à payer est 2 000 − 300, soit 1 700 F CFA.',
+  },
+] as const

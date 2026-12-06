@@ -23,9 +23,9 @@ const features = [
   },
   {
     title: 'Atelier Baobab',
-    description: 'Préparez un brouillon de quiz corrigé, de plan de séance ou de déroulé de formation. Adaptez le niveau, relisez les propositions et décidez de ce que vous gardez.',
-    href: '/formateur/outils-ia',
-    label: 'Ouvrir Atelier Baobab',
+    description: 'Essayez une démonstration sans compte : partez d’un exemple de séance, examinez l’alignement pédagogique et testez le quiz.',
+    href: '/demo-atelier-baobab',
+    label: 'Tester Atelier Baobab sans compte',
   },
   {
     title: 'Tableau blanc numérique',
