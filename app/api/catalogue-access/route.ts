@@ -20,21 +20,22 @@ export async function GET(request: NextRequest) {
   try {
     const account = await verifiedAccount(request)
     if (!account) return denied()
-    if (account.owner) {
-      const { data, error } = await account.db.from('etagia_catalogue_access')
-        .select('user_id,email,status').order('requested_at', { ascending: false }).limit(200)
-      return reply({ status: 'owner', ...catalogue(), requests: data ?? [], requestsUnavailable: Boolean(error) })
-    }
-    const { data, error } = await account.db.from('etagia_catalogue_access').select('status').eq('user_id', account.id).maybeSingle()
-    if (error) return unavailable()
-    if (data?.status === 'approved') return reply({ status: 'approved', ...catalogue() })
     const preview = await activeCataloguePilot(async () => {
       const { data, error } = await account.db.functions.invoke('etagia-catalogue-pilote', {
         method: 'GET', signal: AbortSignal.timeout(2200),
       })
       return error ? null : data
     })
-    return reply({ status: data?.status ?? 'new', ...(preview ? { preview } : {}) })
+    const extra = preview ? { preview } : {}
+    if (account.owner) {
+      const { data, error } = await account.db.from('etagia_catalogue_access')
+        .select('user_id,email,status').order('requested_at', { ascending: false }).limit(200)
+      return reply({ status: 'owner', ...catalogue(), requests: data ?? [], requestsUnavailable: Boolean(error), ...extra })
+    }
+    const { data, error } = await account.db.from('etagia_catalogue_access').select('status').eq('user_id', account.id).maybeSingle()
+    if (error) return unavailable()
+    if (data?.status === 'approved') return reply({ status: 'approved', ...catalogue(), ...extra })
+    return reply({ status: data?.status ?? 'new', ...extra })
   } catch { return unavailable() }
 }
 

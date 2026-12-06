@@ -132,8 +132,8 @@ export default function CatalogueIA() {
     {children}
   </main>
 
+  const preview = pilot?.account === account ? pilot.content : null
   if (access !== 'approved' && access !== 'owner') {
-    const preview = pilot?.account === account ? pilot.content : null
     return shell(<><header className={styles.hero}><div className={styles.inner}>
       <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
       <h1>Catalogue des enseignements</h1>
@@ -146,32 +146,7 @@ export default function CatalogueIA() {
       {access === 'unavailable' && <p className={styles.progress}>L’accès au catalogue n’a pas pu être vérifié.</p>}
       {catalogueError && <p className={styles.progress} role="status">{catalogueError}</p>}
     </div></header>
-    {preview && <section className={styles.inner} aria-labelledby="aperçu-catalogue">
-      <div className={styles.dept}>
-        <div className={styles.deptHead}><h2 id="aperçu-catalogue">Aperçu temporaire du catalogue</h2></div>
-        <p className={styles.status}>Les fiches et l’extrait ci-dessous sont consultables jusqu’au{' '}
-          <time dateTime={new Date(preview.closesAt).toISOString()}>
-            {new Intl.DateTimeFormat('fr', { dateStyle: 'long', timeStyle: 'short' }).format(preview.closesAt)}
-          </time>. Les formations complètes restent sur demande.</p>
-        <article className={styles.pilotSample} aria-labelledby="extrait-catalogue">
-          <p>Extrait de la formation « {preview.sample.formation} »</p>
-          <h3 id="extrait-catalogue">{preview.sample.title}</h3>
-          <p><strong>Objectif :</strong> {preview.sample.objective}</p>
-          <h4>Deux repères pour aborder le cas</h4>
-          <dl>{preview.sample.concepts.map(({ term, lesson }) => <div key={term}><dt>{term}</dt><dd>{lesson}</dd></div>)}</dl>
-          <h4>À vous de jouer</h4>
-          <p>{preview.sample.case}</p>
-          <p><strong>{preview.sample.question}</strong></p>
-          <details><summary>Voir le corrigé</summary><p>{preview.sample.solution}</p></details>
-        </article>
-        <ul className={styles.pilotCards} aria-label="Fiches du catalogue">
-          {preview.cards.map(card => <li key={card.title}>
-            <h3>{card.title}</h3>
-            <p>{card.theme} · {card.duration}</p>
-          </li>)}
-        </ul>
-      </div>
-    </section>}
+    {preview && <CataloguePreview preview={preview} />}
     </>)
   }
 
@@ -199,6 +174,7 @@ export default function CatalogueIA() {
         <div><dt>Disciplines</dt><dd>{themes.length}</dd></div>
       </dl>
     </div></header>
+    {preview && <CataloguePreview preview={preview} />}
     <div className={styles.inner}>
       {access === 'owner' && <section className={styles.requests} aria-label="Demandes d’accès au catalogue">
         <h2>Demandes d’accès</h2>
@@ -249,4 +225,35 @@ export default function CatalogueIA() {
       </section>)}
     </div>
   </>)
+}
+
+function CataloguePreview({ preview }: { preview: CataloguePilot }) {
+  return (
+    <section className={styles.inner} aria-labelledby="aperçu-catalogue">
+      <div className={styles.dept}>
+        <div className={styles.deptHead}><h2 id="aperçu-catalogue">Aperçu temporaire du catalogue</h2></div>
+        <p className={styles.status}>Les fiches et l’extrait ci-dessous sont consultables jusqu’au{' '}
+          <time dateTime={new Date(preview.closesAt).toISOString()}>
+            {new Intl.DateTimeFormat('fr', { dateStyle: 'long', timeStyle: 'short' }).format(preview.closesAt)}
+          </time>. Les formations complètes restent sur demande.</p>
+        <article className={styles.pilotSample} aria-labelledby="extrait-catalogue">
+          <p>Extrait de la formation « {preview.sample.formation} »</p>
+          <h3 id="extrait-catalogue">{preview.sample.title}</h3>
+          <p><strong>Objectif :</strong> {preview.sample.objective}</p>
+          <h4>Deux repères pour aborder le cas</h4>
+          <dl>{preview.sample.concepts.map(({ term, lesson }) => <div key={term}><dt>{term}</dt><dd>{lesson}</dd></div>)}</dl>
+          <h4>À vous de jouer</h4>
+          <p>{preview.sample.case}</p>
+          <p><strong>{preview.sample.question}</strong></p>
+          <details><summary>Voir le corrigé</summary><p>{preview.sample.solution}</p></details>
+        </article>
+        <ul className={styles.pilotCards} aria-label="Fiches du catalogue">
+          {preview.cards.map(card => <li key={card.title}>
+            <h3>{card.title}</h3>
+            <p>{card.theme} · {card.duration}</p>
+          </li>)}
+        </ul>
+      </div>
+    </section>
+  )
 }
