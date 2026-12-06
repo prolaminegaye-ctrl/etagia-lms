@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { verifiedAccount } from '@/lib/etagia-access'
 import { modules, externalLinks } from '@/lib/catalogue-modules'
+import { activeCataloguePilot } from '@/lib/catalogue-pilot'
 import { sameOriginOnly } from '@/lib/security'
 
 function reply(body: unknown, status = 200) {
@@ -26,7 +27,9 @@ export async function GET(request: NextRequest) {
     }
     const { data, error } = await account.db.from('etagia_catalogue_access').select('status').eq('user_id', account.id).maybeSingle()
     if (error) return unavailable()
-    return data?.status === 'approved' ? reply({ status: 'approved', ...catalogue() }) : reply({ status: data?.status ?? 'new' })
+    if (data?.status === 'approved') return reply({ status: 'approved', ...catalogue() })
+    const preview = activeCataloguePilot()
+    return reply({ status: data?.status ?? 'new', ...(preview ? { preview } : {}) })
   } catch { return unavailable() }
 }
 
