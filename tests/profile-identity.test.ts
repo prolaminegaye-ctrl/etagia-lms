@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { verifiedProfileIdentity } from '@/app/profil/identity'
+
+describe('Identité dans le profil EtagIA', () => {
+  const account = { id: 'membre-fictif', email: 'membre@example.test', email_confirmed_at: '2026-01-01' }
+
+  it('n’affiche que les informations du compte vérifié qui est présenté', () => {
+    const first = verifiedProfileIdentity({ ...account, user_metadata: { prenom: ' Fatou ', nom: ' Diallo ' } })
+    const second = verifiedProfileIdentity({ ...account, id: 'autre-membre', email: 'autre@example.test' })
+    expect(first).toEqual({ id: account.id, email: account.email, name: 'Fatou Diallo', space: 'apprenant' })
+    expect(second).toEqual({ id: 'autre-membre', email: 'autre@example.test', name: null, space: 'apprenant' })
+  })
+
+  it('ne déduit aucun statut d’administration de données modifiables par le membre', () => {
+    const profile = verifiedProfileIdentity({ ...account, user_metadata: { role: 'admin', statut: 'admin' } })
+    expect(profile?.space).toBe('apprenant')
+  })
+
+  it('préserve la navigation formateur comme préférence d’affichage', () => {
+    const profile = verifiedProfileIdentity({ ...account, user_metadata: { statut: 'formateur', full_name: 'Membre test' } })
+    expect(profile?.space).toBe('formateur')
+    expect(profile?.name).toBe('Membre test')
+  })
+
+  it('ne renvoie pas d’identité à partir d’un compte absent ou non vérifié', () => {
+    expect(verifiedProfileIdentity(null)).toBeNull()
+    expect(verifiedProfileIdentity({ ...account, email_confirmed_at: null })).toBeNull()
+    expect(verifiedProfileIdentity({ ...account, email: '' })).toBeNull()
+  })
+})
