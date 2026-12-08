@@ -1,6 +1,7 @@
 # Agent 3 — QA & Security Reviewer
 # Invoqué explicitement par le Debug Engineer (workflow_dispatch) ou par l'activité humaine
-# sur une PR portant le label agent:pr. Ne fusionne jamais. Verrouillé par défaut.
+# sur une PR interne portant le label agent:pr ou provenant d’une branche fix/*.
+# Ne fusionne jamais. Verrouillé par défaut.
 # Gouvernance : docs/agent-governance.md — Prompt : agents/qa-security-reviewer.md
 
 name: "Agent - QA Review"
@@ -26,12 +27,15 @@ concurrency:
 
 jobs:
   review:
-    # Ne s'applique qu'aux PR du circuit agents (label agent:pr).
+    # Même périmètre que le Release Manager pour les PR internes :
+    # un label oublié sur une branche fix/* ne doit pas sauter la QA.
     if: >-
       (github.event_name == 'workflow_dispatch' && vars.AGENTS_ENABLED != 'false') ||
       (vars.AGENTS_ENABLED == 'true' &&
        github.event_name == 'pull_request' &&
-       contains(github.event.pull_request.labels.*.name, 'agent:pr'))
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       (contains(github.event.pull_request.labels.*.name, 'agent:pr') ||
+        startsWith(github.event.pull_request.head.ref, 'fix/')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
