@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { publicContactHref } from '@/lib/public-contact'
 import { useEffect } from 'react'
 import { ArrowRight, Check, NotebookPen, TreePine, Landmark, Globe, ShieldCheck, Smartphone, Printer, MessagesSquare, Video } from 'lucide-react'
 
@@ -159,7 +160,7 @@ export default function HomePage() {
         <div className="topbar">
           <div className="wrap">
             <span>Académie numérique</span>
-            <span className="hide-m">Établissements et institutions : <a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel">contacter l’équipe</a></span>
+            <span className="hide-m">Établissements et institutions : <a href={publicContactHref('Partenariat institutionnel')}>contacter l’équipe</a></span>
           </div>
         </div>
 
@@ -342,7 +343,7 @@ export default function HomePage() {
           <div className="wrap">
             <div className="final-in rev">
               <div><h2>Créez votre compte et essayez un outil dès aujourd’hui.</h2><p>Choisissez l’espace apprenant ou enseignant. Pour un établissement, écrivez à l’équipe.</p></div>
-              <div className="cta-row"><Link href="/auth" className="btn btn-gold">Créer un compte</Link><a href="mailto:admin@etagia-academie.com?subject=Partenariat%20institutionnel" className="btn btn-outline">Écrire à l’équipe</a></div>
+              <div className="cta-row"><Link href="/auth" className="btn btn-gold">Créer un compte</Link><a href={publicContactHref('Partenariat institutionnel')} className="btn btn-outline">Écrire à l’équipe</a></div>
             </div>
           </div>
         </section>
@@ -353,7 +354,7 @@ export default function HomePage() {
               <div><span className="brand">EtagIA<i>.</i></span><p>Académie numérique pour l’enseignement.</p></div>
               <div><h5>Apprenants</h5><ul><li><Link href="/revision-eleves-etudiants">Réviser avec EtagIA</Link></li><li><Link href="/apprenant/khan-academy">Ressources gratuites de Khan Academy</Link></li><li><Link href="/cours">Mes cours</Link></li><li><Link href="/apprenant/studio">Studio d’étude</Link></li><li><Link href="/tutor">Kocc Barma</Link></li><li><Link href="/live">Classes en direct</Link></li></ul></div>
               <div><h5>Enseignants</h5><ul><li><Link href="/outils-ia-formateurs">Outils IA pour formateurs</Link></li><li><Link href="/formateur/tableau-blanc">Tableau blanc</Link></li><li><Link href="/formateur/outils-ia">Atelier Baobab</Link></li><li><Link href="/formateur">Espace formateur</Link></li><li><Link href="/formation-ia-enseignants-senegal">Formation IA pour enseignants au Sénégal</Link></li></ul></div>
-              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href="mailto:admin@etagia-academie.com">Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
+              <div><h5>Académie</h5><ul><li><Link href="/blog">Blog</Link></li><li><Link href="/guide">Guide</Link></li><li><a href={publicContactHref()}>Contact</a></li><li><Link href="/auth">Se connecter</Link></li></ul></div>
             </div>
             <div className="foot-bot"><span>© 2026 EtagIA Académie</span></div>
           </div>

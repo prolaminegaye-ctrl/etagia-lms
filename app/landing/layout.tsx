@@ -1,10 +1,15 @@
 import type { Metadata } from 'next'
 
+const title = 'EtagIA pour les établissements et les formateurs'
+const description =
+  'Découvrez une activité en FCFA, une démo de l’Atelier Baobab sans compte et une méthode pour évaluer ce que les apprenants savent refaire sans IA.'
+
 export const metadata: Metadata = {
-  title: "EtagIA — La plateforme LMS conçue pour l'Afrique francophone",
-  description:
-    "Découvrez EtagIA : AI Tutor en français 24/7, cours certifiants, classes live et parcours adaptatifs. La plateforme d'apprentissage pensée pour l'Afrique, pas adaptée à l'Afrique.",
+  title,
+  description,
   alternates: { canonical: '/landing' },
+  openGraph: { type: 'website', url: '/landing', title, description, images: ['/logo.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/logo.png'] },
 }
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
