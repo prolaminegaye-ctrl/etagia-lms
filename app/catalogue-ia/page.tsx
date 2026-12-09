@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowUpRight, Clock3 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpenCheck, CheckCircle2, Clock3, KeyRound, LineChart, Mail, Search, UserCheck } from 'lucide-react'
 import styles from './catalogue.module.css'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import type { modules as catalogueModules } from '@/lib/catalogue-modules'
@@ -133,20 +133,65 @@ export default function CatalogueIA() {
   </main>
 
   const preview = pilot?.account === account ? pilot.content : null
+
+  const contact = <section className={styles.cta} aria-labelledby="cta-title"><div className={`${styles.inner} ${styles.ctaInner}`}>
+    <div>
+      <h2 id="cta-title">Un besoin de formation pour votre établissement ?</h2>
+      <p>EdPedago accompagne les équipes pédagogiques : cadrage, parcours sur mesure et formation des enseignants.</p>
+    </div>
+    <a className={styles.ctaButton} href="mailto:info@edpedago.com?subject=ETAGIA%20Acad%C3%A9mie%20%E2%80%94%20demande%20d%E2%80%99information">
+      <Mail size={18} aria-hidden /> Nous écrire
+    </a>
+  </div></section>
+
   if (access !== 'approved' && access !== 'owner' && access !== 'team_reader') {
-    return shell(<><header className={styles.hero}><div className={styles.inner}>
-      <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
-      <h1>Catalogue des enseignements</h1>
-      <p className={styles.intro}>Un compte ne donne pas accès aux cours. L’accès aux enseignements est accordé après validation de votre demande.</p>
-      {access === 'anonymous' && <a className={styles.heroLink} href="/auth">Se connecter ou créer un compte</a>}
-      {access === 'new' && <button className={styles.heroLink} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès</button>}
-      {access === 'loading' && <p className={styles.progress} role="status">Vérification de l’accès…</p>}
-      {access === 'pending' && <p className={styles.progress}>Votre demande est en attente de validation.</p>}
-      {access === 'denied' && <p className={styles.progress}>Votre demande d’accès a été refusée.</p>}
-      {access === 'unavailable' && <p className={styles.progress}>L’accès au catalogue n’a pas pu être vérifié.</p>}
-      {catalogueError && <p className={styles.progress} role="status">{catalogueError}</p>}
-    </div></header>
-    {preview && <CataloguePreview preview={preview} />}
+    const steps = [
+      { icon: KeyRound, title: 'Connectez-vous', text: 'Créez votre compte ou connectez-vous avec le vôtre.' },
+      { icon: UserCheck, title: 'Demandez l’accès', text: 'L’accès aux enseignements est accordé sur demande, après validation.' },
+      { icon: BookOpenCheck, title: 'Apprenez à votre rythme', text: 'Ouvrez un enseignement, avancez et déclarez-le terminé.' },
+    ]
+    const benefits = [
+      { icon: BookOpenCheck, title: 'Des enseignements structurés', text: 'Intelligence artificielle et éducation : comprendre, concevoir, évaluer et gouverner.' },
+      { icon: CheckCircle2, title: 'Des exercices, des vidéos, des quiz', text: 'Selon l’enseignement, pour s’exercer et vérifier ses acquis en cours de route.' },
+      { icon: LineChart, title: 'Une progression suivie', text: 'Votre avancement est enregistré sur votre compte, enseignement par enseignement.' },
+    ]
+    return shell(<>
+      <header className={styles.hero}><div className={`${styles.inner} ${styles.heroSplit}`}>
+        <div>
+          <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
+          <h1>Maîtrisez l’intelligence artificielle au service de l’éducation</h1>
+          <p className={styles.intro}>Un catalogue d’enseignements rigoureux, conçu pour les enseignants, les formateurs et les établissements. Un compte ne donne pas accès aux cours : l’accès est accordé après validation de votre demande.</p>
+          <div className={styles.heroActions}>
+            {access === 'anonymous' && <a className={styles.primary} href="/auth">Se connecter ou créer un compte <ArrowRight size={18} aria-hidden /></a>}
+            {access === 'new' && <button className={styles.primary} disabled={busy} onClick={() => void updateAccess()}>Demander l’accès <ArrowRight size={18} aria-hidden /></button>}
+            <a className={styles.ghost} href="#fonctionnement">Comment ça marche</a>
+          </div>
+          {access === 'loading' && <p className={styles.notice} role="status">Vérification de l’accès…</p>}
+          {access === 'pending' && <p className={styles.notice}>Votre demande est en attente de validation. Vous serez autorisé dès qu’elle aura été examinée.</p>}
+          {access === 'denied' && <p className={styles.notice}>Votre demande d’accès a été refusée.</p>}
+          {access === 'unavailable' && <p className={styles.notice}>L’accès au catalogue n’a pas pu être vérifié. Réessayez dans un instant.</p>}
+          {catalogueError && <p className={styles.notice} role="status">{catalogueError}</p>}
+        </div>
+        <ul className={styles.benefits} aria-label="Ce que propose le catalogue">
+          {benefits.map(({ icon: Icon, title, text }) => <li key={title}>
+            <span className={styles.icon}><Icon size={20} aria-hidden /></span>
+            <div><h2>{title}</h2><p>{text}</p></div>
+          </li>)}
+        </ul>
+      </div></header>
+      {preview && <CataloguePreview preview={preview} />}
+      <section className={styles.how} id="fonctionnement" aria-labelledby="how-title"><div className={styles.inner}>
+        <h2 id="how-title">Trois étapes pour commencer</h2>
+        <ol className={styles.steps}>
+          {steps.map(({ icon: Icon, title, text }, index) => <li key={title}>
+            <span className={styles.stepNum} aria-hidden>{index + 1}</span>
+            <Icon size={22} aria-hidden className={styles.stepIcon} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>)}
+        </ol>
+      </div></section>
+      {contact}
     </>)
   }
 
@@ -161,20 +206,47 @@ export default function CatalogueIA() {
     .map(theme => ({ theme, entries: results.filter(entry => entry[3] === theme) }))
     .filter(department => department.entries.length > 0)
 
+  const total = modules.length
+  const done = Object.values(progress).filter(row => row.completed_at).length
+  const share = total ? Math.round((done / total) * 100) : 0
+  const ringLength = 2 * Math.PI * 44
+  // Reprise : l'enseignement ouvert le plus récemment et non terminé.
+  const resumeKey = Object.values(progress).filter(row => !row.completed_at).sort((a, b) => b.opened_at.localeCompare(a.opened_at))[0]?.module
+  const resume = modules.find(entry => entry[0] === resumeKey)
+  // Parcours phare : le plus long programme du catalogue.
+  const flagship = modules.find(entry => entry[0] === 'sciences-education-ia')
+  const cardLabel = (row?: Progress) => row?.completed_at ? 'Revoir' : row ? 'Reprendre' : 'Commencer'
+
   return shell(<>
-    <header className={styles.hero}><div className={`${styles.inner} ${styles.grid2}`}>
+    <header className={styles.hero}><div className={`${styles.inner} ${styles.heroSplit}`}>
       <div>
         <p className={styles.brand}>ETAGIA Académie · EdPedago</p>
         <h1>Catalogue des enseignements</h1>
-        {access === 'team_reader' && <p className={styles.progress}>Accès équipe · lecture seule</p>}
+        {access === 'team_reader' && <p className={styles.notice}>Accès équipe · lecture seule</p>}
         <p className={styles.intro}>Intelligence artificielle et éducation : des enseignements pour comprendre, concevoir, évaluer et gouverner. Selon l’enseignement, des exercices, des vidéos et des quiz accompagnent la progression.</p>
-        {canTrack ? <p className={styles.progress}>{Object.values(progress).filter(row => row.completed_at).length} sur {modules.length} enseignements déclarés terminés</p>
-          : !account && <a className={styles.heroLink} href="/auth">Se connecter pour suivre ma progression</a>}
+        <div className={styles.heroActions}>
+          {resume && <a className={styles.primary} href={moduleLinks[resume[0]]} target="_blank" rel="noopener noreferrer" onClick={() => { void save(resume[0], false) }}>Reprendre : {resume[1]} <ArrowUpRight size={18} aria-hidden /></a>}
+          {!resume && flagship && <a className={styles.primary} href={moduleLinks[flagship[0]]} target="_blank" rel="noopener noreferrer" onClick={() => { void save(flagship[0], false) }}>Découvrir le parcours phare <ArrowUpRight size={18} aria-hidden /></a>}
+          <a className={styles.ghost} href="#enseignements">Parcourir les {total} enseignements</a>
+        </div>
+        {!account && <p className={styles.notice}><a href="/auth">Connectez-vous</a> pour suivre votre progression.</p>}
       </div>
-      <dl className={styles.facts} aria-label="L’offre en chiffres">
-        <div><dt>Enseignements</dt><dd>{modules.length}</dd></div>
-        <div><dt>Disciplines</dt><dd>{themes.length}</dd></div>
-      </dl>
+      <div className={styles.summary}>
+        {canTrack ? <>
+          <div className={styles.ring} role="img" aria-label={`${done} enseignements terminés sur ${total}`}>
+            <svg viewBox="0 0 100 100" aria-hidden>
+              <circle cx="50" cy="50" r="44" className={styles.ringTrack} />
+              <circle cx="50" cy="50" r="44" className={styles.ringValue} strokeDasharray={`${(share / 100) * ringLength} ${ringLength}`} transform="rotate(-90 50 50)" />
+            </svg>
+            <span>{share}<small>%</small></span>
+          </div>
+          <p className={styles.summaryText}><strong>{done} sur {total}</strong> enseignements déclarés terminés</p>
+        </> : <p className={styles.summaryText}><strong>{total}</strong> enseignements</p>}
+        <dl className={styles.facts} aria-label="L’offre en chiffres">
+          <div><dt>Enseignements</dt><dd>{total}</dd></div>
+          <div><dt>Disciplines</dt><dd>{themes.length}</dd></div>
+        </dl>
+      </div>
     </div></header>
     {preview && <CataloguePreview preview={preview} />}
     <div className={styles.inner}>
@@ -188,44 +260,51 @@ export default function CatalogueIA() {
           {row.status !== 'denied' && <button disabled={busy} className={styles.complete} onClick={() => void updateAccess(row.user_id, 'denied')}>{row.status === 'approved' ? 'Retirer l’accès' : 'Refuser'}</button>}
         </article>)}
       </section>}
-      <div className={styles.toolbar}>
-        <label className={styles.field}>Rechercher un enseignement
-          <input type="search" placeholder="Intitulé de l’enseignement" value={query} onChange={event => setQuery(event.target.value)} />
+      <div className={styles.toolbar} id="enseignements">
+        <label className={styles.field}><span className={styles.visually}>Rechercher un enseignement</span>
+          <Search size={18} aria-hidden className={styles.searchIcon} />
+          <input type="search" placeholder="Rechercher un enseignement" value={query} onChange={event => setQuery(event.target.value)} />
         </label>
         <ul className={styles.themes} aria-label="Disciplines">
-          <li><button type="button" aria-pressed={category === ''} onClick={() => setCategory('')}>Toutes</button></li>
-          {themes.map(theme => <li key={theme}><button type="button" aria-pressed={category === theme} onClick={() => setCategory(theme)}>{theme}</button></li>)}
+          <li><button type="button" aria-pressed={category === ''} onClick={() => setCategory('')}>Toutes <span>{total}</span></button></li>
+          {themes.map(theme => <li key={theme}><button type="button" aria-pressed={category === theme} onClick={() => setCategory(theme)}>{theme} <span>{modules.filter(entry => entry[3] === theme).length}</span></button></li>)}
         </ul>
       </div>
       {canTrack && <p className={styles.status}>Les enseignements s’ouvrent chez EdPedago. Revenez ici pour déclarer un enseignement terminé.</p>}
       {message && <p className={styles.status} role="status">{message}</p>}
       <p className={styles.count} aria-live="polite">{results.length === 0 ? 'Aucun enseignement ne correspond à votre recherche.' : `${results.length} enseignement${results.length > 1 ? 's' : ''}`}</p>
-      {departments.map(({ theme, entries }) => <section className={styles.dept} key={theme} aria-labelledby={`dept-${themes.indexOf(theme)}`}>
-        <div className={styles.deptHead}>
-          <span className={styles.roman} aria-hidden>{roman[themes.indexOf(theme)] ?? themes.indexOf(theme) + 1}.</span>
-          <h2 id={`dept-${themes.indexOf(theme)}`}>{theme}</h2>
-          <span className={styles.deptCount}>{entries.length}</span>
-        </div>
-        <ol className={styles.list}>
-          {entries.map(([module, title, duration]) => {
-            const row = progress[module]
-            const ref = String(modules.findIndex(entry => entry[0] === module) + 1).padStart(2, '0')
-            return <li className={styles.course} key={module}>
-              <span className={styles.ref} aria-hidden>{ref}</span>
-              <div>
+      {departments.map(({ theme, entries }) => {
+        const tone = themes.indexOf(theme) % 5
+        return <section className={styles.dept} data-tone={tone} key={theme} aria-labelledby={`dept-${themes.indexOf(theme)}`}>
+          <div className={styles.deptHead}>
+            <span className={styles.roman} aria-hidden>{roman[themes.indexOf(theme)] ?? themes.indexOf(theme) + 1}</span>
+            <h2 id={`dept-${themes.indexOf(theme)}`}>{theme}</h2>
+            <span className={styles.deptCount}>{entries.length} enseignement{entries.length > 1 ? 's' : ''}</span>
+          </div>
+          <ol className={styles.list}>
+            {entries.map(([module, title, duration]) => {
+              const row = progress[module]
+              const ref = String(modules.findIndex(entry => entry[0] === module) + 1).padStart(2, '0')
+              const [length, content] = duration.split(' · ')
+              return <li className={styles.course} data-featured={module === 'sciences-education-ia' ? 'true' : undefined} key={module}>
+                <div className={styles.courseTop}>
+                  <span className={styles.ref} aria-hidden>{ref}</span>
+                  {module === 'sciences-education-ia' && <span className={styles.badge}>Parcours phare</span>}
+                  {canTrack && <span className={styles.stateTag} data-on={row?.completed_at ? 'done' : row ? 'open' : 'none'}>{row?.completed_at ? 'Terminé' : row ? 'En cours' : 'À découvrir'}</span>}
+                </div>
                 <h3>{title}</h3>
-                <p className={styles.meta}><Clock3 size={16} aria-hidden /> {duration}</p>
-                {canTrack && <p className={styles.progress}><span className={styles.state} data-on={row?.completed_at ? 'done' : row ? 'open' : 'none'} aria-hidden />{row?.completed_at ? 'Fin déclarée' : row ? 'Ouvert' : 'À découvrir'}</p>}
-              </div>
-              <div className={styles.actions}>
-                <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir l’enseignement ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>Ouvrir l’enseignement <ArrowUpRight size={16} aria-hidden /></a>
-                {canTrack && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminé</button>}
-              </div>
-            </li>
-          })}
-        </ol>
-      </section>)}
+                <p className={styles.meta}><span><Clock3 size={15} aria-hidden /> {length}</span>{content && <span>{content}</span>}</p>
+                <div className={styles.actions}>
+                  <a className={styles.open} href={moduleLinks[module]} target="_blank" rel="noopener noreferrer" aria-label={`${cardLabel(row)} l’enseignement ${title} (nouvel onglet)`} onClick={() => { void save(module, false) }}>{cardLabel(row)} <ArrowUpRight size={16} aria-hidden /></a>
+                  {canTrack && row && !row.completed_at && <button className={styles.complete} disabled={pending !== null} onClick={() => void save(module, true)}>Déclarer terminé</button>}
+                </div>
+              </li>
+            })}
+          </ol>
+        </section>
+      })}
     </div>
+    {contact}
   </>)
 }
 
