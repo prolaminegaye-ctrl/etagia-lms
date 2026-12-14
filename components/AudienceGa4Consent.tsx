@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { gaChoice, publicLocation, publicReferrer } from '@/lib/ga4-public-policy'
 
 const ID = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID?.trim() ?? ''
@@ -54,6 +54,7 @@ function startGa(): Gtag {
 
 export default function AudienceGa4Consent() {
   const pathname = usePathname()
+  const query = useSearchParams()?.toString()
   const [choice, setChoice] = useState<Choice>(null)
   const [offer, setOffer] = useState(false)
   const [eligible, setEligible] = useState(false)
@@ -86,7 +87,7 @@ export default function AudienceGa4Consent() {
       window.removeEventListener('popstate', apply)
       window.removeEventListener('hashchange', apply)
     }
-  }, [pathname, choice])
+  }, [pathname, query, choice])
 
   function choose(value: Exclude<Choice, null>) {
     if (!CONFIGURED) return
