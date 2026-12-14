@@ -1,4 +1,6 @@
+import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import AudienceGa4Consent from '@/components/AudienceGa4Consent'
 import { Newsreader, Hanken_Grotesk } from 'next/font/google'
 import PresenceHeartbeat from '@/components/PresenceHeartbeat'
 import SuiviAudience from '@/components/SuiviAudience'
@@ -126,6 +128,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${newsreader.variable} ${hankenGrotesk.variable}`}>
       <body>
         {children}
+        <Suspense fallback={null}><AudienceGa4Consent /></Suspense>
         <PresenceHeartbeat />
         <SuiviAudience />
         <GameLayer />
