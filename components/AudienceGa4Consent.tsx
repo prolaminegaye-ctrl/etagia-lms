@@ -11,7 +11,7 @@ const PREFIX = 'etagiapublic'
 const DISABLE = `ga-disable-${ID}`
 type Choice = 'accepted' | 'refused' | null
 type Gtag = (...args: unknown[]) => void
-type AnalyticsWindow = Window & { dataLayer?: IArguments[]; gtag?: Gtag; [key: `ga-disable-${string}`]: boolean | undefined }
+type AnalyticsWindow = Window & { dataLayer?: IArguments[]; gtag?: Gtag }
 const browser = () => window as AnalyticsWindow
 
 function savedChoice(): Choice {
@@ -66,7 +66,7 @@ export default function AudienceGa4Consent() {
       const current = savedChoice()
       const page = publicLocation(window.location.href, pathname)
       const allowed = gaChoice(CONFIGURED, current, page !== null)
-      browser()[DISABLE] = !allowed
+      Reflect.set(window, DISABLE, !allowed)
       setChoice(current)
       setEligible(page !== null)
       if (!allowed || !page) { last.current = null; return }
@@ -82,7 +82,7 @@ export default function AudienceGa4Consent() {
     window.addEventListener('popstate', apply)
     window.addEventListener('hashchange', apply)
     return () => {
-      browser()[DISABLE] = true
+      Reflect.set(window, DISABLE, true)
       window.removeEventListener('storage', apply)
       window.removeEventListener('popstate', apply)
       window.removeEventListener('hashchange', apply)
@@ -92,7 +92,7 @@ export default function AudienceGa4Consent() {
   function choose(value: Exclude<Choice, null>) {
     if (!CONFIGURED) return
     if (value === 'refused') {
-      browser()[DISABLE] = true
+      Reflect.set(window, DISABLE, true)
       clearOwnedCookies()
     }
     try { window.localStorage.setItem(CHOICE, value) } catch { return }
