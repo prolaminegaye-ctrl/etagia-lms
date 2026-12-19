@@ -12,9 +12,11 @@ export const modules = [
   ['masterclass-ia', 'Masterclass IA en formation', '45 min · 15 modules', 'Pédagogie'],
   ['defi-ia', 'Défi IA', '20 min · 15 questions', 'Fondamentaux'],
   ['sciences-education-ia', 'Sciences de l’éducation appliquées à l’IA', '240 h · 24 modules', 'Pédagogie'],
+  ['conseil-formation-employabilite-ia', 'Conseil en formation, employabilité et IA', '168 h · 28 modules', 'Ingénierie et employabilité'],
 ] as const
 
 // Formations hébergées hors de academie.edpedago.com : adresse complète par module.
 export const externalLinks: Record<string, string> = {
   'sciences-education-ia': 'https://parcours-sciences-education-ia-lamine-s-projects1.vercel.app/',
+  'conseil-formation-employabilite-ia': 'https://parcours-conseil-formation-ia-lamine-s-projects1.vercel.app/',
 }
