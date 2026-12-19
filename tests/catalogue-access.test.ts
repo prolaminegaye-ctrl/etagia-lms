@@ -95,7 +95,7 @@ describe('catalogue IA : extrait temporaire sans droit supplémentaire', () => {
     expect(result.headers.get('cache-control')).toBe('private, no-store')
     expect(body.status).toBe('pending')
     expect(body.preview.closesAt).toBe(endMs)
-    expect(body.preview.cards).toHaveLength(13)
+    expect(body.preview.cards).toHaveLength(14)
     expect(Object.keys(body.preview.cards[0]).sort()).toEqual(['duration', 'objective', 'theme', 'title']
     )
     expect(body.preview.cards.every((card: { objective: string }) => card.objective.length > 0)).toBe(true)
