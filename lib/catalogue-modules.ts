@@ -1,4 +1,7 @@
+import { UNESCO_CATALOGUE_KEY, UNESCO_PATHS, UNESCO_TITLE } from './modules/unesco-v5'
+
 export const modules = [
+  [UNESCO_CATALOGUE_KEY, UNESCO_TITLE, '45 à 60 min · 2 parcours', 'Responsabilité et gouvernance'],
   ['formations/comprendre-ia', 'Comprendre l’IA et savoir lui parler', '96 min · 7 étapes', 'Fondamentaux'],
   ['formations/collaborer-ia', 'Collaborer avec l’IA', '90 min · 7 étapes', 'Fondamentaux'],
   ['formations/ingenierie-pedagogique', 'Ingénierie pédagogique et supports', '96 min · 7 étapes', 'Pédagogie'],
@@ -17,6 +20,7 @@ export const modules = [
 
 // Formations hébergées hors de academie.edpedago.com : adresse complète par module.
 export const externalLinks: Record<string, string> = {
+  [UNESCO_CATALOGUE_KEY]: UNESCO_PATHS.chooser,
   'sciences-education-ia': 'https://parcours-sciences-education-ia-lamine-s-projects1.vercel.app/',
   'conseil-formation-employabilite-ia': 'https://parcours-conseil-formation-ia-lamine-s-projects1.vercel.app/',
 }

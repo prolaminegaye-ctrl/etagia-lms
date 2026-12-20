@@ -11,6 +11,7 @@ import {
 import { useGame, progress, fresh } from '@/lib/game/store'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
+import { UNESCO_PATHS } from '@/lib/modules/unesco-v5'
 
 /* ─────────────────────────────────────────────
    Navigation latérale
@@ -21,6 +22,7 @@ import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 type NavItem = { href: string; icon: LucideIcon; label: string; tag?: string; featured?: boolean }
 
 const navApprenant: NavItem[] = [
+  { href: UNESCO_PATHS.learner, icon: BookOpen, label: 'Initiation à l’IA responsable' },
   { href: '/dashboard',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/cours',                    icon: BookOpen,       label: 'Mes cours' },
   { href: '/apprenant/studio',         icon: NotebookPen,    label: "Studio d'étude",    tag: 'IA' },
@@ -36,6 +38,7 @@ const navApprenant: NavItem[] = [
 
 // « Atelier Baobab » : la boîte à outils IA de l'enseignant, en tête du menu.
 const navFormateur: NavItem[] = [
+  { href: UNESCO_PATHS.trainer, icon: BookOpen, label: 'Initiation à l’IA responsable' },
   { href: '/formateur',                icon: LayoutGrid,     label: 'Tableau de bord' },
   { href: '/formateur/outils-ia',      icon: TreePine,       label: 'Atelier Baobab',    tag: 'IA', featured: true },
   { href: '/formateur/pedagogie-illustree', icon: Images,    label: 'Pédagogie illustrée', tag: 'Nouveau', featured: true },
