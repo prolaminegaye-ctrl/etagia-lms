@@ -12,6 +12,7 @@ const config = z.object({
 }).strict()
 
 const objectives: Record<string, string> = {
+  'initiation-ia-responsable-unesco': 'Protéger les données, vérifier les réponses d’une IA et garder la décision humaine, à partir de situations adaptées aux apprenants et aux formateurs.',
   'formations/comprendre-ia': 'Identifier les usages et les limites de l’IA, puis formuler une consigne exploitable.',
   'formations/collaborer-ia': 'Répartir le travail entre l’IA et l’humain, puis contrôler le résultat.',
   'formations/ingenierie-pedagogique': 'Relier objectifs, activités, supports et modalités d’évaluation.',
