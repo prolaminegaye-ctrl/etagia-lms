@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
-import { gunzipSync } from 'node:zlib'
+import { gzipSync, gunzipSync } from 'node:zlib'
 import { GET } from '@/app/api/modules/ia-responsable-unesco/route'
 import { buildUnescoFrame } from '@/lib/modules/unesco-v5-frame'
 
@@ -10,13 +10,17 @@ vi.mock('@/lib/equipe/access', () => ({ isTeamReader: isReader }))
 vi.mock('node:crypto', () => ({ createHash: () => ({ update: () => ({ digest }) }) }))
 
 const doc = '<!DOCTYPE html><html><head><title>Ancien titre</title></head><body>\nconst MOD=oldValue;\n</body></html>'
-const sample = new Blob([doc.padEnd(4611253)])
+const sample = gzipSync(doc.padEnd(32718821))
 const request = (mode = 'app') => new NextRequest('https://etagia-academie.com/api/modules/ia-responsable-unesco?mode=' + mode)
 function account(status?: string, owner = false) {
-  const download = vi.fn().mockResolvedValue({ data: sample, error: null })
+  const download = vi.fn(async (start: number) => ({
+    data: Array.from({ length: 10 }, (_, j) => ({
+      part: start + j, payload: start + j === 0 ? sample.toString('base64') : '',
+    })), error: null,
+  }))
   identify.mockResolvedValue({
     id: '550e8400-e29b-41d4-a716-446655440000', owner, email: 'personne@example.com',
-    client: { storage: { from: vi.fn(() => ({ download })) }, from: vi.fn(() => ({
+    client: { from: vi.fn((name: string) => name === 'etagia_unesco_v55_parts' ? { select: () => ({ order: () => ({ range: download }) }) } : ({
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: status ? { status } : null, error: null }) }) }),
     })) },
   })
@@ -26,7 +30,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   identify.mockResolvedValue(null)
   isReader.mockResolvedValue(false)
-  digest.mockReturnValue('0c4c3cac468ddddf9b44a979304608fa07623315777751243190640a3a85e52d')
+  digest.mockReturnValue('62f8c27de49732ac74a4ec8f298087533a62119c54f1a17c309f80a4aee7336f')
 })
 describe('V5 privée', () => {
   it('refuse une session absente et un parcours invalide', async () => {
@@ -44,7 +48,8 @@ describe('V5 privée', () => {
     const download = account(status, owner)
     const result = await GET(request(mode))
     expect(result.status).toBe(200)
-    expect(download).toHaveBeenCalledWith('ia-responsable-v5.html')
+    expect(download).toHaveBeenCalledTimes(6)
+    expect(result.headers.get('x-etagia-module-version')).toBe('5.5')
     const html = gunzipSync(Buffer.from(await result.arrayBuffer())).toString()
     expect(html).toContain('Initiation à l’utilisation responsable de l’IA : le référentiel UNESCO')
     expect(html).toContain('const MOD="'+mode+'";')

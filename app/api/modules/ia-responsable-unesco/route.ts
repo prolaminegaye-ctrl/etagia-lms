@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { gzipSync } from 'node:zlib'
+import { gzipSync, gunzipSync } from 'node:zlib'
 import type { NextRequest } from 'next/server'
 import { identiteDeLaRequete } from '@/lib/serverAuth'
 import { isTeamReader } from '@/lib/equipe/access'
@@ -32,21 +32,42 @@ export async function GET(request: NextRequest) {
       if (data?.status !== 'approved') return deny()
     }
 
-    const { data: file, error } = await identity.client.storage.from('etagia-private-modules').download('ia-responsable-v5.html')
-    if (error || !file || file.size !== 4611253) return unavailable()
-    const bytes = Buffer.from(await file.arrayBuffer())
-    if (createHash('sha256').update(bytes).digest('hex') !== '0c4c3cac468ddddf9b44a979304608fa07623315777751243190640a3a85e52d') return unavailable()
+    // Only the service client can read the parts, after catalogue authorization.
+    const groups = await Promise.all(Array.from({ length: 6 }, async (_, i) => {
+      const { data, error } = await identity.client.from('etagia_unesco_v55_parts')
+        .select('part,payload').order('part').range(i * 10, i * 10 + 9)
+      if (error || !data || data.length !== 10) throw new Error('Parties manquantes')
+      return data.map((row, j) => {
+        if (row.part !== i * 10 + j) throw new Error('Ordre incorrect')
+        return Buffer.from(row.payload, 'base64')
+      })
+    }))
+    const packed = Buffer.concat(groups.flat())
+    if (createHash('sha256').update(packed).digest('hex') !== '62f8c27de49732ac74a4ec8f298087533a62119c54f1a17c309f80a4aee7336f') return unavailable()
+    const bytes = gunzipSync(packed, { maxOutputLength: 32718821 })
+    if (bytes.length !== 32718821) return unavailable()
     const label = mode === 'ens' ? 'Formateur' : 'Apprenant'
     const html = bytes.toString('utf8')
       .replace(/<title>[^<]*<\/title>/, '<title>' + UNESCO_TITLE + ' · ' + label + '</title>')
       .replace(/^const MOD=.*$/m, 'const MOD='+JSON.stringify(mode)+';')
       .replace(/document.title=CFG.mod.replace\([^;]+;/, 'document.title='+JSON.stringify(UNESCO_TITLE+' · '+label)+';')
       .replace('Module de formation · EtagIA Académie</p><h1>${CFG.title}</h1>', 'Module de formation · EtagIA Académie · '+label+'</p><h1>'+UNESCO_TITLE+'</h1>')
-    return new Response(new Uint8Array(gzipSync(html)), {
+    const compressed = gzipSync(html, { level: 1 })
+    let offset = 0
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        const chunk = compressed.subarray(offset, offset + 65536)
+        controller.enqueue(new Uint8Array(chunk))
+        offset += chunk.length
+        if (offset >= compressed.length) controller.close()
+      },
+    })
+    return new Response(stream, {
       headers: {
         ...privateHeaders,
         'Content-Type': 'text/html; charset=utf-8',
         'Content-Encoding': 'gzip',
+        'X-Etagia-Module-Version': '5.5',
         'X-Etagia-Storage-Scope': identity.id,
         'Content-Security-Policy': "default-src 'none'; sandbox",
       },
