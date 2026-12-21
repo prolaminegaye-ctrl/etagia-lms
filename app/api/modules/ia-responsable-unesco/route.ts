@@ -8,6 +8,9 @@ import { UNESCO_TITLE } from '@/lib/modules/unesco-v5'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// Bounded to two versions per server instance, invalidated on redeploy.
+const courses = new Map<'app' | 'ens', Promise<Buffer>>()
+
 const privateHeaders = {
   'Cache-Control': 'private, no-store, max-age=0',
   'X-Robots-Tag': 'noindex, nofollow',
@@ -32,27 +35,39 @@ export async function GET(request: NextRequest) {
       if (data?.status !== 'approved') return deny()
     }
 
-    // Only the service client can read the parts, after catalogue authorization.
-    const groups = await Promise.all(Array.from({ length: 6 }, async (_, i) => {
-      const { data, error } = await identity.client.from('etagia_unesco_v55_parts')
-        .select('part,payload').order('part').range(i * 10, i * 10 + 9)
-      if (error || !data || data.length !== 10) throw new Error('Parties manquantes')
-      return data.map((row, j) => {
-        if (row.part !== i * 10 + j) throw new Error('Ordre incorrect')
-        return Buffer.from(row.payload, 'base64')
+    // Only immutable course bytes are shared. Access and scope are checked for every request.
+    let pending = courses.get(mode)
+    if (!pending) {
+      const prepare = async () => {
+        // Only the service client can read the parts, after catalogue authorization.
+        const groups = await Promise.all(Array.from({ length: 6 }, async (_, i) => {
+          const { data, error } = await identity.client.from('etagia_unesco_v55_parts')
+            .select('part,payload').order('part').range(i * 10, i * 10 + 9)
+          if (error || !data || data.length !== 10) throw new Error('Parties manquantes')
+          return data.map((row, j) => {
+            if (row.part !== i * 10 + j) throw new Error('Ordre incorrect')
+            return Buffer.from(row.payload, 'base64')
+          })
+        }))
+        const packed = Buffer.concat(groups.flat())
+        if (createHash('sha256').update(packed).digest('hex') !== '62f8c27de49732ac74a4ec8f298087533a62119c54f1a17c309f80a4aee7336f') throw new Error('Module invalide')
+        const bytes = gunzipSync(packed, { maxOutputLength: 32718821 })
+        if (bytes.length !== 32718821) throw new Error('Module invalide')
+        const label = mode === 'ens' ? 'Formateur' : 'Apprenant'
+        const html = bytes.toString('utf8')
+          .replace(/<title>[^<]*<\/title>/, '<title>' + UNESCO_TITLE + ' · ' + label + '</title>')
+          .replace(/^const MOD=.*$/m, 'const MOD='+JSON.stringify(mode)+';')
+          .replace(/document.title=CFG.mod.replace\([^;]+;/, 'document.title='+JSON.stringify(UNESCO_TITLE+' · '+label)+';')
+          .replace('Module de formation · EtagIA Académie</p><h1>${CFG.title}</h1>', 'Module de formation · EtagIA Académie · '+label+'</p><h1>'+UNESCO_TITLE+'</h1>')
+        return gzipSync(html, { level: 1 })
+      }
+      pending = prepare().catch(error => {
+        courses.delete(mode)
+        throw error
       })
-    }))
-    const packed = Buffer.concat(groups.flat())
-    if (createHash('sha256').update(packed).digest('hex') !== '62f8c27de49732ac74a4ec8f298087533a62119c54f1a17c309f80a4aee7336f') return unavailable()
-    const bytes = gunzipSync(packed, { maxOutputLength: 32718821 })
-    if (bytes.length !== 32718821) return unavailable()
-    const label = mode === 'ens' ? 'Formateur' : 'Apprenant'
-    const html = bytes.toString('utf8')
-      .replace(/<title>[^<]*<\/title>/, '<title>' + UNESCO_TITLE + ' · ' + label + '</title>')
-      .replace(/^const MOD=.*$/m, 'const MOD='+JSON.stringify(mode)+';')
-      .replace(/document.title=CFG.mod.replace\([^;]+;/, 'document.title='+JSON.stringify(UNESCO_TITLE+' · '+label)+';')
-      .replace('Module de formation · EtagIA Académie</p><h1>${CFG.title}</h1>', 'Module de formation · EtagIA Académie · '+label+'</p><h1>'+UNESCO_TITLE+'</h1>')
-    const compressed = gzipSync(html, { level: 1 })
+      courses.set(mode, pending)
+    }
+    const compressed = await pending
     let offset = 0
     const stream = new ReadableStream<Uint8Array>({
       pull(controller) {

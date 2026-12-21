@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { gzipSync, gunzipSync } from 'node:zlib'
-import { GET } from '@/app/api/modules/ia-responsable-unesco/route'
+let GET: typeof import('@/app/api/modules/ia-responsable-unesco/route').GET
 import { buildUnescoFrame } from '@/lib/modules/unesco-v5-frame'
 
 const { identify, isReader, digest } = vi.hoisted(() => ({ identify: vi.fn(), isReader: vi.fn(), digest: vi.fn() }))
@@ -26,7 +26,9 @@ function account(status?: string, owner = false) {
   })
   return download
 }
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules()
+  GET = (await import('@/app/api/modules/ia-responsable-unesco/route')).GET
   vi.clearAllMocks()
   identify.mockResolvedValue(null)
   isReader.mockResolvedValue(false)
@@ -53,6 +55,12 @@ describe('V5 privée', () => {
     const html = gunzipSync(Buffer.from(await result.arrayBuffer())).toString()
     expect(html).toContain('Initiation à l’utilisation responsable de l’IA : le référentiel UNESCO')
     expect(html).toContain('const MOD="'+mode+'";')
+    const repeat = await GET(request(mode))
+    expect(repeat.status).toBe(200)
+    await repeat.body?.cancel()
+    expect(download).toHaveBeenCalledTimes(6)
+    account('denied', false)
+    expect((await GET(request(mode))).status).toBe(403)
     expect(result.headers.get('cache-control')).toContain('no-store')
   })
   it('autorise un lecteur de l’équipe, mais refuse un fichier sans intégrité vérifiée', async () => {
