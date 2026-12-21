@@ -26,7 +26,7 @@ const objectives: Record<string, string> = {
   'masterclass-ia': 'Explorer les usages de l’IA pour concevoir et animer une formation.',
   'defi-ia': 'Vérifier ses repères sur l’IA au moyen de questions de mise en situation.',
   'sciences-education-ia': 'Mobiliser les sciences de l’éducation pour concevoir, évaluer et étudier des usages de l’IA.',
-  'conseil-formation-employabilite-ia': 'Concevoir des dispositifs de formation et des politiques d’emploi, du Sénégal à l’international, en s’appuyant sur l’IA.',
+  'conseil-formation-employabilite-ia': 'Concevoir des dispositifs de formation et des politiques d’emploi, piloter budgets et projets, du Sénégal à l’international, en s’appuyant sur l’IA.',
 }
 
 export type CataloguePilot = {
