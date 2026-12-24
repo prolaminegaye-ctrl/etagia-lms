@@ -20,15 +20,6 @@ export const modules = [
 
 // Formations hébergées hors de academie.edpedago.com : adresse complète par module.
 export const externalLinks: Record<string, string> = {
-  'formations/apprendre-avec-ia': '/catalogue-ia/formation/apprendre-avec-ia',
-  'formations/collaborer-ia': '/catalogue-ia/formation/collaborer-ia',
-  'formations/comprendre-ia': '/catalogue-ia/formation/comprendre-ia',
-  'formations/enseigner-avec-ia': '/catalogue-ia/formation/enseigner-avec-ia',
-  'formations/evaluer-ia': '/catalogue-ia/formation/evaluer-ia',
-  'formations/gouvernance-charte': '/catalogue-ia/formation/gouvernance-charte',
-  'formations/ia-au-travail': '/catalogue-ia/formation/ia-au-travail',
-  'formations/ia-responsable-5h': '/catalogue-ia/formation/ia-responsable-5h',
-  'formations/ingenierie-pedagogique': '/catalogue-ia/formation/ingenierie-pedagogique',
   [UNESCO_CATALOGUE_KEY]: UNESCO_PATHS.chooser,
   'sciences-education-ia': 'https://parcours-sciences-education-ia-lamine-s-projects1.vercel.app/',
   'conseil-formation-employabilite-ia': 'https://parcours-conseil-formation-ia-lamine-s-projects1.vercel.app/',
