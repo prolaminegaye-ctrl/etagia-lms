@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { getSupabase } from '@/lib/supabase/client'
+import { recoveryRedirectUrl } from '@/lib/auth/recoveryRedirect'
 
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('')
@@ -26,7 +27,7 @@ export default function ResetPasswordPage() {
     const client = getSupabase()
     try {
       if (!ready) {
-        const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/auth/reinitialiser' })
+        const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirectUrl(window.location.origin) })
         if (error) throw error
         setMessage('Si un compte correspond à cette adresse, vérifiez votre boîte e-mail pour ouvrir le lien.')
       } else {
