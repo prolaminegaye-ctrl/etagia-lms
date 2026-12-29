@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowUpRight, Clock3 } from 'lucide-react'
 import styles from './catalogue.module.css'
+import WelcomeGate from '@/components/catalogue/WelcomeGate'
 import { authenticatedFetch } from '@/lib/supabase/authenticated-fetch'
 import type { modules as catalogueModules } from '@/lib/catalogue-modules'
 import type { CataloguePilot } from '@/lib/catalogue-pilot'
@@ -129,7 +130,7 @@ export default function CatalogueIA() {
       <a href="/" className={styles.back}><ArrowLeft size={16} aria-hidden /> Retour à ETAGIA</a>
       <span className={styles.org}>ETAGIA Académie</span>
     </div></div>
-    {children}
+    <WelcomeGate>{children}</WelcomeGate>
   </main>
 
   const preview = pilot?.account === account ? pilot.content : null
